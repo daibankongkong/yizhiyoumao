@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="一职有猫电脑版档案管理：查找、补全和整理校园猫咪资料。"><title>档案管理 · 一职有猫</title><link rel="stylesheet" href="/style.css"><script src="/request-key.js" defer></script><script src="/drafts.js" defer></script><script src="/app.js" defer></script><script src="/features.js" defer></script><script src="/map.js" defer></script><script src="/management.js" defer></script><script src="/relationship-graph.js" defer></script><script src="/relationships.js" defer></script><script src="/operations.js" defer></script><script src="/today.js" defer></script><script src="/shell.js" defer></script><script src="/photo-viewer.js" defer></script><script src="/image-search.js" defer></script></head>
+<body>
+  <div class="admin-shell">
+  <aside class="sidebar"><a class="brand" href="/">一职有猫<span>校园猫咪档案室</span></a><details class="nav-disclosure" open><summary>管理导航</summary><nav aria-label="后台导航">
+<button class="nav" disabled id="todayTab">今日待办</button>
+<button class="nav active" disabled id="archivesTab" aria-current="page">猫咪档案</button>
+<button class="nav" disabled id="reviewTab">投稿审核</button>
+<button class="nav" disabled id="notesTab" data-shortcut="notes">便利贴与观察</button>
+<button class="nav" disabled id="photosTab">照片管理</button>
+<button class="nav" disabled data-management="announcements">公告管理</button>
+<button class="nav" disabled data-management="feedback">用户反馈</button>
+<button class="nav" disabled id="mapTab">校园地图</button>
+<details class="nav-group"><summary>人员与活动</summary>
+<button class="nav" disabled data-management="applications">志愿者申请</button>
+<button class="nav" disabled data-management="volunteers">人员与权限</button>
+<button class="nav" disabled data-management="food">投稿领猫粮活动</button>
+<button class="nav" disabled data-management="support">投喂罐头</button>
+<button class="nav" disabled data-management="team">团队与版本日志</button>
+</details>
+<details class="nav-group"><summary>整理与维护工具</summary>
+<button class="nav" disabled id="missingTab">待补全清单</button>
+<button class="nav" disabled id="imageSearchTab">以图找猫</button>
+<button class="nav" disabled id="relationshipsTab">猫咪关系网</button>
+<button class="nav" disabled id="importTab">表格导入</button>
+<button class="nav" disabled id="duplicatesTab">重复排查</button>
+<button class="nav" disabled id="logsTab">修改记录</button>
+<button class="nav" disabled id="operationsTab">备份与操作日志</button>
+<button class="nav" disabled data-management="timeline">时间线维护</button>
+<button class="nav" disabled data-management="content">公开内容管理</button>
+<button class="nav" disabled data-management="storage">存储清理</button>
+<button class="nav" disabled id="managementTab">全部管理模块</button>
+</details></nav></details><div class="sidebar-note">把每一份记录<br>整理得清清楚楚。</div><div id="account" class="account">正在核验身份…</div></aside>
+  <main>
+    <header><div><h1 id="pageTitle">档案管理</h1><p id="pageDescription">查找、补全和整理校园猫咪的资料。</p></div><button id="export" disabled>导出筛选结果</button></header>
+    <div id="mode" class="mode">正在连接后台…</div><div id="notice" class="notice" role="status" aria-live="polite" hidden></div><p id="loginRequired" class="notice error" role="alert" hidden>登录已过期或账号已变更，当前编辑内容仍保留；草稿保存状态见编辑区。请先确认草稿已保存或复制未保存内容，再<a href="/" target="_blank" rel="noopener">在新窗口登录</a>。登录后刷新本页，重新核对后保存。</p>
+    <section id="archivesView" aria-label="档案工作区" class="archive-screen">
+      <div class="toolbar archive-filters"><label class="search">搜索档案<input id="search" type="search" placeholder="搜索名字、别名、毛色或地点" autocomplete="off"></label><label>常出没地点<select id="location"><option value="">全部地点</option></select></label><label>档案状态<select id="status"><option value="">全部状态</option></select></label><label>资料待补<select id="missingFilter"><option value="">全部档案</option><option value="any">有待补资料</option><option value="sex">性别待确认</option><option value="neuterStatus">绝育待确认</option><option value="birthMonth">出生月份待补</option><option value="interactionGuide">相处指南待补</option><option value="adoptionStatus">领养状态待确认</option><option value="coverPhotoId">封面待补</option></select></label><button id="reset">清除筛选</button><button id="refresh">刷新档案</button></div>
+      <div class="resultbar"><span id="count">正在加载档案…</span><span>点击名字，在右侧编辑资料</span></div>
+      <div class="workspace"><div class="list-pane"><div class="bulkbar" id="bulkbar" hidden><strong id="selectedCount"></strong><button id="openBatch">批量修改</button><button id="clearSelection">取消选择</button></div><div class="table-scroll"><table><thead><tr><th class="check"><input id="selectAll" type="checkbox" aria-label="选择当前筛选结果（最多50份）"></th><th>猫咪 / 毛色</th><th>常出没地点</th><th>状态</th><th>资料待补</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden><h2>没有找到匹配的档案</h2><p>试试其他名字，或清除地点和状态筛选。</p><button id="emptyReset">清除筛选</button></div><button id="loadMore" class="load-more" hidden>加载更多档案</button></div>
+      <section class="editor" id="editor" aria-label="档案编辑区"><div class="editor-empty"><div class="paper-icon" aria-hidden="true"></div><h2>从左侧选一份档案</h2><p>资料集中在这里编辑。<br>也可以勾选多份档案，统一整理地点、状态和更多资料。</p></div></section></div>
+    </section>
+    <section id="toolsView" hidden aria-label="管理工具"></section>
+    <section id="logsView" hidden><p class="resultbar">最近 50 条档案修改记录</p><div id="logs"></div></section>
+  </main>
+  </div>
+  <dialog id="batchDialog" aria-labelledby="batchTitle"><form id="batchForm"><div class="dialog-heading"><h2 id="batchTitle">批量修改档案</h2><button type="button" id="closeBatch" aria-label="关闭批量修改">关闭</button></div><p id="batchSummary"></p><p class="muted">只修改下面明确选择的字段；每份档案独立保存并记录原因。</p><label>常出没地点<input id="batchLocation" maxlength="100" placeholder="留空表示保持原值"></label><label>档案状态<select id="batchStatus"><option value="">保持原值</option></select></label><div class="form-grid"><label>性别<select id="batchSex"></select></label><label>绝育情况<select id="batchNeuter"></select></label><label>领养状态<select id="batchAdoption"></select></label><label>体型<select id="batchSize"></select></label></div><label>性格标签<input id="batchTags" maxlength="77" placeholder="留空保持原值；顿号分隔，最多 6 个"></label><label class="check-label"><input id="batchClearTags" type="checkbox">清空所选档案的性格标签</label><label>修改原因<textarea id="batchReason" required maxlength="500" placeholder="例如：根据最近观察统一整理地点"></textarea></label><div id="batchPreview" class="batch-preview"></div><div id="batchResult" role="status" aria-live="polite"></div><footer><button type="button" id="cancelBatch">取消</button><button class="primary" type="submit" id="submitBatch">核对并保存</button></footer></form></dialog>
+<dialog id="actionDialog" aria-labelledby="actionTitle"><div class="dialog-heading"><h2 id="actionTitle"></h2><button id="actionClose" type="button">关闭</button></div><div id="actionContent"></div><p id="actionResult" role="status" aria-live="polite"></p><footer><button id="actionCancel" type="button">取消</button><button id="actionSubmit" class="primary" type="button">确认保存</button></footer></dialog>
+</body></html>

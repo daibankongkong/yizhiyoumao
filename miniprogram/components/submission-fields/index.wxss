@@ -1,0 +1,27 @@
+@import "../../styles/controls.wxss";
+.field, .field-input, .description-input { box-sizing: border-box; }
+.field { margin-top: var(--space-3); }
+.label { font-size: var(--font-field); font-weight: 600; color: var(--color-text); margin-bottom: var(--space-2); }
+.label-note { font-size: var(--font-caption); color: var(--color-caption); font-weight: 400; margin-left: var(--space-2); }
+.field-input, .picker-value, .description-input { background: var(--color-input); border: 1rpx solid var(--color-line); border-radius: var(--radius-control); padding: 20rpx; font-size: var(--font-field); color: var(--color-text); }
+.field-input { height: var(--control-height); min-height: var(--touch-target); }
+.time-row { display: flex; gap: var(--space-2); }
+.date-picker { flex: 1.6; min-width: 0; }
+.time-picker { flex: 1; min-width: 0; }
+.picker-value { display: flex; justify-content: space-between; align-items: center; height: var(--control-height); min-height: var(--touch-target); }
+.picker-arrow { color: var(--color-secondary); }
+.description-input { width: 100%; height: 200rpx; line-height: 1.8; }
+.counter { text-align: right; font-size: var(--font-caption); color: var(--color-caption); margin-top: var(--space-1); }
+
+/* 漫画手绘公共部件 */
+.field-input,.description-input,.picker{border:1.5px solid var(--color-text);background:var(--color-input);border-radius:18rpx;box-sizing:border-box}.label{font-size:26rpx;font-weight:650}.counter{font-size:24rpx}
+.time-summary { color: var(--color-secondary); font-size: var(--font-caption); line-height: 1.7; margin-top: var(--space-2); }
+.details-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; width: 100%; min-height: var(--touch-target); margin: 8rpx 0 0; padding: 12rpx 0; text-align: left; font-size: var(--font-caption); line-height: 1.7; background: transparent; color: var(--color-primary-ink); border-radius: 0; }
+.details-toggle::after { border: 0; }
+
+.field-input, .description-input { transition: border-color var(--motion-state) ease-out, background-color var(--motion-state) ease-out; }
+.field-input.field-focused, .description-input.field-focused { border-color: var(--color-selected); background: var(--color-surface); outline: 1px solid var(--color-selected); }
+
+@import "../../styles/handdrawn-surfaces.wxss";
+
+.field-validation { color: #943c2b; font-size: 26rpx; line-height: 1.6; margin: 12rpx 0; font-weight: 600; }

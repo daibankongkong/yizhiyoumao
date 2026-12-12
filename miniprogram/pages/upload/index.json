@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "猫咪照片投稿",
+  "usingComponents": {
+    "photo-input": "/components/photo-input/index",
+    "submission-fields": "/components/submission-fields/index",
+    "cat-reference": "/components/cat-reference/index",
+    "subscription-prompt": "/components/subscription-prompt/index",
+    "error-message": "/components/error-message/index",
+    "submission-status": "/components/submission-status/index"
+  }
+}

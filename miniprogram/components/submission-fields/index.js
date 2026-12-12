@@ -1,0 +1,7 @@
+const { scrollToField } = require('../../utils/form-validation');
+Component({
+  properties: { location: String, date: String, time: String, description: String, today: String, disabled: Boolean, descriptionRequired: Boolean, mapEnabled: Boolean, compact: Boolean, discoveredPoint: { type: Object, value: null }, maxLength: { type: Number, value: 500 } },
+  data: { invalidField: '', validationMessage: '', detailsOpen: false, focusedField: '' },
+  lifetimes: { attached() { this._alive = true; }, detached() { this._alive = false; } },
+  methods: { reveal(field, message) { this.setData({ invalidField: field, validationMessage: message, detailsOpen: field === 'date' || field === 'description' || this.data.detailsOpen }, () => scrollToField(this, '#field-' + field)); }, focusField(event) { if (!this.data.disabled) this.setData({ focusedField: event.currentTarget.dataset.field }); }, blurField() { this.setData({ focusedField: '' }); }, toggleDetails() { if (!this.data.disabled) this.setData({ detailsOpen: !this.data.detailsOpen }); }, pointChanged(event) { if (!this.data.disabled) this.triggerEvent('change', { field: 'discoveredPoint', value: event.detail.point }); }, change(event) { this.setData({ invalidField: '', validationMessage: '' }); const field = event.currentTarget.dataset.field; if (['location', 'date', 'time', 'description'].indexOf(field) >= 0) this.triggerEvent('change', { field, value: event.detail.value }); } }
+});

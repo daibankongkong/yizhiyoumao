@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "志愿者中心",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index",
+    "section-tabs": "/components/section-tabs/index",
+    "review-card": "/components/review-card/index",
+    "subscription-prompt": "/components/subscription-prompt/index"
+  }
+}

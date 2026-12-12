@@ -1,0 +1,5 @@
+<view class="empty">
+  <image class="ip" src="/assets/ip/record-v1.png" mode="aspectFit" aria-hidden="true" />
+  <view class="heading">{{title}}</view>
+  <view class="description">{{description}}</view>
+</view>

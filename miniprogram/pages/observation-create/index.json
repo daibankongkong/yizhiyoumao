@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "写便利贴",
+  "usingComponents": {
+    "submission-fields": "/components/submission-fields/index",
+    "subscription-prompt": "/components/subscription-prompt/index",
+    "error-message": "/components/error-message/index",
+    "submission-status": "/components/submission-status/index"
+  }
+}

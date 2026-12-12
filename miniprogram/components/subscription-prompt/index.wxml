@@ -1,0 +1,12 @@
+<view wx:if="{{switchMode && channel === 'reviewQueue'}}" class="queue-prompt" aria-live="polite">
+  <view class="queue-switch-row"><view class="queue-copy"><view class="heading">新投稿提醒</view><view class="queue-status">{{loading ? '正在确认订阅…' : busy ? '正在处理…' : subscribed ? '已订阅一次' : retryGrant ? '授权待登记' : enabled ? '未订阅' : '暂未开放'}}</view></view><switch class="queue-switch" checked="{{switchChecked}}" color="#407659" disabled="{{loading || busy || !enabled}}" catchtap="toggleSubscription" bindchange="syncSwitch" aria-label="新投稿提醒，{{subscribed ? '已订阅，点击关闭' : '点击订阅一次'}}" /></view>
+  <view class="note">{{loading ? '正在读取实际订阅状态。' : note}}</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+</view>
+<block wx:else><view class="prompt paper-card" aria-live="polite">
+  <view class="heading">{{title}}<text wx:if="{{subscribed}}" class="badge">已订阅</text></view>
+  <view class="note">{{loading ? '正在确认消息提醒…' : note}}</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <button wx:if="{{enabled && !subscribed}}" class="subscribe {{busy || loading ? 'is-disabled' : ''}}" loading="{{busy}}" disabled="{{busy || loading}}" bindtap="subscribe">{{retryGrant ? '重试登记' : channel === 'reviewQueue' ? '订阅一次待审核提醒' : '订阅本次审核结果'}}</button>
+</view>
+</block>

@@ -1,0 +1,15 @@
+{
+  "id": "yizhi-campus-cats",
+  "name": "一职有猫",
+  "version": "1.2.0",
+  "api": 3,
+  "platforms": ["qq"],
+  "minPluginVersion": "1.5.0-beta.1",
+  "description": "QQ群引用照片识猫、管理员代投稿和小程序新投稿通知",
+  "author": "一职有猫",
+  "license": "MIT",
+  "category": "manage",
+  "tags": ["校园猫", "投稿", "识猫"],
+  "requires": [],
+  "capabilities": ["network", "filesystem", "plugin-config", "plugin-internals"]
+}

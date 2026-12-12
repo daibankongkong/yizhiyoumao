@@ -1,0 +1,26 @@
+<view class="page records-page">
+  <view wx:if="{{demo}}" class="preview-note">演示模式不读取真实个人记录。</view>
+  <view wx:if="{{recordId}}" class="title">投稿详情</view>
+  <view class="privacy-note">这里只显示你的记录。待审核内容尚未公开。</view>
+  <block wx:if="{{!recordId}}">
+    <section-tabs items="{{tabs}}" active="{{kind}}" bind:change="changeTab" />
+    <view wx:if="{{kind !== 'reviews'}}" class="filter-wrap">
+      <section-tabs items="{{filters}}" active="{{activeFilter}}" bind:change="changeFilter" />
+    </view>
+  </block>
+  <view wx:if="{{error}}" class="error">
+    {{error}}<button class="retry" bindtap="refresh">重新读取</button>
+  </view>
+  <view wx:if="{{loading}}" class="loading" aria-live="polite">正在读取你的记录…</view>
+  <block wx:else>
+    <view wx:if="{{!recordId && records.length}}" class="loaded-count">已加载 {{records.length}} 条记录</view>
+    <submission-record allow-retry="{{submissionStatusReady && !submissionPaused}}" wx:for="{{visibleRecords}}" wx:key="_id" record="{{item}}" bind:preview="previewPhoto" bind:retry="retrySubmission" />
+    <empty-state wx:if="{{!visibleRecords.length && !error}}"
+      title="{{recordId ? '这条投稿暂不可查看' : (activeFilter === 'all' ? emptyStates[kind].title : '暂时没有这一状态的记录')}}"
+      description="{{recordId ? '可以返回我的记录查看其他投稿。' : (activeFilter === 'all' ? emptyStates[kind].description : '可以切换其他状态查看。')}}" />
+    <button wx:if="{{nextCursor}}" class="more" loading="{{loadingMore}}" disabled="{{loadingMore}}" bindtap="more">{{loadingMore ? '正在加载…' : '加载更多'}}</button>
+    <view wx:elif="{{!recordId && records.length}}" class="end-note">已显示目前可查看的全部记录</view>
+  </block>
+  <button wx:if="{{recordId}}" class="ui-pressable secondary paper-control records-back" bindtap="showAllUploads" hover-class="ui-pressed">查看我的记录</button>
+</view>
+<private-photo-viewer src="{{privatePreviewPath}}" bind:close="closePrivatePreview" />

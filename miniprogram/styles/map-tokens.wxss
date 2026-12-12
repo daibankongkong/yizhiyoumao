@@ -1,0 +1,11 @@
+.map-page, .map-frame {
+  --map-paper: var(--color-surface);
+  --map-ground: var(--color-bg);
+  --map-ink: var(--color-text);
+  --map-muted: var(--color-secondary);
+  --map-line: var(--color-line);
+  --map-orange: var(--color-primary-ink);
+  --map-soft: var(--color-primary-soft);
+  --map-green: var(--color-success);
+  --map-shadow: var(--shadow-overlay);
+}

@@ -1,0 +1,17 @@
+<view class="page submission-entry-page">
+  <block wx:if="{{!submissionStatusReady || submissionPaused}}"><submission-status paused="{{submissionPaused}}" loading="{{submissionStatusLoading}}" error="{{submissionStatusError}}" bind:retry="refreshSubmissionAvailability" /></block>
+  <block wx:else>
+    <view class="entry-intro"><view class="title">你想记录哪一种相遇？</view><view class="subtitle">先选投稿类型，再上传照片。</view></view>
+    <view wx:if="{{photoDraftAvailable || newCatDraftAvailable}}" class="entry-drafts">
+      <button wx:if="{{photoDraftAvailable}}" class="ui-pressable entry-draft" bindtap="resumePhoto" hover-class="ui-pressed">继续上次的照片投稿 <text>›</text></button>
+      <button wx:if="{{newCatDraftAvailable}}" class="ui-pressable entry-draft" bindtap="resumeNewCat" hover-class="ui-pressed">继续上次的新猫线索 <text>›</text></button>
+    </view>
+    <view class="entry-choices">
+      <button class="ui-pressable entry-choice entry-existing paper-card" bindtap="openExisting" hover-class="ui-pressed"><view class="entry-choice-copy"><view class="entry-choice-title">猫咪照片投稿</view><view class="entry-choice-note">图鉴里已经有它，上传这次拍到的照片。</view></view><text class="entry-choice-arrow" aria-hidden="true">›</text></button>
+      <button class="ui-pressable entry-choice entry-new paper-card" bindtap="openNewCat" hover-class="ui-pressed"><view class="entry-choice-copy"><view class="entry-choice-title">新猫线索投稿</view><view class="entry-choice-note">图鉴里还没有它，提交照片和外观线索。</view></view><text class="entry-choice-arrow" aria-hidden="true">›</text></button>
+    </view>
+    <button class="ui-pressable entry-lookup" bindtap="browseCatalog" hover-class="ui-pressed">不确定有没有它？先查图鉴 <text aria-hidden="true">›</text></button>
+    <view class="entry-lookup-note">可以按名字、地点或毛色找一找。</view>
+    <view class="entry-review-note">两种投稿都由志愿者审核，通过后公开。</view>
+  </block>
+</view>

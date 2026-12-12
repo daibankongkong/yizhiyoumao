@@ -1,0 +1,17 @@
+{
+  "*": {
+    "invoke": false
+  },
+  "login": {
+    "invoke": "auth != null"
+  },
+  "publicData": {
+    "invoke": true
+  },
+  "volunteerGateway": {
+    "invoke": "auth != null"
+  },
+  "aiRecognize": {
+    "invoke": "auth != null"
+  }
+}

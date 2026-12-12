@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "我的便利贴",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "submission-record": "/components/submission-record/index",
+    "section-tabs": "/components/section-tabs/index",
+    "empty-state": "/components/empty-state/index",
+    "private-photo-viewer": "/components/private-photo-viewer/index"
+  }
+}

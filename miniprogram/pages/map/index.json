@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "校园猫咪地图",
+  "usingComponents": {
+    "campus-map-board": "/components/campus-map-board/index"
+  },
+  "enablePullDownRefresh": false,
+  "disableScroll": true
+}

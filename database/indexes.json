@@ -1,0 +1,565 @@
+{
+  "note": "索引设计清单；在控制台逐集合建立，不可整份粘贴成规则。内置 _id 唯一索引不重复建立。",
+  "collections": {
+    "users": [
+      {
+        "name": "notification_volunteers",
+        "keys": [
+          {
+            "field": "role",
+            "order": "asc"
+          },
+          {
+            "field": "_id",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      }
+    ],
+    "cats": [
+      {
+        "name": "public_cats_updated",
+        "keys": [
+          {
+            "field": "visibility",
+            "order": "asc"
+          },
+          {
+            "field": "deletedAt",
+            "order": "asc"
+          },
+          {
+            "field": "updatedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "cats_filter",
+        "keys": [
+          {
+            "field": "visibility",
+            "order": "asc"
+          },
+          {
+            "field": "coatColor",
+            "order": "asc"
+          },
+          {
+            "field": "frequentLocationName",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      }
+    ],
+    "cat_photos": [
+      {
+        "name": "photos_public_album",
+        "keys": [
+          {
+            "field": "catId",
+            "order": "asc"
+          },
+          {
+            "field": "status",
+            "order": "asc"
+          },
+          {
+            "field": "deletedAt",
+            "order": "asc"
+          },
+          {
+            "field": "approvedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "photos_own",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "submittedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "photos_queue",
+        "keys": [
+          {
+            "field": "status",
+            "order": "asc"
+          },
+          {
+            "field": "submittedAt",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "photos_request",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "requestKey",
+            "order": "asc"
+          }
+        ],
+        "unique": true
+      }
+    ],
+    "observations": [
+      {
+        "name": "observations_cat",
+        "keys": [
+          {
+            "field": "catId",
+            "order": "asc"
+          },
+          {
+            "field": "status",
+            "order": "asc"
+          },
+          {
+            "field": "observedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "observations_own",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "submittedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "observations_request",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "requestKey",
+            "order": "asc"
+          }
+        ],
+        "unique": true
+      }
+    ],
+    "announcements": [
+      {
+        "name": "announcements_public",
+        "keys": [
+          {
+            "field": "status",
+            "order": "asc"
+          },
+          {
+            "field": "deletedAt",
+            "order": "asc"
+          },
+          {
+            "field": "isPinned",
+            "order": "desc"
+          },
+          {
+            "field": "publishedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      }
+    ],
+    "cat_locations": [
+      {
+        "name": "locations_map",
+        "keys": [
+          {
+            "field": "campusId",
+            "order": "asc"
+          },
+          {
+            "field": "isCurrent",
+            "order": "asc"
+          },
+          {
+            "field": "visibility",
+            "order": "asc"
+          },
+          {
+            "field": "deletedAt",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "locations_cat",
+        "keys": [
+          {
+            "field": "catId",
+            "order": "asc"
+          },
+          {
+            "field": "isCurrent",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      }
+    ],
+    "cat_timeline": [
+      {
+        "name": "timeline_cat",
+        "keys": [
+          {
+            "field": "catId",
+            "order": "asc"
+          },
+          {
+            "field": "visibility",
+            "order": "asc"
+          },
+          {
+            "field": "eventAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      }
+    ],
+    "new_cat_reports": [
+      {
+        "name": "newcat_queue",
+        "keys": [
+          {
+            "field": "status",
+            "order": "asc"
+          },
+          {
+            "field": "submittedAt",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "newcat_own",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "submittedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "newcat_request",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "requestKey",
+            "order": "asc"
+          }
+        ],
+        "unique": true
+      }
+    ],
+    "ai_results": [
+      {
+        "name": "ai_session",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "uploadSessionId",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "ai_expire",
+        "keys": [
+          {
+            "field": "expiresAt",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      }
+    ],
+    "volunteer_applications": [
+      {
+        "name": "applications_queue",
+        "keys": [
+          {
+            "field": "status",
+            "order": "asc"
+          },
+          {
+            "field": "submittedAt",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "applications_current",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "isCurrent",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "applications_request",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "requestKey",
+            "order": "asc"
+          }
+        ],
+        "unique": true
+      }
+    ],
+    "campus_maps": [
+      {
+        "name": "maps_current",
+        "keys": [
+          {
+            "field": "campusId",
+            "order": "asc"
+          },
+          {
+            "field": "isCurrent",
+            "order": "asc"
+          },
+          {
+            "field": "visibility",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      }
+    ],
+    "upload_sessions": [
+      {
+        "name": "upload_owner",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "status",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "upload_expire",
+        "keys": [
+          {
+            "field": "expiresAt",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "upload_request",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "requestKey",
+            "order": "asc"
+          }
+        ],
+        "unique": true
+      }
+    ],
+    "review_logs": [
+      {
+        "name": "reviews_owner",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "operatedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "reviews_target",
+        "keys": [
+          {
+            "field": "targetType",
+            "order": "asc"
+          },
+          {
+            "field": "targetId",
+            "order": "asc"
+          },
+          {
+            "field": "operatedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      }
+    ],
+    "contribution_events": [
+      {
+        "name": "contributions_period",
+        "keys": [
+          {
+            "field": "eligible",
+            "order": "asc"
+          },
+          {
+            "field": "approvedAt",
+            "order": "asc"
+          },
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "contributions_photo",
+        "keys": [
+          {
+            "field": "photoId",
+            "order": "asc"
+          }
+        ],
+        "unique": true
+      }
+    ],
+    "feedback": [
+      {
+        "name": "feedback_own",
+        "keys": [
+          {
+            "field": "ownerUserId",
+            "order": "asc"
+          },
+          {
+            "field": "submittedAt",
+            "order": "desc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "feedback_queue",
+        "keys": [
+          {
+            "field": "status",
+            "order": "asc"
+          },
+          {
+            "field": "submittedAt",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      }
+    ],
+    "notification_jobs": [
+      {
+        "name": "notification_ready",
+        "keys": [
+          {
+            "field": "state",
+            "order": "asc"
+          },
+          {
+            "field": "deletedAt",
+            "order": "asc"
+          },
+          {
+            "field": "createdAt",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      },
+      {
+        "name": "notification_retry",
+        "keys": [
+          {
+            "field": "state",
+            "order": "asc"
+          },
+          {
+            "field": "deletedAt",
+            "order": "asc"
+          },
+          {
+            "field": "retryable",
+            "order": "asc"
+          },
+          {
+            "field": "updatedAt",
+            "order": "asc"
+          }
+        ],
+        "unique": false
+      }
+    ]
+  }
+}

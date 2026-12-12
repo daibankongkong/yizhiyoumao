@@ -1,0 +1,12 @@
+@import "../../styles/maintenance.wxss";
+.event-card { padding: var(--space-3) 0; border-bottom: 1rpx solid var(--color-line); }
+.event-type { font-size: var(--font-caption); color: var(--color-caption); line-height: 1.8; }
+.event-title { font-size: var(--font-section); font-weight: 600; margin: var(--space-1) 0; color: var(--color-text); line-height: 1.6; }
+.event-description { font-size: var(--font-body); color: var(--color-secondary); line-height: 1.8; white-space: pre-wrap; }
+
+@import "../../styles/handdrawn-pages.wxss";
+
+@import "../../styles/handdrawn-surfaces.wxss";
+
+/* 2026-10-27：统一手绘纸卡 */
+.page .form-card.paper-card { padding:24rpx;background:var(--color-surface);margin-top:28rpx; }

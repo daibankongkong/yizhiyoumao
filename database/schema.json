@@ -1,0 +1,3742 @@
+{
+  "schemaVersion": 1,
+  "databaseMode": "CloudBase 文档型数据库（微信云开发 wx.cloud 路径）",
+  "note": "设计清单，不是可直接导入的 CloudBase 规则或自动建表文件。云数据库不因这个 JSON 自动验证字段。",
+  "collections": [
+    {
+      "name": "users",
+      "purpose": "微信身份、角色与个人资料",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "本人通过云函数读取安全字段；头像内容仅返回本人；公开榜单仅返回同意展示的昵称和项目默认头像。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "_openid",
+          "type": "string",
+          "required": true,
+          "description": "从 getWXContext().OPENID 获取；私有，不返回公开接口"
+        },
+        {
+          "name": "appId",
+          "type": "string",
+          "required": true,
+          "description": "来源小程序 AppID，与 OPENID 共同形成身份"
+        },
+        {
+          "name": "nickname",
+          "type": "string",
+          "required": true,
+          "description": "自愿填写昵称；未设置时为校园观察者，最长 30 字",
+          "default": "校园观察者"
+        },
+        {
+          "name": "avatarFileId",
+          "type": "string",
+          "required": true,
+          "description": "用户主动选择后核验封存的私有头像 fileID；客户端不可直接读封存区；profileAvatar仅返回本人图片内容",
+          "default": ""
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": true,
+          "description": "user / volunteer / super_volunteer；初次登录只能为 user",
+          "default": "user"
+        },
+        {
+          "name": "permissions",
+          "type": "string[]",
+          "required": true,
+          "description": "志愿者被授予的权限清单；由超级志愿者云函数维护",
+          "default": []
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "active / suspended / deleted；非 active 禁止受保护操作",
+          "default": "active"
+        },
+        {
+          "name": "rankingConsent",
+          "type": "boolean",
+          "required": true,
+          "description": "是否同意榜单公开自选昵称；头像由独立开关控制；拒绝仍可浏览与贡献",
+          "default": false
+        },
+        {
+          "name": "rankingAvatarConsent",
+          "type": "boolean",
+          "required": false,
+          "description": "是否同意贡献榜展示本人设置的头像；旧记录未设置时为 false",
+          "default": false
+        },
+        {
+          "name": "publicContributorId",
+          "type": "string",
+          "required": true,
+          "description": "独立随机公开标识，不使用 OPENID 或私有 userId",
+          "default": ""
+        },
+        {
+          "name": "lastActiveAt",
+          "type": "Date",
+          "required": true,
+          "description": "最近连接身份的云端时间"
+        },
+        {
+          "name": "profileUpdatedAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "最近一次修改个人资料或榜单展示设置的云端时间"
+        },
+        {
+          "name": "roleUpdatedAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "最近一次角色或权限变更时间"
+        },
+        {
+          "name": "roleUpdatedBy",
+          "type": "string|null",
+          "required": false,
+          "description": "角色或权限变更操作人，仅私有"
+        },
+        {
+          "name": "currentVolunteerApplicationId",
+          "type": "string|null",
+          "required": false,
+          "default": null,
+          "description": "当前志愿者申请ID；提交事务更新，仅私有，用于阻止并发重复申请"
+        },
+        {
+          "name": "lastFeedbackSubmittedAt",
+          "type": "Date|null",
+          "required": false,
+          "default": null,
+          "description": "最近反馈服务端提交时间；同一用户新反馈间隔至少60秒，幂等重试不受影响"
+        },
+        {
+          "name": "roleVersion",
+          "type": "number",
+          "required": false,
+          "description": "角色与授权变更的乐观并发版本；旧记录按0读取",
+          "default": 0
+        },
+        {
+          "name": "lastReviewActionAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "最近审核事务锁定账号时间；与权限撤销写同一文档，阻止并发撤权后仍提交",
+          "default": null
+        },
+        {
+          "name": "lastAnnouncementUploadAt",
+          "type": "Date",
+          "required": false,
+          "description": "公告上传事务的服务端操作时间；与并发撤权争用用户文档"
+        },
+        {
+          "name": "lastAnnouncementActionAt",
+          "type": "Date",
+          "required": false,
+          "description": "公告发布事务的服务端操作时间；与并发撤权争用用户文档"
+        },
+        {
+          "name": "lastContentActionAt",
+          "type": "Date|null",
+          "required": false,
+          "default": null,
+          "description": "公开内容撤回事务锁定账号时间，与撤权争用用户文档；私有"
+        },
+        {
+          "name": "lastStorageMaintenanceAt",
+          "type": "Date|null",
+          "required": false,
+          "default": null,
+          "description": "超级志愿者领取清理计划的云端时间；与撤权争用用户文档"
+        },
+        {
+          "name": "avatarUploadSessionId",
+          "type": "string",
+          "required": false,
+          "description": "头像对应的已消费 avatar 上传会话；仅私有",
+          "default": ""
+        },
+        {
+          "name": "avatarContentHash",
+          "type": "string",
+          "required": false,
+          "description": "封存头像 SHA-256；本人预览核验用；仅私有",
+          "default": ""
+        },
+        {
+          "name": "avatarMimeType",
+          "type": "string",
+          "required": false,
+          "description": "image/jpeg 或 image/png；默认头像时为空",
+          "default": ""
+        },
+        {
+          "name": "avatarSizeBytes",
+          "type": "number",
+          "required": false,
+          "description": "封存头像字节数；最多 2MB",
+          "default": 0
+        },
+        {
+          "name": "profileVersion",
+          "type": "number",
+          "required": false,
+          "description": "昵称/头像写入的乐观锁版本；旧用户缺省按0；榜单修改昵称也递增",
+          "default": 0
+        },
+        {
+          "name": "profileRequestKey",
+          "type": "string",
+          "required": false,
+          "description": "最近一次成功资料保存幂等键；仅私有",
+          "default": ""
+        },
+        {
+          "name": "profileRequestFingerprint",
+          "type": "string",
+          "required": false,
+          "description": "最近一次成功保存载荷哈希；仅私有",
+          "default": ""
+        },
+        {
+          "name": "nicknameSafety",
+          "type": "object",
+          "required": false,
+          "description": "云端文字审核凭据，provider=wechat_msg_sec_check_v2、status=approved、contentHash=昵称SHA256、traceId=微信审核追踪编号、checkedAt=云端Date；只由两个资料保存入口写入，客户端不能指定。榜单必须同意展示且指纹匹配，否则显示校园观察者。"
+        },
+        {
+          "name": "notificationSubscriptions",
+          "type": "object",
+          "required": false,
+          "description": "仅云函数维护的一次性订阅登记。reviewQueue 或 result_<记录摘要> 键下含 channel、recordType、recordId、templateId、remaining(0–50)、acceptedAt。授权登记须来自微信授权回调；用户主动关闭队列提醒时清空未用次数和模板绑定并记录 cancelledAt。实际可发次数以微信为准，不向公开接口返回。"
+        },
+        {
+          "name": "aiUsageDay",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Server-only AI quota date in Asia/Shanghai YYYY-MM-DD"
+        },
+        {
+          "name": "aiUsageCount",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Daily reserved provider calls including failures; default limit20"
+        },
+        {
+          "name": "catInteractions",
+          "type": "array<object>",
+          "required": false,
+          "description": "私有猫咪互动，每猫至多一项，最多 200 项；仅含猫编号、版本、收藏、五项评分、当前徽章和最近成功幂等凭据。通过账号与猫咪文档事务更新统计，不向公开接口返回。"
+        },
+        {
+          "name": "lastCatNoteAt",
+          "type": "Date",
+          "required": false,
+          "description": "本人最近便利贴提交时间，用于一分钟限流。"
+        }
+      ],
+      "indexes": [],
+      "cloudName": "yzym_users"
+    },
+    {
+      "name": "cats",
+      "purpose": "正式猫咪档案",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "仅 published 且 deletedAt=null 的字段白名单公开；draft 不可被地图或 AI 候选泄露。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "名字，1–30 字"
+        },
+        {
+          "name": "sex",
+          "type": "string",
+          "required": true,
+          "description": "male / female / unknown",
+          "default": "unknown"
+        },
+        {
+          "name": "ageEstimate",
+          "type": "string",
+          "required": true,
+          "description": "约 2 岁等估计描述；不伪造精确年龄",
+          "default": ""
+        },
+        {
+          "name": "birthDateEstimate",
+          "type": "Date|null",
+          "required": false,
+          "description": "估计出生日期，可为空"
+        },
+        {
+          "name": "coatColor",
+          "type": "string",
+          "required": true,
+          "description": "规范毛色，如橘白、狸花、三花、黑白、纯黑、纯白、其他、未知",
+          "default": "未知"
+        },
+        {
+          "name": "coatPatterns",
+          "type": "string[]",
+          "required": true,
+          "description": "花纹标签",
+          "default": []
+        },
+        {
+          "name": "breed",
+          "type": "string",
+          "required": true,
+          "description": "品种文本；不确定填未知",
+          "default": "未知"
+        },
+        {
+          "name": "bodySize",
+          "type": "string",
+          "required": true,
+          "description": "small / medium / large / unknown",
+          "default": "unknown"
+        },
+        {
+          "name": "neuterStatus",
+          "type": "string",
+          "required": true,
+          "description": "yes / no / unknown；确认依据写入时间线",
+          "default": "unknown"
+        },
+        {
+          "name": "personalityTags",
+          "type": "string[]",
+          "required": true,
+          "description": "性格标签，最多 6 个；基于观察",
+          "default": []
+        },
+        {
+          "name": "frequentLocationName",
+          "type": "string",
+          "required": true,
+          "description": "展示用常出没区域名称；与 currentLocationId 同步",
+          "default": ""
+        },
+        {
+          "name": "currentLocationId",
+          "type": "string|null",
+          "required": true,
+          "description": "关联 cat_locations；不存 GPS",
+          "default": null
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": true,
+          "description": "简介，最长 500 字",
+          "default": ""
+        },
+        {
+          "name": "coverPhotoId",
+          "type": "string|null",
+          "required": true,
+          "description": "必须关联该猫 approved 照片",
+          "default": null
+        },
+        {
+          "name": "coverFileId",
+          "type": "string",
+          "required": true,
+          "description": "服务端受控的已审核公开照片 fileID",
+          "default": ""
+        },
+        {
+          "name": "firstRecordedAt",
+          "type": "Date",
+          "required": true,
+          "description": "首条有效发现时间，可追溯来源"
+        },
+        {
+          "name": "lastSeenAt",
+          "type": "Date",
+          "required": true,
+          "description": "最新审核通过的有效发现时间；不能被未审核内容改变"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "active / under_observation / rescued / adopted / missing / deceased / archived",
+          "default": "active"
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "required": true,
+          "description": "draft / published；只有 published 可出现在公开接口",
+          "default": "draft"
+        },
+        {
+          "name": "sourceReportId",
+          "type": "string|null",
+          "required": true,
+          "description": "由新猫报告建立时记录来源",
+          "default": null
+        },
+        {
+          "name": "createdBy",
+          "type": "string",
+          "required": true,
+          "description": "创建档案的志愿者 ID"
+        },
+        {
+          "name": "updatedBy",
+          "type": "string",
+          "required": true,
+          "description": "最后修改的志愿者 ID"
+        },
+        {
+          "name": "profileVersion",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "档案维护的乐观锁版本；旧记录缺失视为 0，每次成功编辑递增；不由普通提交修改"
+        },
+        {
+          "name": "locationVersion",
+          "type": "number",
+          "required": false,
+          "description": "区域维护版本；旧记录缺失视为 0，与 profileVersion 一起校验",
+          "default": 0
+        },
+        {
+          "name": "lastMaintenanceActionAt",
+          "type": "Date",
+          "required": false,
+          "description": "区域/时间线事务写入的冲突保护字段，不表示猫咪新出现"
+        },
+        {
+          "name": "lastPublicContentActionAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "公开内容联动写入锁；撤回封面同步清空并递增profileVersion，历史首见/最近出现时间保留"
+        },
+        {
+          "name": "aliases",
+          "type": "array<string>",
+          "required": false,
+          "description": "别名最多 8 个，每个 20 字，由档案维护者更新。"
+        },
+        {
+          "name": "birthMonth",
+          "type": "string",
+          "required": false,
+          "description": "估计出生月份 YYYY-MM，不确定留空，不晚于本月。"
+        },
+        {
+          "name": "interactionGuide",
+          "type": "string",
+          "required": false,
+          "description": "依据观察填写的相处指南，最多 500 字。"
+        },
+        {
+          "name": "adoptionStatus",
+          "type": "string",
+          "required": false,
+          "description": "unknown/not_adopted/open/fostered/adopted，仅维护状态，不办理领养。"
+        },
+        {
+          "name": "communityStats",
+          "type": "object",
+          "required": false,
+          "description": "匿名汇总收藏人数、评分人数、五项总分和四种徽章数量；用户事务中与个人记录同步更新，不信任客户端计数。"
+        },
+        {
+          "name": "latestApprovedPhotoId",
+          "type": "string",
+          "required": false,
+          "description": "本功能启用后最近一次通过审核的照片编号；公开提示前重新核对照片归属和审核状态。"
+        },
+        {
+          "name": "latestPhotoApprovedAt",
+          "type": "Date",
+          "required": false,
+          "description": "最近一次照片审核时间标记；不代表实际发现时间。"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "public_cats_updated",
+          "keys": [
+            {
+              "field": "visibility",
+              "order": "asc"
+            },
+            {
+              "field": "deletedAt",
+              "order": "asc"
+            },
+            {
+              "field": "updatedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "cats_filter",
+          "keys": [
+            {
+              "field": "visibility",
+              "order": "asc"
+            },
+            {
+              "field": "coatColor",
+              "order": "asc"
+            },
+            {
+              "field": "frequentLocationName",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        }
+      ],
+      "cloudName": "yzym_cats"
+    },
+    {
+      "name": "cat_photos",
+      "purpose": "猫咪照片与审核",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "本人可查自己的全部状态；志愿者需 photo.review；其他人仅看 approved 的公开字段和 publicFileId。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string",
+          "required": true,
+          "description": "上传者 users._id，云端写入"
+        },
+        {
+          "name": "catId",
+          "type": "string|null",
+          "required": true,
+          "description": "用户确认对应猫咪；新猫审批前可为 null",
+          "default": null
+        },
+        {
+          "name": "newCatReportId",
+          "type": "string|null",
+          "required": true,
+          "description": "投稿来源关联；非空表示新猫投稿的初始附图，始终随新猫审核，不进入独立照片待办或本人照片投稿列表。新猫建档或归入已有猫后仍保留该关联；null 为已有猫独立照片。",
+          "default": null
+        },
+        {
+          "name": "uploadSessionId",
+          "type": "string",
+          "required": true,
+          "description": "关联本人 upload_sessions"
+        },
+        {
+          "name": "privateFileId",
+          "type": "string",
+          "required": true,
+          "description": "confirmUpload 核验时重编码封存的私有图；不是可被用户覆盖的 pending 原路径"
+        },
+        {
+          "name": "publicFileId",
+          "type": "string",
+          "required": true,
+          "description": "审核通过后的独立公开副本 fileID；未通过为空",
+          "default": ""
+        },
+        {
+          "name": "thumbnailFileId",
+          "type": "string",
+          "required": true,
+          "description": "已审核缩略图的 fileID",
+          "default": ""
+        },
+        {
+          "name": "fileHash",
+          "type": "string",
+          "required": true,
+          "description": "云端读取文件计算 SHA-256，用于去重"
+        },
+        {
+          "name": "mimeType",
+          "type": "string",
+          "required": true,
+          "description": "通过实际文件内容校验后的图片类型"
+        },
+        {
+          "name": "sizeBytes",
+          "type": "number",
+          "required": true,
+          "description": "真实文件大小，服务端限制最大 2MiB（2097152 字节）"
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "图片像素宽度"
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": "图片像素高度"
+        },
+        {
+          "name": "discoveredAt",
+          "type": "Date",
+          "required": true,
+          "description": "用户填写发现时间；服务端验证不能在未来"
+        },
+        {
+          "name": "discoveredLocation",
+          "type": "string",
+          "required": true,
+          "description": "发现地点，最多 80 字"
+        },
+        {
+          "name": "discoveredPoint",
+          "type": "object|null",
+          "required": false,
+          "description": "选填的手动发现位置：mapId、mapVersion、xRatio、yRatio；仅本人及授权审核可读，不自动更新公开猫咪地图位置"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "可选照片说明，最多 300 字",
+          "default": ""
+        },
+        {
+          "name": "aiResultId",
+          "type": "string|null",
+          "required": true,
+          "description": "关联 AI 结果；可为空",
+          "default": null
+        },
+        {
+          "name": "confirmedByUser",
+          "type": "boolean",
+          "required": true,
+          "description": "上传者已手动确认；AI 不能代填为 true",
+          "default": false
+        },
+        {
+          "name": "submittedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端正式提交时间"
+        },
+        {
+          "name": "approvedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "首次通过的服务端时间，用于周/月贡献统计",
+          "default": null
+        },
+        {
+          "name": "isValidContribution",
+          "type": "boolean",
+          "required": true,
+          "description": "审核明确判定为有效贡献；默认 false",
+          "default": false
+        },
+        {
+          "name": "duplicateOfPhotoId",
+          "type": "string|null",
+          "required": true,
+          "description": "重复照片不计有效贡献",
+          "default": null
+        },
+        {
+          "name": "requestKey",
+          "type": "string",
+          "required": true,
+          "description": "提交幂等键；同一人同一请求只创建一条"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "pending / approved / rejected / withdrawn；提交固定pending，只有对应授权志愿者可将approved撤回；不提供恢复。",
+          "default": "pending"
+        },
+        {
+          "name": "reviewerUserId",
+          "type": "string|null",
+          "required": true,
+          "description": "审核人用户 ID，只在云端赋值",
+          "default": null
+        },
+        {
+          "name": "reviewedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "服务端审核时间",
+          "default": null
+        },
+        {
+          "name": "reviewReason",
+          "type": "string",
+          "required": true,
+          "description": "拒绝须填写具体原因；只返回本人或有权限志愿者",
+          "default": ""
+        },
+        {
+          "name": "reviewVersion",
+          "type": "number",
+          "required": true,
+          "description": "审核并发版本；事务内递增",
+          "default": 0
+        },
+        {
+          "name": "safetyStatus",
+          "type": "string",
+          "required": true,
+          "description": "unchecked / passed / blocked / manual_required；内容安全或人工核验结论",
+          "default": "unchecked"
+        },
+        {
+          "name": "requestFingerprint",
+          "type": "string",
+          "required": true,
+          "description": "白名单提交内容指纹；防止同一请求编号被用于修改后的内容。"
+        },
+        {
+          "name": "withdrawnAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "撤回时间"
+        },
+        {
+          "name": "withdrawnByUserId",
+          "type": "string|null",
+          "required": false,
+          "description": "实际操作志愿者，私有"
+        },
+        {
+          "name": "withdrawalReason",
+          "type": "string",
+          "required": false,
+          "description": "必填撤回原因"
+        },
+        {
+          "name": "withdrawalReviewLogId",
+          "type": "string|null",
+          "required": false,
+          "description": "同事务撤回审计编号"
+        },
+        {
+          "name": "obsoletePublicFileIds",
+          "type": "array<string>",
+          "required": false,
+          "description": "仅本记录随机独立公开副本的待清理队列，私有"
+        },
+        {
+          "name": "photoCleanupStatus",
+          "type": "string",
+          "required": false,
+          "description": "none / pending / complete"
+        },
+        {
+          "name": "lastPhotoCleanupAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "公开副本清理核对时间"
+        },
+        {
+          "name": "reassignedAt",
+          "type": "Date",
+          "required": false,
+          "description": "最近一次归属调整时间"
+        },
+        {
+          "name": "reassignedByUserId",
+          "type": "string",
+          "required": false,
+          "description": "执行最近一次归属调整的志愿者编号，仅云端审计使用"
+        },
+        {
+          "name": "reassignmentReason",
+          "type": "string",
+          "required": false,
+          "description": "最近一次归属调整原因，1–500 字"
+        },
+        {
+          "name": "reassignmentReviewLogId",
+          "type": "string",
+          "required": false,
+          "description": "最近一次归属调整审计 pm_<sha256>"
+        },
+        {
+          "name": "photoStorageHistory",
+          "type": "array<object>",
+          "required": false,
+          "description": "服务端追加的旧公开副本归属记录，最多 100 项；每项 catId、fileIds、reviewLogId，仅供精确清理，不在公开接口返回"
+        },
+        {
+          "name": "lastResultNotificationJobId",
+          "type": "string",
+          "required": false,
+          "description": "最后一次审核结果通知任务 ID；与审核日志及版本绑定，仅云函数写入。旧记录可缺省。"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "photos_public_album",
+          "keys": [
+            {
+              "field": "catId",
+              "order": "asc"
+            },
+            {
+              "field": "status",
+              "order": "asc"
+            },
+            {
+              "field": "deletedAt",
+              "order": "asc"
+            },
+            {
+              "field": "approvedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "photos_own",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "submittedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "photos_queue",
+          "keys": [
+            {
+              "field": "status",
+              "order": "asc"
+            },
+            {
+              "field": "submittedAt",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "photos_request",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "requestKey",
+              "order": "asc"
+            }
+          ],
+          "unique": true
+        }
+      ],
+      "cloudName": "yzym_cat_photos"
+    },
+    {
+      "name": "observations",
+      "purpose": "观察记录，不提供评论回复等功能",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "本人及具有 observation.review 权限的志愿者可看未审核记录；公开只返回 approved 记录的事实字段。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string",
+          "required": true,
+          "description": "提交者，云端从身份取得"
+        },
+        {
+          "name": "catId",
+          "type": "string",
+          "required": true,
+          "description": "关联已公开 cats"
+        },
+        {
+          "name": "observedAt",
+          "type": "Date",
+          "required": true,
+          "description": "发现时间，服务端校验"
+        },
+        {
+          "name": "locationName",
+          "type": "string",
+          "required": true,
+          "description": "发现地点，1–80 字"
+        },
+        {
+          "name": "catState",
+          "type": "string",
+          "required": true,
+          "description": "normal / eating / resting / needs_attention / not_seen / other；事实描述，不作诊断"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "简单事实描述，1–500 字"
+        },
+        {
+          "name": "privatePhotoFileIds",
+          "type": "string[]",
+          "required": true,
+          "description": "可选私有封存照片，最多 3 张",
+          "default": []
+        },
+        {
+          "name": "publicPhotoFileIds",
+          "type": "string[]",
+          "required": true,
+          "description": "审核通过生成的公开副本",
+          "default": []
+        },
+        {
+          "name": "submittedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端提交时间"
+        },
+        {
+          "name": "requestKey",
+          "type": "string",
+          "required": true,
+          "description": "用户级幂等键"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "pending / approved / rejected / withdrawn；提交固定pending，只有对应授权志愿者可将approved撤回；不提供恢复。",
+          "default": "pending"
+        },
+        {
+          "name": "reviewerUserId",
+          "type": "string|null",
+          "required": true,
+          "description": "审核人用户 ID，只在云端赋值",
+          "default": null
+        },
+        {
+          "name": "reviewedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "服务端审核时间",
+          "default": null
+        },
+        {
+          "name": "reviewReason",
+          "type": "string",
+          "required": true,
+          "description": "拒绝须填写具体原因；只返回本人或有权限志愿者",
+          "default": ""
+        },
+        {
+          "name": "reviewVersion",
+          "type": "number",
+          "required": true,
+          "description": "审核并发版本；事务内递增",
+          "default": 0
+        },
+        {
+          "name": "safetyStatus",
+          "type": "string",
+          "required": true,
+          "description": "unchecked / passed / blocked / manual_required；内容安全或人工核验结论",
+          "default": "unchecked"
+        },
+        {
+          "name": "requestFingerprint",
+          "type": "string",
+          "required": true,
+          "description": "白名单提交内容指纹；重复请求必须内容一致。"
+        },
+        {
+          "name": "uploadSessionIds",
+          "type": "string[]",
+          "required": true,
+          "description": "原子消费的本人上传会话编号；最多 3 张。"
+        },
+        {
+          "name": "withdrawnAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "撤回时间"
+        },
+        {
+          "name": "withdrawnByUserId",
+          "type": "string|null",
+          "required": false,
+          "description": "实际操作志愿者，私有"
+        },
+        {
+          "name": "withdrawalReason",
+          "type": "string",
+          "required": false,
+          "description": "必填撤回原因"
+        },
+        {
+          "name": "withdrawalReviewLogId",
+          "type": "string|null",
+          "required": false,
+          "description": "同事务撤回审计编号"
+        },
+        {
+          "name": "obsoletePublicFileIds",
+          "type": "array<string>",
+          "required": false,
+          "description": "仅本记录随机独立公开副本的待清理队列，私有"
+        },
+        {
+          "name": "photoCleanupStatus",
+          "type": "string",
+          "required": false,
+          "description": "none / pending / complete"
+        },
+        {
+          "name": "lastPhotoCleanupAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "公开副本清理核对时间"
+        },
+        {
+          "name": "lastResultNotificationJobId",
+          "type": "string",
+          "required": false,
+          "description": "最后一次审核结果通知任务 ID；与审核日志及版本绑定，仅云函数写入。旧记录可缺省。"
+        },
+        {
+          "name": "entryKind",
+          "type": "string",
+          "required": false,
+          "description": "缺省为观察记录；sticky_note 表示便利贴，使用相同审核/撤回流程，但不更新最近发现或生成健康观察事件。"
+        },
+        {
+          "name": "noteNameConsent",
+          "type": "boolean",
+          "required": false,
+          "description": "便利贴是否明确选择使用本人昵称，默认匿名。"
+        },
+        {
+          "name": "noteAuthorName",
+          "type": "string",
+          "required": false,
+          "description": "服务端提交时保存经昵称安全检查的本人昵称；未核验或匿名时为校园猫友。"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "observations_cat",
+          "keys": [
+            {
+              "field": "catId",
+              "order": "asc"
+            },
+            {
+              "field": "status",
+              "order": "asc"
+            },
+            {
+              "field": "observedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "observations_own",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "submittedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "observations_request",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "requestKey",
+              "order": "asc"
+            }
+          ],
+          "unique": true
+        }
+      ],
+      "cloudName": "yzym_observations"
+    },
+    {
+      "name": "announcements",
+      "purpose": "权限发布的公告",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "只公开 published 且 deletedAt=null 的字段白名单；超级志愿者可维护 published/withdrawn，版本、身份和审计在云端复核；不支持恢复。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "公告标题，1–80 字"
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "description": "列表摘要，最多200字；留空用正文前120字",
+          "default": ""
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "required": true,
+          "description": "纯文本正文，1–10000 字；不直接渲染未经处理的 HTML"
+        },
+        {
+          "name": "imageFileIds",
+          "type": "string[]",
+          "required": true,
+          "description": "最多3张经核验的独立公开副本，精确路径 yzym/public/announcements/{公告ID}/{会话ID}/{随机名}.jpg或png",
+          "default": []
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true,
+          "description": "重要通知 / 救助动态 / 喂养提示 / 活动通知"
+        },
+        {
+          "name": "isPinned",
+          "type": "boolean",
+          "required": true,
+          "description": "是否置顶",
+          "default": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "draft / published / withdrawn",
+          "default": "draft"
+        },
+        {
+          "name": "publishedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "原始服务端发布时间；编辑和撤回保留，不由客户端指定",
+          "default": null
+        },
+        {
+          "name": "publisherUserId",
+          "type": "string",
+          "required": true,
+          "description": "有 announcement.publish 权限的超级志愿者 ID"
+        },
+        {
+          "name": "lastEditorUserId",
+          "type": "string",
+          "required": true,
+          "description": "最后修改者，本次固定为可信超级志愿者；不返回公开接口"
+        },
+        {
+          "name": "uploadSessionIds",
+          "type": "string[]",
+          "required": true,
+          "description": "本公告历史使用过的本人公告专用封存会话；每次最多新增3张且总图最多3张，已消费会话不可重用，私有",
+          "default": []
+        },
+        {
+          "name": "publishVersion",
+          "type": "number",
+          "required": true,
+          "description": "初次发布为1；每次编辑或撤回加1，与expectedVersion精确匹配；旧版本不能覆盖新内容",
+          "default": 1
+        },
+        {
+          "name": "requestKey",
+          "type": "string",
+          "required": true,
+          "description": "8–100位安全提交编号；同内容重试只发布一篇，私有"
+        },
+        {
+          "name": "requestFingerprint",
+          "type": "string",
+          "required": true,
+          "description": "规范化发布内容的SHA-256；拒绝同请求编号改写内容，私有"
+        },
+        {
+          "name": "safetyStatus",
+          "type": "string",
+          "required": true,
+          "description": "publisher_confirmed；超级志愿者明确核对文字和全部照片后发布"
+        },
+        {
+          "name": "obsoletePublicFileIds",
+          "type": "string[]",
+          "required": false,
+          "default": [],
+          "description": "本公告已移除/撤回的独立公开副本清理队列；只删除精确所属路径且不再被当前版本引用的文件；旧公告缺省兼容"
+        },
+        {
+          "name": "photoCleanupStatus",
+          "type": "string",
+          "required": false,
+          "default": "none",
+          "description": "none / pending / complete；存储失败不回滚已成功编辑或撤回，可重试；旧公告缺省兼容"
+        },
+        {
+          "name": "lastPhotoCleanupAt",
+          "type": "Date|null",
+          "required": false,
+          "default": null,
+          "description": "最近清理尝试的云端时间；旧公告缺省兼容"
+        },
+        {
+          "name": "withdrawnAt",
+          "type": "Date|null",
+          "required": false,
+          "default": null,
+          "description": "撤回云端时间，初始为空；旧公告缺省兼容"
+        },
+        {
+          "name": "withdrawnByUserId",
+          "type": "string|null",
+          "required": false,
+          "default": null,
+          "description": "执行撤回的可信超级志愿者，私有；旧公告缺省兼容"
+        },
+        {
+          "name": "withdrawalReason",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "撤回原因1–500字；管理历史可查，公开接口不可读；旧公告缺省兼容"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "announcements_public",
+          "keys": [
+            {
+              "field": "status",
+              "order": "asc"
+            },
+            {
+              "field": "deletedAt",
+              "order": "asc"
+            },
+            {
+              "field": "isPinned",
+              "order": "desc"
+            },
+            {
+              "field": "publishedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        }
+      ],
+      "cloudName": "yzym_announcements"
+    },
+    {
+      "name": "cat_locations",
+      "purpose": "手绘地图上的常出没区域",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "公开地图标记必须 mapped、published、isCurrent=true，匹配当前底图和猫咪指针。仅文字区域为 draft。新旧位置、档案、自动时间线和审计同一事务保存。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "catId",
+          "type": "string",
+          "required": true,
+          "description": "关联 cats"
+        },
+        {
+          "name": "campusId",
+          "type": "string",
+          "required": true,
+          "description": "校区编号",
+          "default": "main-campus"
+        },
+        {
+          "name": "mapId",
+          "type": "string|null",
+          "required": true,
+          "description": "当前确认底图版本；仅文字区域为 null"
+        },
+        {
+          "name": "areaName",
+          "type": "string",
+          "required": true,
+          "description": "常出没区域文字，最多 80 字"
+        },
+        {
+          "name": "xRatio",
+          "type": "number|null",
+          "required": true,
+          "description": "相对底图比例 0–1，不是经纬度；仅文字区域为 null"
+        },
+        {
+          "name": "yRatio",
+          "type": "number|null",
+          "required": true,
+          "description": "相对底图比例 0–1，不是经纬度；仅文字区域为 null"
+        },
+        {
+          "name": "areaRadiusRatio",
+          "type": "number",
+          "required": true,
+          "description": "区域半径比例，0–0.2；默认展示模糊常出没范围",
+          "default": 0.04
+        },
+        {
+          "name": "isCurrent",
+          "type": "boolean",
+          "required": true,
+          "description": "是否为该猫当前显示区域；云端保证只有一条",
+          "default": true
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "required": true,
+          "description": "draft / published；同时核对 cats 可见性",
+          "default": "draft"
+        },
+        {
+          "name": "effectiveAt",
+          "type": "Date",
+          "required": true,
+          "description": "位置记录开始有效时间"
+        },
+        {
+          "name": "sourceObservationId",
+          "type": "string|null",
+          "required": true,
+          "description": "位置变更依据，可为空",
+          "default": null
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": true,
+          "description": "区域备注；公开时只显示必要内容",
+          "default": ""
+        },
+        {
+          "name": "updatedBy",
+          "type": "string",
+          "required": true,
+          "description": "具有 location.edit 权限的操作人"
+        },
+        {
+          "name": "positionState",
+          "type": "string",
+          "required": false,
+          "description": "area_only 为仅地点文字且不公开标记；mapped 为确认底图选点",
+          "default": "area_only"
+        },
+        {
+          "name": "locationVersion",
+          "type": "number",
+          "required": false,
+          "description": "生成该区域时的维护版本",
+          "default": 0
+        },
+        {
+          "name": "endedAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "旧区域结束时间，isCurrent 同一事务改为 false"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "locations_map",
+          "keys": [
+            {
+              "field": "campusId",
+              "order": "asc"
+            },
+            {
+              "field": "isCurrent",
+              "order": "asc"
+            },
+            {
+              "field": "visibility",
+              "order": "asc"
+            },
+            {
+              "field": "deletedAt",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "locations_cat",
+          "keys": [
+            {
+              "field": "catId",
+              "order": "asc"
+            },
+            {
+              "field": "isCurrent",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        }
+      ],
+      "cloudName": "yzym_cat_locations"
+    },
+    {
+      "name": "cat_timeline",
+      "purpose": "猫咪时间线",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "只返回 published 事件；来源照片或观察被撤回时联动处理时间线。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "catId",
+          "type": "string",
+          "required": true,
+          "description": "关联 cats"
+        },
+        {
+          "name": "eventType",
+          "type": "string",
+          "required": true,
+          "description": "first_found / new_photo / neutered / area_changed / health_observation / rescue_status"
+        },
+        {
+          "name": "eventAt",
+          "type": "Date",
+          "required": true,
+          "description": "事件发生时间"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "事件标题，最多 60 字"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "事实描述，最多 500 字",
+          "default": ""
+        },
+        {
+          "name": "photoIds",
+          "type": "string[]",
+          "required": true,
+          "description": "仅可关联 approved 照片",
+          "default": []
+        },
+        {
+          "name": "sourceType",
+          "type": "string",
+          "required": true,
+          "description": "new_cat_report / photo / observation / location / manual；自动来源事件不能在手动编辑接口修改"
+        },
+        {
+          "name": "sourceId",
+          "type": "string|null",
+          "required": true,
+          "description": "源记录 ID；自动事件按源记录生成稳定 ID 避免重复",
+          "default": null
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "required": true,
+          "description": "draft / published",
+          "default": "draft"
+        },
+        {
+          "name": "createdBy",
+          "type": "string",
+          "required": true,
+          "description": "生成事件的志愿者 ID 或 system"
+        },
+        {
+          "name": "updatedBy",
+          "type": "string",
+          "required": true,
+          "description": "最后维护者 ID"
+        },
+        {
+          "name": "eventVersion",
+          "type": "number",
+          "required": false,
+          "description": "手动事件编辑版本；自动事件缺失视为 0，只读",
+          "default": 0
+        },
+        {
+          "name": "withdrawnAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "来源记录撤回时隐藏事件的时间"
+        },
+        {
+          "name": "withdrawalReviewLogId",
+          "type": "string|null",
+          "required": false,
+          "description": "来源撤回审计，仅关联自动事件"
+        },
+        {
+          "name": "reassignmentReviewLogId",
+          "type": "string",
+          "required": false,
+          "description": "照片自动事件迁移或错误首次事件隐藏所依据的归属调整审计"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "timeline_cat",
+          "keys": [
+            {
+              "field": "catId",
+              "order": "asc"
+            },
+            {
+              "field": "visibility",
+              "order": "asc"
+            },
+            {
+              "field": "eventAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        }
+      ],
+      "cloudName": "yzym_cat_timeline"
+    },
+    {
+      "name": "new_cat_reports",
+      "purpose": "待审核新猫上报",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "普通用户只看自己的；志愿者需 newCat.review；不能公开为“正式猫咪”，也不进榜单。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string",
+          "required": true,
+          "description": "提交者 ID"
+        },
+        {
+          "name": "uploadSessionId",
+          "type": "string",
+          "required": true,
+          "description": "本人上传会话"
+        },
+        {
+          "name": "initialPhotoId",
+          "type": "string",
+          "required": true,
+          "description": "关联 cat_photos，提交时 catId 为 null"
+        },
+        {
+          "name": "privatePhotoFileIds",
+          "type": "string[]",
+          "required": true,
+          "description": "封存私有照片，1–3 张"
+        },
+        {
+          "name": "discoveredLocation",
+          "type": "string",
+          "required": true,
+          "description": "发现地点"
+        },
+        {
+          "name": "discoveredPoint",
+          "type": "object|null",
+          "required": false,
+          "description": "选填的手动发现位置：mapId、mapVersion、xRatio、yRatio；仅本人及授权审核可读，不自动更新公开猫咪地图位置"
+        },
+        {
+          "name": "discoveredAt",
+          "type": "Date",
+          "required": true,
+          "description": "发现时间"
+        },
+        {
+          "name": "coatColor",
+          "type": "string",
+          "required": true,
+          "description": "毛色；允许未知"
+        },
+        {
+          "name": "estimatedSex",
+          "type": "string",
+          "required": true,
+          "description": "male / female / unknown",
+          "default": "unknown"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "简单描述，最多 500 字"
+        },
+        {
+          "name": "possibleExistingCatIds",
+          "type": "string[]",
+          "required": true,
+          "description": "手工或 AI 候选，必须指向公开猫咪",
+          "default": []
+        },
+        {
+          "name": "resolvedCatId",
+          "type": "string|null",
+          "required": true,
+          "description": "审核通过新建或合并到既有猫咪的 ID",
+          "default": null
+        },
+        {
+          "name": "resolutionType",
+          "type": "string|null",
+          "required": true,
+          "description": "created / merged / rejected；待审 null",
+          "default": null
+        },
+        {
+          "name": "submittedAt",
+          "type": "Date",
+          "required": true,
+          "description": "服务端提交时间"
+        },
+        {
+          "name": "requestKey",
+          "type": "string",
+          "required": true,
+          "description": "用户级幂等键"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "pending / approved / rejected；提交函数固定 pending",
+          "default": "pending"
+        },
+        {
+          "name": "reviewerUserId",
+          "type": "string|null",
+          "required": true,
+          "description": "审核人用户 ID，只在云端赋值",
+          "default": null
+        },
+        {
+          "name": "reviewedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "服务端审核时间",
+          "default": null
+        },
+        {
+          "name": "reviewReason",
+          "type": "string",
+          "required": true,
+          "description": "拒绝须填写具体原因；只返回本人或有权限志愿者",
+          "default": ""
+        },
+        {
+          "name": "reviewVersion",
+          "type": "number",
+          "required": true,
+          "description": "审核并发版本；事务内递增",
+          "default": 0
+        },
+        {
+          "name": "safetyStatus",
+          "type": "string",
+          "required": true,
+          "description": "unchecked / passed / blocked / manual_required；内容安全或人工核验结论",
+          "default": "unchecked"
+        },
+        {
+          "name": "requestFingerprint",
+          "type": "string",
+          "required": true,
+          "description": "白名单提交内容指纹；重复请求必须内容一致。"
+        },
+        {
+          "name": "photoReassignedToCatId",
+          "type": "string",
+          "required": false,
+          "description": "初始照片后续被更正到的档案编号；原 resolvedCatId 和建档历史保留"
+        },
+        {
+          "name": "photoReassignmentReviewLogId",
+          "type": "string",
+          "required": false,
+          "description": "初始照片归属更正的审计编号"
+        },
+        {
+          "name": "suggestedName",
+          "type": "string",
+          "required": false,
+          "description": "用户选填的猫咪建议名字，单行 0–30 字；仅为建档建议，由志愿者确认正式名字",
+          "default": ""
+        },
+        {
+          "name": "lastResultNotificationJobId",
+          "type": "string",
+          "required": false,
+          "description": "最后一次审核结果通知任务 ID；与审核日志及版本绑定，仅云函数写入。旧记录可缺省。"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "newcat_queue",
+          "keys": [
+            {
+              "field": "status",
+              "order": "asc"
+            },
+            {
+              "field": "submittedAt",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "newcat_own",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "submittedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "newcat_request",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "requestKey",
+              "order": "asc"
+            }
+          ],
+          "unique": true
+        }
+      ],
+      "cloudName": "yzym_new_cat_reports"
+    },
+    {
+      "name": "ai_results",
+      "purpose": "AI识别结果与服务端猫咪特征档案",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "客户端读写关闭；用户仅通过云函数读取本人识别结果。特征向量和脱敏缩略图仅供服务端使用，不进入公开档案接口。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string",
+          "required": true,
+          "description": "上传者 ID，必须与上传会话一致"
+        },
+        {
+          "name": "uploadSessionId",
+          "type": "string",
+          "required": true,
+          "description": "对应已上传且未过期的本人会话"
+        },
+        {
+          "name": "photoId",
+          "type": "string|null",
+          "required": true,
+          "description": "正式提交后回填照片 ID",
+          "default": null
+        },
+        {
+          "name": "provider",
+          "type": "string",
+          "required": true,
+          "description": "外部模型服务标识；不含 API key"
+        },
+        {
+          "name": "modelVersion",
+          "type": "string",
+          "required": true,
+          "description": "模型版本，用于追溯",
+          "default": ""
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "required": true,
+          "description": "云端 AI 请求编号"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "not_configured / pending / succeeded / failed / skipped"
+        },
+        {
+          "name": "isCat",
+          "type": "boolean|null",
+          "required": true,
+          "description": "是否判断为猫；未识别 null",
+          "default": null
+        },
+        {
+          "name": "catConfidence",
+          "type": "number|null",
+          "required": true,
+          "description": "0–1 置信度；不视为事实",
+          "default": null
+        },
+        {
+          "name": "coatColors",
+          "type": "string[]",
+          "required": true,
+          "description": "毛色建议",
+          "default": []
+        },
+        {
+          "name": "patterns",
+          "type": "string[]",
+          "required": true,
+          "description": "花纹建议",
+          "default": []
+        },
+        {
+          "name": "features",
+          "type": "string[]",
+          "required": true,
+          "description": "人工可理解的外观特征建议",
+          "default": []
+        },
+        {
+          "name": "featureVectorRef",
+          "type": "string|null",
+          "required": false,
+          "description": "将来存私有特征向量的引用，不直接对外返回"
+        },
+        {
+          "name": "candidates",
+          "type": "object[]",
+          "required": true,
+          "description": "最多 5 个已公开猫咪候选",
+          "default": []
+        },
+        {
+          "name": "candidates[].catId",
+          "type": "string",
+          "required": false,
+          "description": "候选猫咪 ID，来自已公开正式档案"
+        },
+        {
+          "name": "candidates[].score",
+          "type": "number",
+          "required": false,
+          "description": "0–1 相似度，非确认概率"
+        },
+        {
+          "name": "candidates[].reasons",
+          "type": "string[]",
+          "required": false,
+          "description": "如毛色相近、花纹相似"
+        },
+        {
+          "name": "requiresHumanConfirmation",
+          "type": "boolean",
+          "required": true,
+          "description": "始终 true",
+          "default": true
+        },
+        {
+          "name": "selectedCatId",
+          "type": "string|null",
+          "required": true,
+          "description": "用户手动确认后才能回填",
+          "default": null
+        },
+        {
+          "name": "confirmedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "用户确认的服务端时间",
+          "default": null
+        },
+        {
+          "name": "latencyMs",
+          "type": "number|null",
+          "required": true,
+          "description": "AI 调用耗时",
+          "default": null
+        },
+        {
+          "name": "errorCode",
+          "type": "string",
+          "required": true,
+          "description": "脱敏错误码；不保存密钥或签名 URL",
+          "default": ""
+        },
+        {
+          "name": "expiresAt",
+          "type": "Date",
+          "required": true,
+          "description": "失败/临时识别记录的清理时间"
+        },
+        {
+          "name": "result",
+          "type": "object",
+          "required": false,
+          "description": "Sanitized candidate cache,5minutes. No image,key,signedURL or raw provider response. Revalidate owner session and public reference records before reuse."
+        },
+        {
+          "name": "recordType",
+          "type": "string",
+          "required": false,
+          "description": "可选：cat_identity_profile、cat_identity_photo、cat_identity_settings；缺省为旧识别结果"
+        },
+        {
+          "name": "pipeline",
+          "type": "string",
+          "required": false,
+          "description": "特征提取及检索版本"
+        },
+        {
+          "name": "catId",
+          "type": "string",
+          "required": false,
+          "description": "特征所属猫咪"
+        },
+        {
+          "name": "embeddingModel",
+          "type": "string",
+          "required": false,
+          "description": "图像向量模型"
+        },
+        {
+          "name": "dimension",
+          "type": "number",
+          "required": false,
+          "description": "向量维数"
+        },
+        {
+          "name": "buildModel",
+          "type": "string",
+          "required": false,
+          "description": "建档模型"
+        },
+        {
+          "name": "sourceKey",
+          "type": "string",
+          "required": false,
+          "description": "照片归属、路径、审核及算法版本摘要"
+        },
+        {
+          "name": "sourceFingerprint",
+          "type": "string",
+          "required": false,
+          "description": "有效公开参考照片集合摘要"
+        },
+        {
+          "name": "sourcePhotoCount",
+          "type": "number",
+          "required": false,
+          "description": "参考照片数量"
+        },
+        {
+          "name": "references",
+          "type": "array",
+          "required": false,
+          "description": "参考照片来源、向量和特点"
+        },
+        {
+          "name": "summary",
+          "type": "object",
+          "required": false,
+          "description": "缺失角度、清晰照片数、个体特点及归属冲突"
+        },
+        {
+          "name": "revision",
+          "type": "string",
+          "required": false,
+          "description": "档案内容摘要"
+        },
+        {
+          "name": "vector",
+          "type": "array",
+          "required": false,
+          "description": "归一化图像向量"
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "required": false,
+          "description": "脱敏JPEG缩略图data URL"
+        },
+        {
+          "name": "description",
+          "type": "object",
+          "required": false,
+          "description": "单图可见部位、角度和特点"
+        },
+        {
+          "name": "identityConflict",
+          "type": "boolean",
+          "required": false,
+          "description": "是否出现可见身份矛盾"
+        },
+        {
+          "name": "conflictReasons",
+          "type": "array",
+          "required": false,
+          "description": "需要人工核对的矛盾"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": false,
+          "description": "仅设置文档使用，控制新流程启用"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ai_session",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "uploadSessionId",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "ai_expire",
+          "keys": [
+            {
+              "field": "expiresAt",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        }
+      ],
+      "cloudName": "yzym_ai_results",
+      "recordVariants": {
+        "legacyRecognition": "原识别结果保留原有字段约束",
+        "cat_identity_profile": "服务端资料，不使用用户上传会话字段；必须有catId、summary、references、sourceFingerprint、revision、createdBy",
+        "cat_identity_photo": "服务端资料，不使用用户上传会话字段；必须有catId、photoId、sourceKey、description、vector、image、createdBy",
+        "cat_identity_settings": "必须有enabled、pipeline、provider、updatedAt、updatedBy"
+      }
+    },
+    {
+      "name": "volunteer_applications",
+      "purpose": "志愿者申请（含联系方式的私有资料）",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "仅本人和具有 application.review 的超级志愿者可读；普通志愿者不能看联系资料。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string",
+          "required": true,
+          "description": "申请者 ID"
+        },
+        {
+          "name": "displayName",
+          "type": "string",
+          "required": true,
+          "description": "昵称/姓名，1–30 字"
+        },
+        {
+          "name": "collegeGrade",
+          "type": "string",
+          "required": true,
+          "description": "学院/年级，1–60 字"
+        },
+        {
+          "name": "contact",
+          "type": "string",
+          "required": true,
+          "description": "联系方式，1–80 字，只用于志愿者申请联系"
+        },
+        {
+          "name": "availableTime",
+          "type": "string",
+          "required": true,
+          "description": "可参与时间，1–200 字"
+        },
+        {
+          "name": "directions",
+          "type": "string[]",
+          "required": true,
+          "description": "照片审核 / 档案维护 / 地图维护 / 公告内容 / 猫咪观察 / 救助协助；至少 1 项"
+        },
+        {
+          "name": "introduction",
+          "type": "string",
+          "required": true,
+          "description": "自我介绍，最多 500 字"
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "description": "申请原因，最多 500 字"
+        },
+        {
+          "name": "submittedAt",
+          "type": "Date",
+          "required": true,
+          "description": "服务端提交时间"
+        },
+        {
+          "name": "isCurrent",
+          "type": "boolean",
+          "required": true,
+          "description": "当前有效申请；同一用户只允许一条 pending",
+          "default": true
+        },
+        {
+          "name": "grantedPermissions",
+          "type": "string[]",
+          "required": true,
+          "description": "审核通过后授予权限；必须来自志愿者权限白名单",
+          "default": []
+        },
+        {
+          "name": "requestKey",
+          "type": "string",
+          "required": true,
+          "description": "用户级幂等键"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "pending / approved / rejected；提交函数固定 pending",
+          "default": "pending"
+        },
+        {
+          "name": "reviewerUserId",
+          "type": "string|null",
+          "required": true,
+          "description": "审核人用户 ID，只在云端赋值",
+          "default": null
+        },
+        {
+          "name": "reviewedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "服务端审核时间",
+          "default": null
+        },
+        {
+          "name": "reviewReason",
+          "type": "string",
+          "required": true,
+          "description": "拒绝须填写具体原因；只返回本人或有权限志愿者",
+          "default": ""
+        },
+        {
+          "name": "reviewVersion",
+          "type": "number",
+          "required": true,
+          "description": "审核并发版本；事务内递增",
+          "default": 0
+        },
+        {
+          "name": "safetyStatus",
+          "type": "string",
+          "required": true,
+          "description": "unchecked / passed / blocked / manual_required；内容安全或人工核验结论",
+          "default": "manual_required"
+        },
+        {
+          "name": "requestFingerprint",
+          "type": "string",
+          "required": true,
+          "description": "规范化申请内容SHA-256；同请求键修改内容拒绝"
+        },
+        {
+          "name": "contactConsent",
+          "type": "boolean",
+          "required": true,
+          "description": "申请者明确同意联系方式仅用于志愿者申请联系；提交必须true"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "applications_queue",
+          "keys": [
+            {
+              "field": "status",
+              "order": "asc"
+            },
+            {
+              "field": "submittedAt",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "applications_current",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "isCurrent",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "applications_request",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "requestKey",
+              "order": "asc"
+            }
+          ],
+          "unique": true
+        }
+      ],
+      "cloudName": "yzym_volunteer_applications"
+    },
+    {
+      "name": "campus_maps",
+      "purpose": "真实校园手绘底图与固定版本",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "仅发布底图公开；更换底图时必须复核位置、同步地图版本。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "campusId",
+          "type": "string",
+          "required": true,
+          "description": "校区编号"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "底图名称"
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "required": true,
+          "description": "底图版本，底图改变时生成新文档，不覆盖既有坐标"
+        },
+        {
+          "name": "fileId",
+          "type": "string",
+          "required": true,
+          "description": "经过确认的本环境 public/maps/{mapId}/ 图片 fileID；禁止私有、跨环境或客户端任意地址"
+        },
+        {
+          "name": "widthPx",
+          "type": "number",
+          "required": true,
+          "description": "图片原始宽度"
+        },
+        {
+          "name": "heightPx",
+          "type": "number",
+          "required": true,
+          "description": "图片原始高度"
+        },
+        {
+          "name": "isCurrent",
+          "type": "boolean",
+          "required": true,
+          "description": "当前使用底图",
+          "default": false
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "required": true,
+          "description": "draft / published",
+          "default": "draft"
+        },
+        {
+          "name": "updatedBy",
+          "type": "string",
+          "required": true,
+          "description": "具有 location.edit 权限的维护人"
+        },
+        {
+          "name": "lastPlacementAt",
+          "type": "Date",
+          "required": false,
+          "description": "选点事务写入，与底图换版/下线产生写冲突"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "maps_current",
+          "keys": [
+            {
+              "field": "campusId",
+              "order": "asc"
+            },
+            {
+              "field": "isCurrent",
+              "order": "asc"
+            },
+            {
+              "field": "visibility",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        }
+      ],
+      "cloudName": "yzym_campus_maps"
+    },
+    {
+      "name": "upload_sessions",
+      "purpose": "私有上传凭证、所有权与幂等绑定（建议补充）",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "仅本人和有必要权限的审核函数可用；不给公开 fileID/URL；第一阶段没有签发/上传功能。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string",
+          "required": true,
+          "description": "会话所属 users._id"
+        },
+        {
+          "name": "_openid",
+          "type": "string",
+          "required": true,
+          "description": "上传者 OPENID，仅云端用于存储归属验证"
+        },
+        {
+          "name": "purpose",
+          "type": "string",
+          "required": true,
+          "description": "cat_photo / new_cat / observation / announcement / avatar；announcement仅真实超级志愿者；avatar仅本人个人资料"
+        },
+        {
+          "name": "cloudPath",
+          "type": "string",
+          "required": true,
+          "description": "服务端生成 yzym/pending/{userId}/{sessionId}/{nonce}.upload；客户端不能指定任意路径"
+        },
+        {
+          "name": "privateFileId",
+          "type": "string",
+          "required": true,
+          "description": "上传确认后由服务端核验，不能仅信任客户端提交值",
+          "default": ""
+        },
+        {
+          "name": "sealedFileId",
+          "type": "string",
+          "required": true,
+          "description": "confirmUpload 完整解码去除元数据后封存到 yzym/sealed/；客户端不可读写",
+          "default": ""
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "created / uploaded / consumed / expired；过期清理领取时置expired，阻止继续消费，保留会话与审计",
+          "default": "created"
+        },
+        {
+          "name": "maxSizeBytes",
+          "type": "number",
+          "required": true,
+          "description": "会话允许最大大小，本阶段 2MiB",
+          "default": 2097152
+        },
+        {
+          "name": "contentHash",
+          "type": "string",
+          "required": true,
+          "description": "服务端核验哈希",
+          "default": ""
+        },
+        {
+          "name": "consumedByType",
+          "type": "string|null",
+          "required": true,
+          "description": "photo / new_cat_report / observation / announcement / user_profile；一会话只消费一次",
+          "default": null
+        },
+        {
+          "name": "consumedById",
+          "type": "string|null",
+          "required": true,
+          "description": "消费该会话的提交记录 ID 或本人 users 文档 ID",
+          "default": null
+        },
+        {
+          "name": "expiresAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端计算过期时间，例如 30 分钟"
+        },
+        {
+          "name": "requestKey",
+          "type": "string",
+          "required": true,
+          "description": "创建会话幂等键"
+        },
+        {
+          "name": "verificationToken",
+          "type": "string",
+          "required": true,
+          "description": "云端封存核验租约编号；不返回客户端。"
+        },
+        {
+          "name": "verificationLeaseUntil",
+          "type": "Date|null",
+          "required": true,
+          "description": "核验租约到期时间；失败后可恢复。"
+        },
+        {
+          "name": "mimeType",
+          "type": "string",
+          "required": true,
+          "description": "服务端真实解码确认的图片类型。"
+        },
+        {
+          "name": "sizeBytes",
+          "type": "number",
+          "required": true,
+          "description": "去除元数据后的封存文件字节数。"
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "description": "服务端解码确认的像素宽度。"
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "description": "服务端解码确认的像素高度。"
+        },
+        {
+          "name": "sourceHash",
+          "type": "string",
+          "required": true,
+          "description": "原始图片字节 SHA-256；只用于核验。"
+        },
+        {
+          "name": "generatedFiles",
+          "type": "object[]",
+          "required": false,
+          "default": [],
+          "description": "云端上传前登记的sealed/public副本；每会话最多100项，缺少登记的旧随机副本不纳入自动清理"
+        },
+        {
+          "name": "generatedFiles[].key",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "精确fileID的SHA-256核对码"
+        },
+        {
+          "name": "generatedFiles[].fileId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "固定环境与严格路径的私有fileID，前端不可指定，不出现在维护DTO"
+        },
+        {
+          "name": "generatedFiles[].kind",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "sealed / public_cat / public_announcement"
+        },
+        {
+          "name": "generatedFiles[].trackedAt",
+          "type": "Date",
+          "required": false,
+          "default": null,
+          "description": "上传前登记时间"
+        },
+        {
+          "name": "generatedFiles[].leaseUntil",
+          "type": "Date",
+          "required": false,
+          "default": null,
+          "description": "登记后24小时保护期限"
+        },
+        {
+          "name": "generatedFiles[].committed",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "与封存核验/审核/公告最终业务事务一起提交；已提交公开副本交由既有撤回清理"
+        },
+        {
+          "name": "storageVersion",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "登记、提交和清理共用会话写锁的版本"
+        },
+        {
+          "name": "storageCleanupStates",
+          "type": "object",
+          "required": false,
+          "default": {},
+          "description": "按文件SHA-256键记录status(pending/complete)、reviewLogId、claimedAt或completedAt；pending超过10分钟可重新核对后接续"
+        },
+        {
+          "name": "aiAttemptCount",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Reserved provider calls for this session, maximum2"
+        },
+        {
+          "name": "aiLeaseToken",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Server-only AI request lock token"
+        },
+        {
+          "name": "aiLeaseUntil",
+          "type": "Date|null",
+          "required": false,
+          "default": null,
+          "description": "AI lock expiry,120 seconds"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "upload_owner",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "status",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "upload_expire",
+          "keys": [
+            {
+              "field": "expiresAt",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "upload_request",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "requestKey",
+              "order": "asc"
+            }
+          ],
+          "unique": true
+        }
+      ],
+      "cloudName": "yzym_upload_sessions"
+    },
+    {
+      "name": "review_logs",
+      "purpose": "审核、角色和权限操作审计（建议补充）",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "不可由客户端写；本人只读自己目标的结果；有权限志愿者按操作范围读。审计只追加，不覆盖历史。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "targetType",
+          "type": "string",
+          "required": true,
+          "description": "photo / new_cat_report / observation / application / cat / location / timeline / announcement / user / feedback；storage_cleanup使用upload_session"
+        },
+        {
+          "name": "targetId",
+          "type": "string",
+          "required": true,
+          "description": "操作对象 ID"
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string|null",
+          "required": true,
+          "description": "提交者 ID；用来筛出本人审核记录",
+          "default": null
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": true,
+          "description": "approve / reject / edit / publish / withdraw / assign_role / assign_permission / revoke_contribution / process_feedback / edit_cat（档案维护） / edit_location / create_timeline / edit_timeline；公告发布为 publish_announcement，targetType=announcement，ownerUserId=null"
+        },
+        {
+          "name": "fromStatus",
+          "type": "string|null",
+          "required": true,
+          "description": "原状态",
+          "default": null
+        },
+        {
+          "name": "toStatus",
+          "type": "string|null",
+          "required": true,
+          "description": "目标状态；storage_cleanup为pending / complete / blocked，删除未确认不显示complete",
+          "default": null
+        },
+        {
+          "name": "operatorUserId",
+          "type": "string",
+          "required": true,
+          "description": "真实操作人，从云端身份取得"
+        },
+        {
+          "name": "operatorRole",
+          "type": "string",
+          "required": true,
+          "description": "操作时角色快照"
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "description": "理由；拒绝、撤回与角色变更必须填写"
+        },
+        {
+          "name": "changedFields",
+          "type": "string[]",
+          "required": true,
+          "description": "改变的字段名，不保存完整联系方式或密钥",
+          "default": []
+        },
+        {
+          "name": "requestId",
+          "type": "string",
+          "required": true,
+          "description": "云函数请求编号"
+        },
+        {
+          "name": "operatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "服务端操作时间"
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "required": true,
+          "description": "目标对象审核版本"
+        },
+        {
+          "name": "requestAction",
+          "type": "string",
+          "required": false,
+          "description": "角色或档案操作原动作名，用于服务端幂等记录"
+        },
+        {
+          "name": "requestKey",
+          "type": "string",
+          "required": false,
+          "description": "审核操作幂等键，与真实操作人绑定"
+        },
+        {
+          "name": "requestFingerprint",
+          "type": "string",
+          "required": false,
+          "description": "规范化审核白名单参数SHA-256；禁止同键变更内容"
+        },
+        {
+          "name": "result",
+          "type": "object",
+          "required": false,
+          "description": "已提交审核结果的最小回执，仅私有；用于网络回执丢失恢复和幂等"
+        },
+        {
+          "name": "before",
+          "type": "object",
+          "required": false,
+          "description": "档案/区域/时间线维护中发生变更的字段及原值；仅志愿者审计用途，不含上传原始私有照片"
+        },
+        {
+          "name": "after",
+          "type": "object",
+          "required": false,
+          "description": "档案/区域/时间线维护中发生变更的字段及新值"
+        },
+        {
+          "name": "fileKey",
+          "type": "string|null",
+          "required": false,
+          "default": null,
+          "description": "storage_cleanup对应精确文件的SHA-256核对码"
+        },
+        {
+          "name": "fileId",
+          "type": "string|null",
+          "required": false,
+          "default": null,
+          "description": "storage_cleanup私有审计保存精确删除对象；自身清理审计不视作业务引用，不返回维护DTO"
+        },
+        {
+          "name": "completedAt",
+          "type": "Date|null",
+          "required": false,
+          "default": null,
+          "description": "存储删除返回精确fileID且status=0后记录完成时间"
+        },
+        {
+          "name": "fromCatId",
+          "type": "string",
+          "required": false,
+          "description": "reassign_photo 调整前猫咪编号"
+        },
+        {
+          "name": "toCatId",
+          "type": "string",
+          "required": false,
+          "description": "reassign_photo 调整后猫咪编号"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "reviews_owner",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "operatedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "reviews_target",
+          "keys": [
+            {
+              "field": "targetType",
+              "order": "asc"
+            },
+            {
+              "field": "targetId",
+              "order": "asc"
+            },
+            {
+              "field": "operatedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        }
+      ],
+      "cloudName": "yzym_review_logs"
+    },
+    {
+      "name": "contribution_events",
+      "purpose": "审核通过的有效照片计数凭据（建议补充）",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "只有审核函数能写；公开榜单函数聚合后返回名次/脱敏昵称头像/数量，禁止返回私有 ID。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "photoId",
+          "type": "string",
+          "required": true,
+          "description": "关联已通过照片；凭据_id=hash_加fileHash的SHA-256，同一照片字节只保留一个首次审核凭据，后续重复不计数"
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string",
+          "required": true,
+          "description": "真实上传者 ID；不对外返回"
+        },
+        {
+          "name": "approvedAt",
+          "type": "Date",
+          "required": true,
+          "description": "首次服务端通过时间；榜单窗口以此计"
+        },
+        {
+          "name": "eligible",
+          "type": "boolean",
+          "required": true,
+          "description": "审核明确确认有效才为true；首次未计数的审核也保留false凭据阻止重复刷榜；待审核不产生凭据",
+          "default": true
+        },
+        {
+          "name": "revokedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "取消有效贡献的服务端时间",
+          "default": null
+        },
+        {
+          "name": "revokeReason",
+          "type": "string",
+          "required": true,
+          "description": "取消原因，私有",
+          "default": ""
+        },
+        {
+          "name": "reviewLogId",
+          "type": "string",
+          "required": true,
+          "description": "产生计数的审核日志 ID"
+        },
+        {
+          "name": "fileHash",
+          "type": "string",
+          "required": true,
+          "description": "首次审核照片封存字节的SHA-256；防止跨上传者重复图片刷榜"
+        },
+        {
+          "name": "revocationReviewLogId",
+          "type": "string|null",
+          "required": false,
+          "description": "照片撤回时的同事务审计；保留原哈希凭据防止重复刷榜"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "contributions_period",
+          "keys": [
+            {
+              "field": "eligible",
+              "order": "asc"
+            },
+            {
+              "field": "approvedAt",
+              "order": "asc"
+            },
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "contributions_photo",
+          "keys": [
+            {
+              "field": "photoId",
+              "order": "asc"
+            }
+          ],
+          "unique": true
+        }
+      ],
+      "cloudName": "yzym_contribution_events"
+    },
+    {
+      "name": "feedback",
+      "purpose": "意见反馈（建议补充）",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "本人及具有 feedback.process 权限的人可见，联系方式不加入榜单或公开接口。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string",
+          "required": true,
+          "description": "提交者 ID"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true,
+          "description": "bug / data_error / suggestion / other"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "问题说明，1–1000 字"
+        },
+        {
+          "name": "contact",
+          "type": "string",
+          "required": true,
+          "description": "联系方式可选，仅用于处理反馈",
+          "default": ""
+        },
+        {
+          "name": "privateImageFileIds",
+          "type": "string[]",
+          "required": true,
+          "description": "可选私有问题截图，不对外公开",
+          "default": []
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "pending / processing / resolved / closed",
+          "default": "pending"
+        },
+        {
+          "name": "handlerUserId",
+          "type": "string|null",
+          "required": true,
+          "description": "具有 feedback.process 权限的处理人",
+          "default": null
+        },
+        {
+          "name": "handledAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "服务端处理时间",
+          "default": null
+        },
+        {
+          "name": "resultSummary",
+          "type": "string",
+          "required": true,
+          "description": "本人可见的处理说明",
+          "default": ""
+        },
+        {
+          "name": "submittedAt",
+          "type": "Date",
+          "required": true,
+          "description": "服务端提交时间"
+        },
+        {
+          "name": "requestKey",
+          "type": "string",
+          "required": true,
+          "description": "用户级幂等键"
+        },
+        {
+          "name": "requestFingerprint",
+          "type": "string",
+          "required": true,
+          "description": "规范化反馈内容SHA-256，避免同请求键改写既有记录"
+        },
+        {
+          "name": "safetyStatus",
+          "type": "string",
+          "required": true,
+          "default": "manual_required",
+          "description": "当前反馈固定人工处理；内容不公开展示"
+        },
+        {
+          "name": "reviewVersion",
+          "type": "number",
+          "required": false,
+          "description": "反馈处理并发版本；旧记录按0读取",
+          "default": 0
+        },
+        {
+          "name": "reviewerUserId",
+          "type": "string|null",
+          "required": false,
+          "description": "反馈处理操作人，仅私有",
+          "default": null
+        },
+        {
+          "name": "reviewedAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "反馈处理服务端时间",
+          "default": null
+        },
+        {
+          "name": "reviewReason",
+          "type": "string",
+          "required": false,
+          "description": "反馈处理理由，仅本人和有处理权限的志愿者可见",
+          "default": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "feedback_own",
+          "keys": [
+            {
+              "field": "ownerUserId",
+              "order": "asc"
+            },
+            {
+              "field": "submittedAt",
+              "order": "desc"
+            }
+          ],
+          "unique": false
+        },
+        {
+          "name": "feedback_queue",
+          "keys": [
+            {
+              "field": "status",
+              "order": "asc"
+            },
+            {
+              "field": "submittedAt",
+              "order": "asc"
+            }
+          ],
+          "unique": false
+        }
+      ],
+      "cloudName": "yzym_feedback"
+    },
+    {
+      "name": "notification_jobs",
+      "purpose": "一次性微信订阅消息的私有待发任务、发送状态和授权登记回执",
+      "clientRules": {
+        "read": false,
+        "write": false
+      },
+      "visibility": "仅云函数可读写；启用前必须建 yzym_notification_jobs 并验证客户端读写均被拒绝。模板不含私有照片、联系方式或自由填写描述。",
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "description": "文档 ID；云端生成，禁止客户端自行指定关联目标之外的主键"
+        },
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "required": true,
+          "description": "结构版本",
+          "default": 1
+        },
+        {
+          "name": "createdAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端创建时间，db.serverDate()"
+        },
+        {
+          "name": "updatedAt",
+          "type": "Date",
+          "required": true,
+          "description": "云端最后修改时间，db.serverDate()"
+        },
+        {
+          "name": "deletedAt",
+          "type": "Date|null",
+          "required": true,
+          "description": "软删除时间；未删除必须明确为 null",
+          "default": null
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "description": "broadcast（投稿扇出）/ delivery（单人投递）/ grant（授权登记幂等回执）/ subscription_cancel（本人关闭队列提醒幂等记录）"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "required": false,
+          "description": "reviewQueue / reviewResult；授权回执通过 result.channel 记录"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "required": false,
+          "description": "ready / expanded / waiting / sending / sent / blocked / failed / uncertain / skipped；grant 和 subscription_cancel 不进入发送队列"
+        },
+        {
+          "name": "recordType",
+          "type": "string",
+          "required": false,
+          "description": "photos / newCats / observations"
+        },
+        {
+          "name": "recordId",
+          "type": "string",
+          "required": false,
+          "description": "真实投稿记录 ID，由云端从业务事务写入"
+        },
+        {
+          "name": "ownerUserId",
+          "type": "string",
+          "required": true,
+          "description": "投稿人或授权登记用户 ID；不可由客户端指定接收人"
+        },
+        {
+          "name": "recipientUserId",
+          "type": "string",
+          "required": false,
+          "description": "实际接收用户 ID；云端匹配本人或具备相应审核权限的志愿者"
+        },
+        {
+          "name": "roleIndex",
+          "type": "number",
+          "required": false,
+          "description": "broadcast 已分页的志愿者角色序号"
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "description": "broadcast 当前角色已扫描数量，每批 20"
+        },
+        {
+          "name": "reviewVersion",
+          "type": "number",
+          "required": false,
+          "description": "审核事务提交后的版本，与审核日志匹配"
+        },
+        {
+          "name": "reviewLogId",
+          "type": "string",
+          "required": false,
+          "description": "审核结果通知对应的 review_logs ID"
+        },
+        {
+          "name": "decision",
+          "type": "string",
+          "required": false,
+          "description": "approved / rejected"
+        },
+        {
+          "name": "attempts",
+          "type": "number",
+          "required": false,
+          "description": "实际认领发送尝试次数"
+        },
+        {
+          "name": "attemptToken",
+          "type": "string",
+          "required": false,
+          "description": "云端随机发送租约令牌，用于并发与回执核对"
+        },
+        {
+          "name": "leaseUntil",
+          "type": "Date",
+          "required": false,
+          "description": "发送租约到期时间；执行中断后记 uncertain，不盲目重发"
+        },
+        {
+          "name": "templateId",
+          "type": "string",
+          "required": false,
+          "description": "认领发送时的真实微信模板 ID"
+        },
+        {
+          "name": "lastErrorCode",
+          "type": "number|string|null",
+          "required": false,
+          "description": "微信错误码或不含用户内容的故障分类"
+        },
+        {
+          "name": "sentAt",
+          "type": "Date|null",
+          "required": false,
+          "description": "微信明确返回成功的时间；不是已读凭据"
+        },
+        {
+          "name": "fingerprint",
+          "type": "string",
+          "required": false,
+          "description": "grant 回执的请求上下文摘要，防止同一请求号跨记录复用"
+        },
+        {
+          "name": "result",
+          "type": "object",
+          "required": false,
+          "description": "grant 幂等结果 {accepted,channel,jobId}，不含 OPENID 或模板内容"
+        },
+        {
+          "name": "retryable",
+          "type": "boolean",
+          "required": false,
+          "description": "是否属于仍在重试次数内的明确临时微信故障；永久失败不占用自动重试扫描名额。"
+        }
+      ]
+    }
+  ]
+}

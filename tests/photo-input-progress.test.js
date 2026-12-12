@@ -1,0 +1,26 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+test('传输达到100%仍等待服务端确认，失败和重选不会误报上传完成', () => {
+  let component;
+  vm.runInNewContext(fs.readFileSync(require.resolve('../miniprogram/components/photo-input/index.js'), 'utf8'), { Component(value) { component = value; } });
+  const state = { data: {}, setData(patch) { Object.assign(this.data, patch); } };
+  const update = (...args) => component.observers['busy, uploaded, stage, progress, error'].call(state, ...args);
+  update(true, false, 'uploading', 100, '');
+  assert.equal(state.data.uploadStep, 1);
+  assert.match(state.data.statusText, /100%/);
+  update(true, false, 'processing', 100, '');
+  assert.equal(state.data.uploadStep, 2);
+  assert.match(state.data.statusText, /正在处理/);
+  update(false, false, 'processing', 100, '网络中断');
+  assert.match(state.data.statusText, /未完成/);
+  update(true, false, 'complete', 100, '');
+  assert.equal(state.data.uploadStep, 2);
+  update(false, true, 'complete', 100, '');
+  assert.equal(state.data.uploadStep, 3);
+  assert.match(state.data.statusText, /尚未公开/);
+  update(true, false, 'preparing', 0, '');
+  assert.equal(state.data.uploadStep, 0);
+  assert.match(state.data.statusText, /正在准备/);
+});

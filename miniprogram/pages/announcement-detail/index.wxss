@@ -1,0 +1,9 @@
+.notice-paper { background: var(--color-surface); padding: var(--space-4) var(--space-3); border-radius: var(--radius-card); }
+.notice-title { font-size: var(--font-title); font-weight: 600; line-height: 1.5; margin: var(--space-2) 0; overflow-wrap: anywhere; }
+.notice-body { display: block; white-space: pre-wrap; font-size: var(--font-body); line-height: 1.9; margin-top: var(--space-4); overflow-wrap: anywhere; }
+.notice-image { width: 100%; border-radius: var(--radius-control); margin-top: var(--space-3); }
+.notice-footer { border-top: 1rpx solid var(--color-line); padding-top: var(--space-3); margin-top: var(--space-4); color: var(--color-caption); font-size: var(--font-caption); line-height: 1.7; }
+
+@import "../../styles/handdrawn-pages.wxss";
+
+@import "../../styles/handdrawn-surfaces.wxss";

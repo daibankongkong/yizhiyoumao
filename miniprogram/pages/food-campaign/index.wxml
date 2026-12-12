@@ -1,0 +1,63 @@
+<view class="page food-campaign-page">
+  <view wx:if="{{preview}}" class="preview-note">页面演示 · 份数、规则和凭证均为示例，不可兑换</view>
+  <view wx:if="{{loading}}" class="muted">正在读取最新活动信息…</view>
+  <view wx:if="{{error}}" class="error">{{error}}<button class="ui-pressable secondary paper-control" bindtap="loadCampaign" hover-class="ui-pressed">重新读取活动</button></view>
+  <view class="campaign-hero paper-card">
+    <view class="hero-top"><text class="phase-label paper-label">{{progress.label}}</text></view>
+    <view class="campaign-title">留下一张猫片，<view>添一份<text class="title-highlight">喵粮。</text></view></view>
+    <view class="campaign-intro">{{campaign.title}} · 让校园里的相遇有回响</view>
+    <view class="hero-scene">
+      <view class="reward-copy"><view class="reward-name">{{campaign.rewardName}}</view><view class="reward-spec">{{campaign.rewardSpec}}</view><view class="reward-note">给认真记录的你，一份小小心意。</view></view>
+      <image class="campaign-ip" src="/assets/ip/photo-v1.png" mode="aspectFit" aria-label="拿着相机记录猫咪的白衣女孩" />
+    </view>
+    <view class="campaign-period">{{campaign.period}}</view>
+  </view>
+
+  <view class="stock-strip">
+    <view><view class="stock-title">{{preview ? '本期猫粮' : '本期计划猫粮'}}</view><view class="stock-note">{{preview && progress.state !== 'preparing' ? '示例库存 · 以资格确认结果为准' : campaign.total !== null ? '计划数量 · 实际领取由志愿者核对' : '数量与领取条件将在活动开始前公布'}}</view></view>
+    <view class="stock-value" wx:if="{{preview && progress.state !== 'preparing' && progress.state !== 'error'}}"><text class="stock-number">{{progress.remaining}}</text><text class="stock-unit"> / {{progress.total}} 份</text></view>
+    <view class="stock-pending" wx:elif="{{!preview && campaign.total !== null && progress.state !== 'error'}}">{{campaign.total}} 份</view>
+    <view class="stock-pending" wx:else>{{progress.state === 'error' ? '暂未读到' : '待公布'}}</view>
+  </view>
+
+  <view class="section-heading"><view class="section-title">把一次相遇，变成一份心意</view></view>
+  <view class="participation-steps">
+    <view wx:for="{{steps}}" wx:key="title" class="participation-step {{progress.step === index ? 'step-current' : ''}} {{progress.step > index ? 'step-done' : ''}}">
+      <view class="step-top"><text class="step-number">{{index + 1}}</text><view wx:if="{{index < 2}}" class="step-line"></view></view>
+      <view class="step-title">{{item.title}}</view><view class="step-note">{{item.note}}</view>
+    </view>
+  </view>
+
+  <view class="progress-card paper-card {{progress.warning ? 'progress-warning' : ''}}">
+    <view class="progress-heading"><view class="section-title">{{preview ? '我的参与进度' : '参与与领取'}}</view><button class="ui-pressable text-action" bindtap="openUploads" hover-class="ui-pressed">我的投稿 <text>›</text></button></view>
+    <view class="progress-title">{{progress.title}}</view>
+    <view class="progress-note">{{progress.note}}</view>
+    <view class="progress-footnote" wx:if="{{progress.state === 'preparing'}}">当前可正常投稿，活动奖励资格以后续公布的规则为准。</view>
+    <view class="progress-footnote" wx:elif="{{!preview}}">审核进度可在“我的投稿”查看；领取由现场志愿者核对，本页暂不生成兑换码。</view>
+  </view>
+
+  <view class="pickup-information" wx:if="{{!preview}}"><view class="section-title">参与及领取条件</view><view class="muted">{{campaign.eligibility}}</view></view>
+  <view class="pickup-information" wx:if="{{!preview}}"><view class="section-title">领取安排</view><view class="muted">{{campaign.pickup}}</view></view>
+
+  <view wx:if="{{progress.ticket}}" id="reward-ticket" class="reward-ticket paper-card">
+    <view class="ticket-heading"><view class="ticket-title">猫粮领取凭证</view><text class="ticket-status paper-label">{{progress.state === 'claimed' ? '已核销' : '待领取'}}</text></view>
+    <view class="ticket-reward">{{campaign.rewardName}} × 1 份</view>
+    <view class="ticket-code-caption">演示兑换码 · 不可兑换</view><view class="ticket-code">DEMO 0328</view>
+    <view class="ticket-divider"></view>
+    <view class="ticket-detail"><text>领取安排</text><text>{{campaign.pickup}}</text></view>
+    <view class="ticket-note">{{progress.state === 'claimed' ? '示例：领取已完成，凭证不可重复使用。' : '到场打开此页，交由工作人员核对。请勿公开或转发个人领取凭证。'}}</view>
+  </view>
+
+  <view class="rules-section">
+    <button class="ui-pressable rules-toggle" bindtap="toggleRules" hover-class="ui-pressed" aria-expanded="{{rulesOpen}}"><text>参与前，看一眼</text><text class="rules-toggle-note">活动规则 <text class="rules-chevron">{{rulesOpen ? '−' : '+'}}</text></text></button>
+    <view class="rules-summary">原创校园猫咪照片 · 审核后确认资格 · 到场领取</view>
+    <view wx:if="{{rulesOpen}}" class="rules-content"><view wx:for="{{campaign.rules}}" wx:key="title" class="rule-item"><view class="rule-title">{{item.title}}</view><view class="rule-body">{{item.body}}</view></view><view class="rule-body pickup-rule">{{campaign.pickup}}</view></view>
+  </view>
+
+  <view class="campaign-footer">猫咪不需要摆拍，真实的相遇就很好。</view>
+  <button wx:if="{{submissionStatusReady && !submissionPaused}}" class="ui-pressable daily-upload-link" bindtap="openDailyUpload" hover-class="ui-pressed">先去日常投稿 <text>›</text></button>
+
+  <view wx:if="{{preview}}" class="preview-states paper-card"><view class="preview-states-title">查看页面状态</view><view class="preview-state-options"><button wx:for="{{previewChoices}}" wx:key="value" class="ui-pressable preview-state {{progress.state === item.value ? 'preview-state-selected' : ''}}" data-state="{{item.value}}" bindtap="changePreviewState" hover-class="ui-pressed" aria-pressed="{{progress.state === item.value}}">{{item.label}}</button></view></view>
+
+  <view class="campaign-bottom-bar"><view class="bottom-content"><view class="bottom-note">{{preview ? '当前为演示状态，不会发放真实奖励' : progress.state === 'preparing' ? '规则公布后，来这里参与' : '领取资格以志愿者核对结果为准'}}</view><button wx:if="{{(progress.state !== 'open' && progress.state !== 'rejected') || (submissionStatusReady && !submissionPaused)}}" class="ui-pressable campaign-primary paper-control {{progress.disabled || loading ? 'is-disabled' : ''}}" disabled="{{progress.disabled || loading}}" bindtap="primaryAction" hover-class="ui-pressed">{{loading ? '正在读取活动…' : progress.action}}<text wx:if="{{!progress.disabled && !loading}}" class="primary-arrow">›</text></button></view></view>
+</view>

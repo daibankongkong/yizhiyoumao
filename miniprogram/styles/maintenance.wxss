@@ -1,0 +1,17 @@
+.maintain-page { padding-top: var(--space-4); }
+.maintain-page .subtitle { margin-top: var(--space-1); margin-bottom: var(--space-4); }
+.maintain-page .muted { font-size: var(--font-caption); color: var(--color-caption); line-height: 1.8; margin: var(--space-2) 0; }
+.form-card { background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-3); margin-top: var(--space-4); }
+.form-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--font-section); font-weight: 600; line-height: 1.6; }
+.form-heading { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.maintain-page .link { width: auto; min-height: var(--touch-target); background: transparent; color: var(--color-primary-ink); font-size: var(--font-caption); line-height: 1.8; padding: 12rpx 8rpx; margin: var(--space-1) auto; font-weight: 400; }
+.form-head .link { flex: none; margin: 0; }
+.notice { background: var(--color-success-soft); border-radius: var(--radius-control); color: var(--color-success); padding: var(--space-3); font-size: var(--font-caption); line-height: 1.8; margin: var(--space-2) 0; }
+.form-section-title { color: var(--color-text); font-size: var(--font-section); font-weight: 600; line-height: 1.6; border-top: 1rpx solid var(--color-line); padding-top: var(--space-4); margin: var(--space-6) 0 var(--space-2); }
+.label { color: var(--color-secondary); font-size: var(--font-field); font-weight: 600; margin: var(--space-4) 0 var(--space-2); }
+.picker { display: flex; justify-content: space-between; align-items: center; min-height: max(var(--control-height),var(--touch-target)); background: var(--color-input); border-radius: var(--radius-control); padding: 20rpx var(--space-3); color: var(--color-text); font-size: var(--font-field); line-height: 1.8; }
+.maintain-page .save { width: 100%; min-height: max(var(--control-height),var(--touch-target)); margin-top: var(--space-4); border-radius: var(--radius-control); font-size: var(--font-body); line-height: 1.8; }
+.success { background: var(--color-success-soft); padding: var(--space-3); border-radius: var(--radius-control); color: var(--color-success); font-size: var(--font-field); line-height: 1.8; margin: var(--space-3) 0; }
+.time-row { display: flex; gap: var(--space-2); }
+.time-row > picker { flex: 1; min-width: 0; }
+.time-row .picker { justify-content: center; padding-left: var(--space-1); padding-right: var(--space-1); }

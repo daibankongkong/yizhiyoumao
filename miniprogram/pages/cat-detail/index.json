@@ -1,0 +1,13 @@
+{
+  "navigationBarTitleText": "猫咪档案",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "section-tabs": "/components/section-tabs/index",
+    "empty-state": "/components/empty-state/index",
+    "cat-records": "/components/cat-records/index",
+    "cat-community": "/components/cat-community/index"
+  },
+  "enablePullDownRefresh": false,
+  "disableScroll": true,
+  "backgroundTextStyle": "dark"
+}

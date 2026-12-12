@@ -1,0 +1,53 @@
+<view class="page info-page">
+  <view class="title">{{team ? '开发团队' : '投喂罐头'}}</view>
+  <button wx:if="{{canEdit}}" class="edit-link" bindtap="edit" disabled="{{loading || !!error || preparingEdit}}" loading="{{preparingEdit}}">{{hasDraft ? '继续上次编辑' : '编辑内容'}} ›</button>
+  <view wx:if="{{editError && !editing}}" class="error-note">{{editError}}</view>
+  <view wx:if="{{loading}}" class="loading">正在读取…</view>
+  <view wx:elif="{{error}}" class="error-note">{{error}}<button class="secondary paper-control" bindtap="load">重新读取</button></view>
+  <block wx:else>
+    <block wx:if="{{team}}">
+      <view class="info-card paper-card"><view class="card-heading">开发团队</view><view class="field-label">程序开发</view><view class="body-text">{{content.developers || '人员信息待补充'}}</view><view class="field-label">资料维护</view><view class="body-text">{{content.maintainers || '人员信息待补充'}}</view><view class="field-label">初期资料整理</view><view class="body-text">{{content.initialResearchers || '人员信息待补充'}}</view></view>
+      <view class="info-card paper-card"><view class="card-heading">开源代码</view><view class="body-text">{{content.sourceText || '开源信息暂未填写。'}}</view><view wx:if="{{content.sourceUrl}}" class="source-url">{{content.sourceUrl}}</view><button wx:if="{{content.sourceUrl}}" class="primary paper-control" bindtap="copySource">复制开源地址</button></view>
+      <view class="info-card paper-card"><view class="card-heading">更新日志</view><view class="small-note">开发版更新记录；上传不代表已正式上线。</view><view wx:for="{{updates}}" wx:key="version" class="release"><view class="release-heading">{{item.version}}<text wx:if="{{item.status}}" class="release-state">{{item.status}}</text></view><view class="release-date">{{item.date}}</view><view wx:for="{{item.changes}}" wx:for-item="change" wx:key="index" class="body-text change">{{change}}</view></view></view>
+    </block>
+    <view wx:elif="{{!content.supportEnabled && !canEdit}}" class="empty-note">投喂罐头暂未开启。</view>
+    <block wx:else>
+      <view class="info-card paper-card"><view class="card-heading">投喂罐头</view><view class="body-text">{{content.supportText || '投喂说明待补充。'}}</view><view wx:if="{{qrError}}" class="error-note">{{qrError}}</view><button class="primary qr-button paper-control" bindtap="openQr" disabled="{{!content.hasQr || qrLoading}}" loading="{{qrLoading}}">{{content.hasQr ? '查看投喂码' : '投喂码暂未配置'}}</button></view>
+      <view class="info-card paper-card"><view class="card-heading">投喂记录</view><view class="small-note">由管理人员手动登记，以实际核对为准。</view><view wx:for="{{supportRows}}" wx:key="index" class="support-record"><view class="record-main"><text>{{item.nickname}}</text><text>{{item.amountLabel}}元</text></view><view class="small-note">{{item.date}}</view></view><view wx:for="{{legacyLines}}" wx:key="*this" class="body-text support-record">{{item}}</view><view wx:if="{{!supportRows.length && !legacyLines.length}}" class="empty-note">暂无已登记的投喂记录。</view></view>
+    </block>
+  </block>
+</view>
+<view wx:if="{{qrOpen}}" class="overlay" bindtap="closeQr"><view class="qr-panel paper-panel" catchtap="hold"><view class="card-heading">投喂码</view><image class="qr-image" src="{{qrImage}}" mode="aspectFit" show-menu-by-longpress /><view class="small-note">付款前请核对收款方信息。</view><button class="secondary paper-control" bindtap="closeQr">关闭</button></view></view>
+<view wx:if="{{editing}}" class="overlay" catchtap="hold"><view class="editor paper-panel">
+  <view class="editor-head"><view class="card-heading">{{rowFormOpen ? (team ? '填写版本更新' : '登记投喂记录') : (team ? '编辑开发团队' : '编辑投喂罐头')}}</view><button wx:if="{{rowFormOpen}}" class="close-editor" bindtap="cancelItem" disabled="{{saving}}">返回</button><button wx:else class="close-editor" bindtap="closeEdit" disabled="{{saving || preparingQr}}">取消</button></view>
+  <scroll-view scroll-y class="editor-scroll">
+    <block wx:if="{{rowFormOpen}}">
+      <view wx:if="{{legacyOriginal}}" class="legacy-original">原记录：{{legacyOriginal}}</view>
+      <block wx:if="{{team}}"><view class="field-label">版本号</view><input value="{{rowForm.version}}" data-key="version" bindinput="rowField" maxlength="40" placeholder="例如 1.1.8" /><view class="field-label">更新日期</view><picker mode="date" value="{{rowForm.date}}" bindchange="rowDate"><view class="date-input paper-control">{{rowForm.date}}　›</view></picker><view class="field-label">更新内容</view><textarea class="long-field" value="{{rowForm.body}}" data-key="body" bindinput="rowField" maxlength="3000" placeholder="每行填写一项更新内容" /><view class="field-label">版本状态（选填）</view><input value="{{rowForm.status}}" data-key="status" bindinput="rowField" maxlength="30" placeholder="例如 待上传" /></block>
+      <block wx:else><view class="field-label">登记日期</view><picker mode="date" value="{{rowForm.date}}" bindchange="rowDate"><view class="date-input paper-control">{{rowForm.date}}　›</view></picker><view class="field-label">公开昵称</view><input value="{{rowForm.nickname}}" data-key="nickname" bindinput="rowField" maxlength="40" placeholder="不公开姓名可填匿名" /><view class="field-label">金额（元）</view><input type="digit" value="{{rowForm.amount}}" data-key="amount" bindinput="rowField" maxlength="11" placeholder="例如 6.66" /><view class="small-note">只登记已经核对的款项，不会自动确认到账。</view></block>
+      <view wx:if="{{rowError}}" class="error-note">{{rowError}}</view>
+    </block>
+    <block wx:else>
+      <block wx:if="{{team}}">
+        <view class="field-label">程序开发人员</view><textarea value="{{draft.developers}}" data-key="developers" bindinput="field" maxlength="2000" disabled="{{saving}}" placeholder="填写姓名或昵称" />
+        <view class="field-label">资料维护人员</view><textarea value="{{draft.maintainers}}" data-key="maintainers" bindinput="field" maxlength="2000" disabled="{{saving}}" placeholder="填写姓名或昵称" />
+        <view class="field-label">初期资料整理</view><textarea value="{{draft.initialResearchers}}" data-key="initialResearchers" bindinput="field" maxlength="2000" disabled="{{saving}}" placeholder="填写姓名或昵称" />
+        <view class="field-label">开源说明（选填）</view><textarea value="{{draft.sourceText}}" data-key="sourceText" bindinput="field" maxlength="2000" disabled="{{saving}}" />
+        <view class="field-label">开源地址（选填）</view><input value="{{draft.sourceUrl}}" data-key="sourceUrl" bindinput="field" maxlength="500" disabled="{{saving}}" placeholder="https://" />
+        <view class="field-label">更新日志</view><button class="secondary paper-control" bindtap="openItem">新增版本</button>
+        <view wx:for="{{draft.releaseItems}}" wx:key="version" class="edit-record"><view class="record-main">{{item.version}}</view><view class="small-note">{{item.date}} · {{item.changes.length}}项更新</view><view class="row-actions"><button bindtap="openItem" data-index="{{index}}">编辑</button><button bindtap="removeItem" data-index="{{index}}">移除</button></view></view>
+      </block>
+      <block wx:else>
+        <view class="field-label">投喂说明</view><textarea value="{{draft.supportText}}" data-key="supportText" bindinput="field" maxlength="3000" disabled="{{saving}}" placeholder="说明收款方、用途及记录公示方式" />
+        <view class="field-label">投喂码</view><image wx:if="{{draft.qrImage}}" class="qr-draft" src="{{draft.qrImage}}" mode="aspectFit" /><button class="secondary paper-control" bindtap="chooseQr" loading="{{preparingQr}}" disabled="{{saving || preparingQr}}">{{draft.qrImage ? '更换收款码' : '选择收款码'}}</button><button wx:if="{{draft.qrImage}}" class="remove-qr" bindtap="removeQr" disabled="{{saving || preparingQr}}">移除收款码</button>
+        <view class="field-label">投喂记录</view><button class="secondary paper-control" bindtap="openItem">新增投喂记录</button>
+        <view wx:for="{{draft.supportItems}}" wx:key="index" class="edit-record"><view class="record-main">{{item.nickname}} · {{item.date}}</view><view class="row-actions"><button bindtap="openItem" data-index="{{index}}">编辑</button><button bindtap="removeItem" data-index="{{index}}">移除</button></view></view>
+        <view wx:if="{{draft.supportLegacyLines.length}}" class="small-note">以下旧记录保留原文，可逐条整理为日期、昵称和金额。</view><view wx:for="{{draft.supportLegacyLines}}" wx:key="*this" class="edit-record"><view class="body-text">{{item}}</view><view class="row-actions"><button bindtap="openItem" data-legacy="{{index}}">整理</button><button bindtap="removeItem" data-legacy="{{index}}">移除</button></view></view>
+      </block>
+      <view wx:if="{{editError}}" class="error-note">{{editError}}</view>
+      <view class="small-note">暂存仅保留在本次小程序运行中，30分钟内可继续编辑。</view>
+    </block>
+  </scroll-view>
+  <button wx:if="{{rowFormOpen}}" class="primary save-button paper-control" bindtap="commitItem">加入待保存列表</button>
+  <view wx:else class="save-actions"><button class="secondary paper-control" bindtap="stash" disabled="{{saving || preparingQr}}">暂存并关闭</button><button class="primary paper-control" bindtap="save" loading="{{saving || preparingQr}}" disabled="{{saving || preparingQr}}">保存并公开</button></view>
+</view></view>

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "校园公告",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index",
+    "section-tabs": "/components/section-tabs/index"
+  }
+}

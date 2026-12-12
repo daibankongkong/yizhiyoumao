@@ -1,0 +1,80 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/map/index",
+    "pages/announcements/index",
+    "pages/me/index",
+    "pages/cat-detail/index",
+    "pages/upload/index",
+    "pages/submission-entry/index",
+    "pages/new-cat/index",
+    "pages/observation-create/index",
+    "pages/leaderboard/index",
+    "pages/my-uploads/index",
+    "pages/my-observations/index",
+    "pages/review-history/index",
+    "pages/feedback/index",
+    "pages/volunteer-apply/index",
+    "pages/volunteer-center/index",
+    "pages/review-detail/index",
+    "pages/announcement-detail/index",
+    "pages/about/index",
+    "pages/cat-maintain/index",
+    "pages/location-maintain/index",
+    "pages/timeline-maintain/index",
+    "pages/announcement-publish/index",
+    "pages/announcement-manage/index",
+    "pages/content-maintain/index",
+    "pages/storage-maintain/index",
+    "pages/index/index",
+    "pages/version-log/index",
+    "pages/community-info/index",
+    "pages/cat-notes/index",
+    "pages/my-favorites/index",
+    "pages/food-campaign/index",
+    "pages/food-campaign-manage/index",
+    "pages/volunteer-guide/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "一职有猫",
+    "navigationBarBackgroundColor": "#FFF9E9",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF9E9",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#4C5A42",
+    "selectedColor": "#275340",
+    "backgroundColor": "#FFFEFA",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/journal/home.png",
+        "selectedIconPath": "assets/journal/home-selected.png"
+      },
+      {
+        "pagePath": "pages/map/index",
+        "text": "地图",
+        "iconPath": "assets/journal/map.png",
+        "selectedIconPath": "assets/journal/map-selected.png"
+      },
+      {
+        "pagePath": "pages/announcements/index",
+        "text": "公告",
+        "iconPath": "assets/journal/announcements.png",
+        "selectedIconPath": "assets/journal/announcements-selected.png"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的",
+        "iconPath": "assets/journal/me.png",
+        "selectedIconPath": "assets/journal/me-selected.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

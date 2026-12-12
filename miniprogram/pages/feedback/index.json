@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "意见反馈",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "participation-field": "/components/participation-field/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

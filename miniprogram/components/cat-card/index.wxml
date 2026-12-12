@@ -1,0 +1,36 @@
+<view class="cat-card {{catalogTile && !expanded ? 'catalog-tile' : 'paper-card'}} {{focusReveal ? 'focus-reveal-card' : ''}} {{motionEnabled ? 'focus-motion-enabled' : ''}} {{expanded ? 'is-expanded' : ''}} {{hintVisible ? 'hint-visible' : ''}}" bindtap="open">
+  <view class="photo paper-control" catchtap="open" bindtouchstart="interact">
+    <swiper wx:if="{{slides.length}}" class="photo-swiper" current="{{current}}" duration="240" autoplay="{{false}}" circular="{{false}}" bindchange="change" skip-hidden-item-layout="{{true}}">
+      <swiper-item wx:for="{{slides}}" wx:key="id">
+        <view wx:if="{{focusReveal && !item.failed}}" class="focus-photo-wait {{item.ready ? 'focus-photo-ready' : ''}} {{motionEnabled && inView && !item.ready ? 'focus-photo-breathe' : ''}}" aria-hidden="true"><view class="focus-photo-haze"><view class="focus-photo-green"></view><view class="focus-photo-yellow"></view><view class="focus-photo-cream"></view></view></view>
+        <image wx:if="{{(inView || retainPhotos) && index >= current - 1 && index <= current + 1 && !item.failed}}" src="{{item.src}}" mode="{{catalogTile && !expanded ? 'aspectFill' : 'aspectFit'}}" class="cover {{focusReveal ? 'focus-image' : ''}} {{item.ready ? 'is-focused' : ''}}" lazy-load="{{true}}" data-id="{{item.id}}" data-url="{{item.url}}" bindload="imageLoad" binderror="imageError" catchtap="open" aria-label="{{cat.name}}的照片，{{expanded ? '轻点进入档案' : (slides.length > 1 ? '左右滑动看相册，轻点展开操作' : '轻点展开操作')}}" />
+        <view wx:elif="{{item.failed}}" class="photo-empty"><text>照片暂时无法显示</text><button class="ui-pressable photo-retry" catchtap="retryImage" data-kind="{{item.kind}}" data-id="{{item.id}}" loading="{{retryingImage === item.id}}" disabled="{{albumLoading || retryingImage}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">重新读取</button></view>
+      </swiper-item>
+    </swiper>
+    <view wx:else class="photo-empty"><text class="photo-hint">{{unavailable ? '这份档案暂未公开' : (albumLoading ? '正在翻开相册…' : '照片待记录')}}</text></view>
+    <button wx:if="{{catalogTile && !expanded}}" class="tile-heart" catchtap="toggleFavorite" aria-label="{{favorite ? '取消收藏' : '收藏'}}{{cat.name}}"><image src="{{favorite ? '/assets/community/heart-filled.svg' : '/assets/community/heart.svg'}}" aria-hidden="true" /></button>
+    <view wx:if="{{slides.length > 1}}" class="photo-count paper-label">{{current + 1}} / {{slides.length}}{{nextCursor ? '+' : ''}}</view>
+  </view>
+  <view wx:if="{{albumError || (nextCursor && current >= slides.length - 2)}}" class="photo-toolbar" catchtap="hold">
+    <button wx:if="{{albumError}}" class="ui-pressable album-retry" catchtap="retry" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{albumError}}</button>
+    <button wx:elif="{{nextCursor && current >= slides.length - 2}}" class="ui-pressable album-retry" catchtap="more" loading="{{albumLoading}}" disabled="{{albumLoading}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">继续看相册 ›</button>
+  </view>
+  <view wx:if="{{newPhotos}}" class="new-photo-label paper-label">有新照片</view>
+  <view class="card-heading">
+    <button class="ui-pressable identity" catchtap="open" disabled="{{unavailable}}" aria-label="{{cat.name}}，{{cat.frequentLocationName || '常出没区域待记录'}}，{{expanded ? ratingLabel + '，再次点击进入档案' : '点击展开操作'}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">
+      <view class="name-row"><text class="name">{{cat.name}}</text><text wx:if="{{catalogTile && !expanded && cat.coatColor}}" class="coat">{{cat.coatColor}}</text><text wx:if="{{!catalogTile || expanded}}" class="sex">{{cat.sexLabel}}</text></view>
+      <view wx:if="{{expanded}}" class="card-stars" aria-label="{{ratingLabel}}"><image wx:for="{{[1, 2, 3, 4, 5]}}" wx:key="*this" class="card-star" src="{{ratingStars[index] ? '/assets/community/star-filled.svg' : '/assets/community/star.svg'}}" aria-hidden="true" /></view>
+      <view class="place"><image wx:if="{{catalogTile && !expanded}}" class="place-pin" src="/assets/journal/pin.svg" aria-hidden="true" />{{cat.frequentLocationName || '常出没区域待记录'}}</view>
+      <view wx:if="{{catalogTile && !expanded && cat.lastSeenAt}}" class="last-seen">最近出现 · {{cat.lastSeenLabel}}</view>
+    </button>
+  </view>
+  <button wx:if="{{!catalogTile || expanded}}" class="ui-pressable info" catchtap="open" disabled="{{unavailable}}" aria-label="{{cat.name}}，{{expanded ? '再次点击进入档案' : '点击展开操作'}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">
+    <view class="info-line"><text class="traits">{{cat.coatColor}} · {{cat.neuterLabel}}</text><text class="swipe-hint">{{expanded ? '再点进入档案' : (slides.length > 1 ? '左右滑动 · 轻点展开' : '轻点展开')}}</text></view>
+    <view wx:if="{{cat.personalityTags.length}}" class="tags"><text wx:for="{{cat.personalityTags}}" wx:key="*this" class="tag paper-label">{{item}}</text></view>
+  </button>
+  <view wx:if="{{expanded && !unavailable}}" class="card-actions" catchtap="hold">
+    <button wx:if="{{!submissionPaused}}" class="card-action card-action-upload paper-control" catchtap="quickAction" data-action="upload" hover-class="ui-pressed">上传照片</button>
+    <button class="card-action paper-control" catchtap="quickAction" data-action="notes" hover-class="ui-pressed">便利贴</button>
+    <button class="card-action paper-control" catchtap="quickAction" data-action="album" hover-class="ui-pressed">详细相册</button>
+  </view>
+</view>

@@ -1,0 +1,58 @@
+/* 已确认的漫画手绘 UI；原生页面与隔离组件共用语义变量。 */
+page {
+  /* 手绘手账：硬阴影、点阵、胶带、便利贴 */
+  --shadow-hard: 4rpx 6rpx 0 #3C5A47;
+  --shadow-hard-sm: 3rpx 4rpx 0 #3C5A47;
+  --dot-color: #EADFB8;
+  --color-tape: rgba(244,206,84,.82);
+  --color-sticky: #FFF3C4;
+  --radius-note: 22rpx 18rpx 24rpx 16rpx / 18rpx 24rpx 16rpx 22rpx;
+  --radius-note-sm: 16rpx 12rpx 18rpx 10rpx / 12rpx 18rpx 10rpx 16rpx;
+  --journal-title-font: "Songti SC", STSong, serif;
+  --journal-shadow: var(--shadow-hard-sm);
+  --journal-corners: var(--radius-note);
+  --journal-dots: radial-gradient(var(--dot-color) 1.3px, transparent 1.4px);
+  --journal-grid: 18px 18px;
+  --journal-tape: #F4CE54;
+  --color-bg: #FFF9E9;
+  --color-surface: #FFFEFA;
+  --color-surface-soft: #E8ECD9;
+  --color-input: #FFFEF4;
+  --color-text: #20251E;
+  --color-secondary: #4C5A42;
+  --color-caption: #526044;
+  --color-primary: #F4CE54;
+  --color-primary-ink: #275340;
+  --color-primary-pressed: #E4BD43;
+  --color-primary-soft: #F8D978;
+  --color-success: #275340;
+  --color-success-soft: #E3EBD0;
+  --color-danger: #7F3927;
+  --color-danger-soft: #F6DCCF;
+  --color-line: #20251E;
+  --color-disabled: #E3E3D3;
+  --color-on-primary: #20251E;
+  --color-selected: #407659;
+  --color-on-selected: #FFFDE9;
+  --font-title: 52rpx;
+  --font-name: 38rpx;
+  --font-section: 34rpx;
+  --font-body: 28rpx;
+  --font-field: 26rpx;
+  --font-caption: 24rpx;
+  --space-1: 8rpx;
+  --space-2: 16rpx;
+  --space-3: 24rpx;
+  --space-4: 32rpx;
+  --space-6: 48rpx;
+  --radius-tag: 10rpx;
+  --radius-control: 20rpx;
+  --radius-card: 26rpx;
+  --radius-sheet: 36rpx;
+  --control-height: 92rpx;
+  --touch-target: 44px;
+  --border-ink: 2px solid #20251E;
+  --shadow-overlay: 0 8rpx 24rpx rgba(32,37,30,.10);
+}
+
+page { --motion-press: 120ms; --motion-state: 180ms; --motion-panel: 240ms; --ease-arrive: cubic-bezier(.16,1,.3,1); }

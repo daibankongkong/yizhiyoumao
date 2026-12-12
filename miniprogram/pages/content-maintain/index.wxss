@@ -1,0 +1,22 @@
+@import "../../styles/photo-review.wxss";
+.status-tabs,.operation-tabs { display:flex;gap:var(--space-2);margin:var(--space-3) 0; }
+.status-tabs .status-button,.operation-tabs .operation { flex:1;min-width:0;width:auto;margin:0;padding:16rpx 12rpx;line-height:1.6;min-height:max(var(--control-height),var(--touch-target));color:var(--color-secondary);background:var(--color-surface-soft);font-size:var(--font-field);border-radius:var(--radius-control);white-space:normal; }
+.status-tabs .status-button.selected,.operation-tabs .operation.is-selected { color:var(--color-primary-ink);background:var(--color-primary-soft); }
+.card { margin:var(--space-3) 0; }
+.detail-heading { display:flex;align-items:center;justify-content:space-between;gap:var(--space-2); }
+.detail-heading .link { margin:0;flex:none;width:auto; }
+.link { color:var(--color-primary-ink);background:transparent;font-size:var(--font-field);min-height:var(--touch-target); }
+.body { display:block;white-space:pre-wrap;line-height:1.8;margin:20rpx 0; }
+.notice { background:var(--color-primary-soft);color:var(--color-primary-ink);padding:20rpx;border-radius:var(--radius-control);line-height:1.8;font-size:var(--font-caption);margin:20rpx 0; }
+.danger { background:var(--color-danger);color:var(--color-on-primary);border-radius:var(--radius-control);margin-top:20rpx;font-size:var(--font-body);padding:20rpx;line-height:1.7;min-height:max(var(--control-height),var(--touch-target)); }
+.confirm { display:flex;align-items:flex-start;font-size:var(--font-caption);line-height:1.8;margin:20rpx 0;color:var(--color-secondary); }
+.success { color:var(--color-success);background:var(--color-success-soft);padding:20rpx;border-radius:var(--radius-control);line-height:1.8;font-size:var(--font-field); }
+.error { color:var(--color-danger);margin:20rpx 0;overflow-wrap:anywhere; }
+.receipt { word-break:break-all;margin:16rpx 0; }
+.footnote { line-height:1.7;margin-top:28rpx; }
+.target-picker { display:flex;align-items:center;justify-content:space-between;gap:16rpx;padding:20rpx;min-height:max(var(--control-height),var(--touch-target));box-sizing:border-box;background:var(--color-input);border-radius:var(--radius-control);font-size:var(--font-body); }
+.target-reference { width:calc(50% - 8rpx);margin:24rpx 0; }
+
+@import "../../styles/handdrawn-pages.wxss";
+
+@import "../../styles/handdrawn-surfaces.wxss";

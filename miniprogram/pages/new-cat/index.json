@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "新猫线索投稿",
+  "usingComponents": {
+    "photo-input": "/components/photo-input/index",
+    "submission-fields": "/components/submission-fields/index",
+    "participation-field": "/components/participation-field/index",
+    "subscription-prompt": "/components/subscription-prompt/index",
+    "error-message": "/components/error-message/index",
+    "submission-status": "/components/submission-status/index"
+  }
+}

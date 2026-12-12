@@ -1,0 +1,28 @@
+<view class="page leaderboard-page">
+  <view class="rank-header"><view class="rank-header-copy"><view class="title"><text class="journal-heading-mark">贡献榜</text></view><view class="subtitle">每一张有效照片，都是认真观察的证明。</view></view><image class="ip" src="/assets/ip/companion.jpeg" mode="aspectFill" /></view>
+  <section-tabs chips="{{true}}" items="{{tabs}}" active="{{period}}" bind:change="changePeriod" />
+  <view class="period-note">{{windowLabel}} · 按审核通过时间统计</view>
+
+  <view wx:if="{{error}}" class="error">{{error}}<button class="secondary paper-control" bindtap="load">重试</button></view>
+  <view wx:if="{{loading}}" class="muted loading">正在整理本期记录…</view>
+  <block wx:else>
+    <view wx:if="{{items.length}}" class="podium-grid">
+      <block wx:for="{{items}}" wx:key="key">
+        <view wx:if="{{index < 3}}" class="podium-place place-{{index}} level-{{item.rank}} {{item.isMine ? 'mine' : ''}}">
+          <image class="avatar" src="{{item.avatarUrl || '/assets/ip/companion.jpeg'}}" data-key="{{item.key}}" mode="aspectFill" binderror="avatarError" />
+          <text class="podium-name">{{item.nickname}}{{item.isMine ? ' · 我' : ''}}</text>
+          <view class="podium-step"><text class="step-rank">{{item.rank}}</text><text>{{item.validPhotoCount}} 张</text></view>
+        </view>
+      </block>
+    </view>
+    <block wx:for="{{items}}" wx:key="key">
+    <view wx:if="{{index >= 3}}" class="rank-row {{item.rank <= 3 ? 'podium podium-' + item.rank : ''}} {{item.isMine ? 'mine' : ''}} paper-card">
+      <text class="rank-number">{{item.rank}}</text><image class="avatar" src="{{item.avatarUrl || '/assets/ip/companion.jpeg'}}" mode="aspectFill" data-key="{{item.key}}" binderror="avatarError" /><view class="rank-name">{{item.nickname}}<text wx:if="{{item.isMine}}" class="mine-label">我</text></view><view class="rank-count">{{item.validPhotoCount}}<text class="unit">张</text></view>
+    </view>
+    </block>
+    <empty-state wx:if="{{!items.length && !error}}" title="本期的第一份贡献，等你记录" description="只有审核通过的有效照片才会计入榜单。待审核照片不会计数。" />
+  </block>
+  <view class="my-rank card paper-card"><view><view class="muted">我的当前排名</view><view class="my-rank-value">{{my.rank ? '第 ' + my.rank + ' 名' : '本期暂未上榜'}}</view></view><view class="my-count">{{my.validPhotoCount}}<text class="unit">张有效照片</text></view></view>
+  <view class="rules">展示前50位，照片数量相同则并列排名。周榜从周一开始，月榜从每月1日开始。</view>
+  <view class="card profile-card paper-card"><view class="profile-title">我的榜单展示</view><view class="consent-row"><text>公开自选昵称</text><switch checked="{{profile.consent}}" color="#407659" disabled="{{saving || !profileLoaded}}" bindchange="changeConsent" /></view><input wx:if="{{profile.consent}}" class="nickname-input paper-control" value="{{profile.nickname}}" maxlength="30" placeholder="填写榜单昵称" disabled="{{saving || !profileLoaded}}" bindinput="nickname" /><view class="consent-row"><text>公开个人头像</text><switch checked="{{profile.avatarConsent}}" color="#407659" disabled="{{saving || !profileLoaded}}" bindchange="changeAvatarConsent" /></view><view class="muted">昵称关闭后显示“校园观察者”。开启头像展示后，使用你在“我的”设置的头像；未设置时显示默认形象。</view><view wx:if="{{profileError}}" class="error">{{profileError}}<button wx:if="{{!profileLoaded}}" class="secondary paper-control" bindtap="loadProfile">重新连接</button></view><view wx:if="{{profileSaved}}" class="saved">展示设置已保存</view><button class="secondary paper-control" loading="{{saving}}" disabled="{{saving || !profileLoaded}}" bindtap="saveProfile">保存展示设置</button></view>
+</view>

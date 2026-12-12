@@ -1,0 +1,665 @@
+{
+  "source": "https://docs.cloudbase.net/api-reference/manager/node/database",
+  "collections": {
+    "yzym_cats": {
+      "CreateIndexes": [
+        {
+          "IndexName": "public_cats_updated",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "visibility",
+                "Direction": "1"
+              },
+              {
+                "Name": "deletedAt",
+                "Direction": "1"
+              },
+              {
+                "Name": "updatedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "cats_filter",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "visibility",
+                "Direction": "1"
+              },
+              {
+                "Name": "coatColor",
+                "Direction": "1"
+              },
+              {
+                "Name": "frequentLocationName",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_cat_photos": {
+      "CreateIndexes": [
+        {
+          "IndexName": "photos_public_album",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "catId",
+                "Direction": "1"
+              },
+              {
+                "Name": "status",
+                "Direction": "1"
+              },
+              {
+                "Name": "deletedAt",
+                "Direction": "1"
+              },
+              {
+                "Name": "approvedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "photos_own",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "submittedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "photos_queue",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "status",
+                "Direction": "1"
+              },
+              {
+                "Name": "submittedAt",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "photos_request",
+          "MgoKeySchema": {
+            "MgoIsUnique": true,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "requestKey",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_observations": {
+      "CreateIndexes": [
+        {
+          "IndexName": "observations_cat",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "catId",
+                "Direction": "1"
+              },
+              {
+                "Name": "status",
+                "Direction": "1"
+              },
+              {
+                "Name": "observedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "observations_own",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "submittedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "observations_request",
+          "MgoKeySchema": {
+            "MgoIsUnique": true,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "requestKey",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_announcements": {
+      "CreateIndexes": [
+        {
+          "IndexName": "announcements_public",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "status",
+                "Direction": "1"
+              },
+              {
+                "Name": "deletedAt",
+                "Direction": "1"
+              },
+              {
+                "Name": "isPinned",
+                "Direction": "-1"
+              },
+              {
+                "Name": "publishedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_cat_locations": {
+      "CreateIndexes": [
+        {
+          "IndexName": "locations_map",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "campusId",
+                "Direction": "1"
+              },
+              {
+                "Name": "isCurrent",
+                "Direction": "1"
+              },
+              {
+                "Name": "visibility",
+                "Direction": "1"
+              },
+              {
+                "Name": "deletedAt",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "locations_cat",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "catId",
+                "Direction": "1"
+              },
+              {
+                "Name": "isCurrent",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_cat_timeline": {
+      "CreateIndexes": [
+        {
+          "IndexName": "timeline_cat",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "catId",
+                "Direction": "1"
+              },
+              {
+                "Name": "visibility",
+                "Direction": "1"
+              },
+              {
+                "Name": "eventAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_new_cat_reports": {
+      "CreateIndexes": [
+        {
+          "IndexName": "newcat_queue",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "status",
+                "Direction": "1"
+              },
+              {
+                "Name": "submittedAt",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "newcat_own",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "submittedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "newcat_request",
+          "MgoKeySchema": {
+            "MgoIsUnique": true,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "requestKey",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_ai_results": {
+      "CreateIndexes": [
+        {
+          "IndexName": "ai_session",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "uploadSessionId",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "ai_expire",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "expiresAt",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_volunteer_applications": {
+      "CreateIndexes": [
+        {
+          "IndexName": "applications_queue",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "status",
+                "Direction": "1"
+              },
+              {
+                "Name": "submittedAt",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "applications_current",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "isCurrent",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "applications_request",
+          "MgoKeySchema": {
+            "MgoIsUnique": true,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "requestKey",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_campus_maps": {
+      "CreateIndexes": [
+        {
+          "IndexName": "maps_current",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "campusId",
+                "Direction": "1"
+              },
+              {
+                "Name": "isCurrent",
+                "Direction": "1"
+              },
+              {
+                "Name": "visibility",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_upload_sessions": {
+      "CreateIndexes": [
+        {
+          "IndexName": "upload_owner",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "status",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "upload_expire",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "expiresAt",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "upload_request",
+          "MgoKeySchema": {
+            "MgoIsUnique": true,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "requestKey",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_review_logs": {
+      "CreateIndexes": [
+        {
+          "IndexName": "reviews_owner",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "operatedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "reviews_target",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "targetType",
+                "Direction": "1"
+              },
+              {
+                "Name": "targetId",
+                "Direction": "1"
+              },
+              {
+                "Name": "operatedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_contribution_events": {
+      "CreateIndexes": [
+        {
+          "IndexName": "contributions_period",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "eligible",
+                "Direction": "1"
+              },
+              {
+                "Name": "approvedAt",
+                "Direction": "1"
+              },
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "contributions_photo",
+          "MgoKeySchema": {
+            "MgoIsUnique": true,
+            "MgoIndexKeys": [
+              {
+                "Name": "photoId",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_feedback": {
+      "CreateIndexes": [
+        {
+          "IndexName": "feedback_own",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "ownerUserId",
+                "Direction": "1"
+              },
+              {
+                "Name": "submittedAt",
+                "Direction": "-1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "feedback_queue",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "status",
+                "Direction": "1"
+              },
+              {
+                "Name": "submittedAt",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_users": {
+      "CreateIndexes": [
+        {
+          "IndexName": "notification_volunteers",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "role",
+                "Direction": "1"
+              },
+              {
+                "Name": "_id",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yzym_notification_jobs": {
+      "CreateIndexes": [
+        {
+          "IndexName": "notification_ready",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "state",
+                "Direction": "1"
+              },
+              {
+                "Name": "deletedAt",
+                "Direction": "1"
+              },
+              {
+                "Name": "createdAt",
+                "Direction": "1"
+              }
+            ]
+          }
+        },
+        {
+          "IndexName": "notification_retry",
+          "MgoKeySchema": {
+            "MgoIsUnique": false,
+            "MgoIndexKeys": [
+              {
+                "Name": "state",
+                "Direction": "1"
+              },
+              {
+                "Name": "deletedAt",
+                "Direction": "1"
+              },
+              {
+                "Name": "retryable",
+                "Direction": "1"
+              },
+              {
+                "Name": "updatedAt",
+                "Direction": "1"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

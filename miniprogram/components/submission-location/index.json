@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "campus-map-board": "/components/campus-map-board/index"
+  }
+}

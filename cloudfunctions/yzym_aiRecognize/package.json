@@ -1,0 +1,11 @@
+{
+  "name": "yzym_airecognize",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "3.0.1",
+    "jpeg-js": "0.4.4",
+    "pngjs": "7.0.0"
+  }
+}

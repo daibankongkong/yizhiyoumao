@@ -1,0 +1,1 @@
+<view wx:if="{{message}}" class="error-message"><view>{{message}}</view><button wx:if="{{details}}" class="details-toggle" bindtap="toggleDetails">{{expanded ? '收起错误详情' : '查看错误详情'}}</button><text wx:if="{{expanded && details}}" class="error-details" selectable>{{details}}</text></view>

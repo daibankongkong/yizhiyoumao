@@ -1,0 +1,5 @@
+<view wx:if="{{!paused}}" class="preview-note" aria-live="polite">
+  <view wx:if="{{!error}}">正在读取投稿状态…</view>
+  <view wx:if="{{error}}">{{error}}</view>
+  <button wx:if="{{error}}" class="secondary paper-control status-retry" bindtap="retry" loading="{{loading}}" disabled="{{loading}}">重新读取投稿状态</button>
+</view>

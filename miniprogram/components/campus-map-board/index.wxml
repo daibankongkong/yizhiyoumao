@@ -1,0 +1,19 @@
+<view class="map-frame {{fullscreen ? 'fullscreen' : ''}}" style="height: {{fullscreen ? '100%' : frameHeight + 'px'}};">
+  <movable-area wx:if="{{boardVisible}}" class="viewport paper-control" scale-area style="height: {{fullscreen ? '100%' : frameHeight + 'px'}};">
+    <movable-view class="board" style="height: {{boardHeight}}px; width: {{boardWidth ? boardWidth + 'px' : '100%'}};" direction="all" x="{{startX}}" y="{{startY}}" scale scale-min="1" scale-max="5" scale-value="1" animation="{{false}}" out-of-bounds="{{false}}" bindtouchstart="gestureStart" bindtouchmove="gestureMove" bindtouchcancel="gestureCancel" bindtap="place" bindscale="scale" bindchange="change">
+      <image class="background" src="{{map.imageUrl}}" mode="aspectFit" binderror="imageError" />
+      <image wx:for="{{visibleTiles}}" wx:key="id" class="map-tile" src="{{item.src}}" style="left: {{item.left}}%; top: {{item.top}}%; width: {{item.width}}%; height: {{item.height}}%;" mode="scaleToFill" data-id="{{item.id}}" binderror="tileError" />
+      <block wx:if="{{!fullscreen || picker}}">
+      <view wx:for="{{places}}" wx:key="id" wx:if="{{(!picker || item.kind !== 'building') && (!fullscreen || showAllPlaces || focusId === item.id || item.kind !== 'building' || item.number === 1 || item.number === 2 || item.number === 8)}}" class="place-label {{item.kind}} {{focusId === item.id ? 'focused' : ''}}" style="left: {{item.xRatio * 100}}%; top: {{item.yRatio * 100}}%;" data-id="{{item.id}}" catchtap="choosePlace"><text>{{item.name}}</text></view>
+      <view wx:for="{{markers}}" wx:key="_id" class="marker {{selectedId === item._id ? 'marker-selected' : ''}}" style="left: {{item.xRatio * 100}}%; top: {{item.yRatio * 100}}%;" data-id="{{item._id}}" catchtap="marker"><view class="pin"><image wx:if="{{item.cat.coverFileId}}" class="pin-photo" src="{{item.cat.coverFileId}}" mode="aspectFill" /><view wx:else class="pin-placeholder">猫</view></view><text class="marker-label">{{item.cat.name}}</text></view>
+      </block>
+      <view wx:if="{{picker && hasPoint}}" class="marker selected-point" style="left: {{pointX}}%; top: {{pointY}}%;"><view class="point-halo"><view class="point-dot"></view></view><text class="marker-label">{{pointLabel}}</text></view>
+    </movable-view>
+  </movable-area>
+  <view wx:if="{{fullscreen && !picker && boardVisible}}" class="map-overlay">
+    <view wx:for="{{overlayPlaces}}" wx:key="id" class="overlay-hit place-label {{item.kind}} {{focusId === item.id ? 'focused' : ''}}" style="left: {{item.left}}px; top: {{item.top}}px;" data-kind="place" data-id="{{item.id}}"><text>{{item.name}}</text></view>
+    <view wx:for="{{overlayClusters}}" wx:key="id" class="overlay-hit pin-cluster" style="left: {{item.left}}px; top: {{item.top}}px;" data-kind="cluster" data-id="{{item.id}}" aria-label="{{item.ids.length}} 个猫咪点位">{{item.ids.length}}</view>
+    <view wx:for="{{overlayMarkers}}" wx:key="_id" class="overlay-hit marker {{selectedId === item._id ? 'marker-selected' : ''}}" style="left: {{item.left}}px; top: {{item.top}}px;" data-kind="marker" data-id="{{item._id}}"><view class="pin"><image wx:if="{{item.cat.coverFileId}}" class="pin-photo" src="{{item.cat.coverFileId}}" mode="aspectFill" /><view wx:else class="pin-placeholder">猫</view></view><text class="marker-label">{{item.cat.name}}</text></view>
+  </view>
+  <button wx:if="{{!fullscreen && !hideReset}}" class="reset-control paper-control" disabled="{{resetting}}" catchtap="resetView">复位</button>
+</view>

@@ -1,0 +1,43 @@
+@import "styles/tokens.wxss";
+@import "styles/controls.wxss";
+@import "styles/journal.wxss";
+page { background: var(--color-bg); color: var(--color-text); font-size: var(--font-body); font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+view, text, button, input, textarea { box-sizing: border-box; }
+button { font-size: var(--font-body); border-radius: var(--radius-control); }
+button::after { border: 0; }
+input, textarea { caret-color: var(--color-primary-ink); }
+.page { padding: var(--space-4) var(--space-4) calc(60rpx + env(safe-area-inset-bottom)); }
+.title { font-size: var(--font-title); font-weight: 600; line-height: 1.4; }
+.subtitle { color: var(--color-secondary); font-size: var(--font-field); line-height: 1.7; margin-top: var(--space-1); }
+.section-title { font-size: var(--font-section); font-weight: 600; margin: var(--space-4) 0 var(--space-2); }
+.card { background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-3); margin-top: var(--space-3); }
+.page .primary, .page .secondary { width: 100%; min-height: max(var(--control-height), var(--touch-target)); padding: 20rpx 24rpx; line-height: 1.8; font-weight: 600; }
+.primary { background: var(--color-primary); color: var(--color-on-primary); margin-top: var(--space-3); }
+.secondary { background: var(--color-primary-soft); color: var(--color-primary-ink); margin-top: var(--space-2); }
+.primary[disabled], .secondary[disabled] { background: var(--color-disabled); color: var(--color-caption); }
+.muted { color: var(--color-caption); font-size: var(--font-caption); line-height: 1.7; }
+.chip { display: inline-block; padding: 8rpx 16rpx; background: var(--color-primary-soft); color: var(--color-primary-ink); border-radius: var(--radius-tag); font-size: var(--font-caption); margin: 0 8rpx 8rpx 0; }
+.preview-note { color: var(--color-primary-ink); background: var(--color-primary-soft); padding: 16rpx 24rpx; font-size: var(--font-caption); border-radius: var(--radius-control); margin-bottom: var(--space-3); line-height: 1.7; }
+.error { background: var(--color-danger-soft); color: var(--color-danger); padding: var(--space-3); border-radius: var(--radius-control); margin: var(--space-3) 0; line-height: 1.7; }
+.link { color: var(--color-primary-ink); }
+
+/* 共用墨线轮廓 */
+.title,.section-title{font-weight:750}.primary,.secondary{border:var(--border-ink)}.card{border:var(--border-ink)}.chip{border:1px solid var(--color-text)}
+
+@import "styles/draft-tools.wxss";
+
+.field-validation { color: #943c2b; font-size: 26rpx; line-height: 1.6; margin: 12rpx 0; font-weight: 600; }
+
+.page .section-title, .page .small-heading { font-family: var(--journal-title-font); color: var(--color-primary-ink); }
+
+.manual-refresh-heading { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.page .manual-refresh { display: flex; align-items: center; justify-content: center; flex: none; width: auto; min-width: 44px; min-height: 44px; margin: 0 0 0 auto; padding: 8rpx 12rpx; border: 0; background: transparent; color: var(--color-primary-ink); font-size: 26rpx; line-height: 1.5; }
+
+
+.journal-heading-mark {
+  display: inline-block;
+  color: var(--color-primary-ink);
+  font-family: var(--journal-title-font);
+  font-weight: 750;
+  background: linear-gradient(176deg, transparent 68%, #F8D978 69%, #F8D978 85%, transparent 86%);
+}

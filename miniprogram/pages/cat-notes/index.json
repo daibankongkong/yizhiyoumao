@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "便利贴墙",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index",
+    "submission-status": "/components/submission-status/index"
+  }
+}

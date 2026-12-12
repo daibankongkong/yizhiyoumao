@@ -1,0 +1,8 @@
+<view wx:if="{{visible}}" class="welcome paper-card">
+  <view class="welcome-title">给自己选个头像和昵称</view>
+  <view class="welcome-note">也可以先逛逛，以后在「我的」里设置。</view>
+  <view class="welcome-actions">
+    <button class="primary paper-control" bindtap="setup">设置个人资料</button>
+    <button class="secondary paper-control" bindtap="dismiss">先逛逛</button>
+  </view>
+</view>

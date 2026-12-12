@@ -1,0 +1,10 @@
+.draft-tools { margin:24rpx 0; padding:20rpx 0; border-top:1rpx solid var(--color-line); border-bottom:1rpx solid var(--color-line); }
+.draft-note { font-size:var(--font-caption); color:var(--color-secondary); line-height:1.8; }
+.draft-actions { display:flex; align-items:center; gap:16rpx; flex-wrap:wrap; }
+.draft-actions button { width:auto; margin:0; padding:12rpx 16rpx; min-height:var(--touch-target); line-height:1.8; font-size:var(--font-caption); color:var(--color-primary-ink); background:transparent; }
+.draft-actions .draft-resume { background:var(--color-primary-soft); }
+.draft-actions .draft-discard { color:var(--color-caption); }
+.draft-reference { display:block; margin-top:16rpx; white-space:pre-wrap; font-size:var(--font-caption); color:var(--color-secondary); line-height:1.8; }
+
+.retry-source { padding:24rpx; margin:24rpx 0; background:var(--color-success-soft); }
+.retry-title { font-size:var(--font-body); font-weight:600; margin-bottom:12rpx; }

@@ -1,0 +1,17 @@
+<view class="page">
+  <view class="application-header"><view><view class="title">志愿者申请</view><view class="subtitle">用你擅长的方式，参与校园猫咪记录。</view></view><image class="ip" src="/assets/ip/companion.jpeg" mode="aspectFill" /></view>
+  <view wx:if="{{loading}}" class="muted">正在读取你的申请状态…</view>
+  <view wx:if="{{loadError}}" class="error">{{loadError}}<button class="secondary paper-control" bindtap="load">重试</button></view>
+  <view wx:if="{{application}}" class="card application-status paper-card"><view class="status-heading"><text>我的申请</text><text class="status paper-label">{{application.statusLabel}}</text></view><view class="muted">提交于 {{application.submittedLabel}}</view><view class="directions-summary">{{application.displayName}} · {{application.collegeGrade}}</view><view class="directions-summary"><text wx:for="{{application.directions}}" wx:key="*this" class="chip paper-label">{{item}}</text></view><view wx:if="{{application.status === 'pending'}}" class="status-note">申请已经送达，等待超级志愿者审核。请勿重复提交。</view><view wx:if="{{application.reviewReason}}" class="status-note">审核说明：{{application.reviewReason}}</view></view>
+  <view wx:if="{{!loading && !loadError && role !== 'user'}}" class="card status-note paper-card">你已经是志愿者，可以从“我的”进入志愿者中心。</view>
+  <view wx:if="{{!loading && !loadError && role === 'user' && (!application || application.status === 'rejected')}}" class="card form-card paper-card">
+    <view class="form-title">{{application ? '重新填写申请' : '认识一下你'}}</view>
+    <participation-field field="displayName" label="称呼" value="{{form.displayName}}" maxlength="30" placeholder="填写你希望我们如何称呼你，无需真实姓名" disabled="{{submitting}}" bind:change="field" />
+    <participation-field field="collegeGrade" label="学院 / 年级" value="{{form.collegeGrade}}" maxlength="60" placeholder="例如：信息学院 / 大二" disabled="{{submitting}}" bind:change="field" />
+    <participation-field field="availableTime" label="可参与时间" value="{{form.availableTime}}" maxlength="200" placeholder="例如：周三下午、周末" disabled="{{submitting}}" bind:change="field" />
+    <view class="field-title">想参与的方向</view><checkbox-group class="direction-group" bindchange="directions"><label wx:for="{{directionOptions}}" wx:key="value" class="direction-item"><checkbox value="{{item.value}}" checked="{{item.selected}}" color="#407659" disabled="{{submitting}}" />{{item.value}}</label></checkbox-group>
+    <participation-field field="introduction" label="自我介绍" value="{{form.introduction}}" maxlength="500" multiline placeholder="写一点你的经历、特长或观察习惯" disabled="{{submitting}}" bind:change="field" />
+    <participation-field field="reason" label="申请原因" value="{{form.reason}}" maxlength="500" multiline placeholder="是什么让你想参与？" disabled="{{submitting}}" bind:change="field" />
+    <view wx:if="{{error}}" class="error">{{error}}</view><button class="primary paper-control" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">提交申请</button><view class="muted footer-note">申请内容仅供审核，结果可在本页查看。审核通过后成为志愿者，参与已获授权的工作。</view>
+  </view>
+</view>

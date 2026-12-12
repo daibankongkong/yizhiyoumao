@@ -1,0 +1,13 @@
+@import "../../styles/handdrawn-pages.wxss";
+@import "../../styles/handdrawn-surfaces.wxss";
+
+.records-page { padding-top: var(--space-3); }
+.records-page .privacy-note { font-size: var(--font-caption); padding: 16rpx 20rpx; margin-bottom: var(--space-3); }
+.title + .privacy-note { margin-top: var(--space-2); }
+.filter-wrap { margin-top: var(--space-2); }
+.loading { text-align: center; color: var(--color-secondary); font-size: var(--font-caption); padding: 56rpx 0; line-height: 1.8; }
+.loaded-count { font-size: var(--font-caption); color: var(--color-caption); margin: var(--space-2) 4rpx 0; }
+.more { background: var(--color-primary-soft); color: var(--color-secondary); font-size: var(--font-field); margin-top: var(--space-3); border-radius: var(--radius-control); min-height: var(--touch-target); }
+.end-note { text-align: center; color: var(--color-caption); font-size: var(--font-caption); margin-top: var(--space-3); line-height: 1.8; }
+.retry { margin: var(--space-2) 0 0; min-height: var(--touch-target); color: var(--color-danger); background: var(--color-surface); font-size: var(--font-caption); }
+.records-back { margin-top: var(--space-3); }

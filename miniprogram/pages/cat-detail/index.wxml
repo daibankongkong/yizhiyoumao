@@ -1,0 +1,57 @@
+<view wx:if="{{headerPinned}}" class="detail-nav" style="height: {{navigationBottom}}px;"><view class="detail-nav-title" style="top: {{navigationTop}}px; height: {{navigationHeight}}px;">{{cat ? cat.name : '猫咪档案'}}</view></view>
+<button class="detail-back ui-pressable" style="top: {{navigationTop - 6}}px; height: {{navigationHeight + 12}}px;" bindtap="goBack" aria-label="返回上一页" hover-class="ui-pressed"><view class="back-chevron"></view></button>
+<view wx:if="{{loading}}" class="page" style="padding-top: {{navigationBottom + 16}}px;"><view class="detail-loading"><view class="loading-cover"></view><view class="muted">正在翻开这份档案…</view></view></view>
+<view wx:elif="{{error}}" class="page" style="padding-top: {{navigationBottom + 16}}px;"><view class="card paper-card"><view class="error-title">暂时没有连上档案</view><view class="subtitle">{{error}}</view><button class="ui-pressable secondary paper-control" bindtap="loadCat" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">重新读取</button></view></view>
+<view wx:elif="{{cat}}" class="detail-page">
+  <view class="cover journal-print" style="height: {{coverHeight}}px;" bindtap="previewCover">
+    <image class="cover-image" style="{{coverFrameStyle}}" data-src="{{cat.coverFileId}}" bindload="coverLoaded" wx:if="{{cat.coverFileId && !imageFailed}}" src="{{cat.coverFileId}}" mode="aspectFill" binderror="imageError" aria-label="{{cat.name}}的封面照片" />
+    <view wx:else class="cover-empty"><view class="cover-symbol">🐾</view><view>{{imageFailed ? '照片暂时无法显示' : '封面照片待记录'}}</view><text class="cover-copy">每一次相遇，都值得被记住</text></view>
+    <view class="photo-heading"><view class="journal-heading"><image src="/assets/journal/pin.svg" aria-hidden="true" />{{cat.frequentLocationName || '猫咪档案'}}</view></view>
+    <view wx:if="{{cat.coverFileId && !imageFailed}}" class="preview-hint">查看原照</view>
+  </view>
+  <scroll-view id="archive-scroll" class="archive-scroll" scroll-y="{{true}}" enhanced="{{true}}" bounces="{{false}}" show-scrollbar="{{false}}" scroll-top="{{archiveScrollTop}}" scroll-with-animation="{{true}}" bindscroll="scrollArchive">
+    <view class="cover-space" style="height: {{coverOffset}}px;" bindtap="previewCover" aria-label="查看猫咪封面照片"></view>
+    <view class="page detail-content" style="min-height: calc(100vh - {{navigationBottom}}px);">
+    <view wx:if="{{demo}}" class="preview-note">本地演示 · 猫咪和记录为虚构示例</view>
+    <cat-community id="archive-community" cat="{{cat}}" archive-header="{{true}}" details-visible="{{activeTab === 'profile'}}" bind:summary="communitySummary">
+      <view class="identity-tags"><text class="status paper-label">{{cat.statusLabel}}</text><text wx:for="{{cat.personalityTags}}" wx:key="*this" class="chip personality paper-label">{{item}}</text></view>
+      <view class="journal-detail-tabs">
+        <button class="{{activeTab === 'profile' ? 'active' : ''}}" data-section="profile" bindtap="selectSection">资料</button>
+        <button class="{{activeTab !== 'profile' ? 'active' : ''}}" data-section="album" bindtap="selectSection">相册</button>
+        <button data-section="notes" bindtap="selectSection">便利贴</button>
+      </view>
+
+      <view wx:if="{{activeTab === 'profile'}}" class="profile-content">
+        <view class="facts-card">
+          <view class="facts-grid">
+            <view class="fact"><text class="fact-label">毛色 · 性别</text><text class="fact-value">{{cat.coatColor}} · {{cat.sexLabel}}</text></view>
+            <view class="fact"><text class="fact-label">绝育</text><text class="fact-value">{{cat.neuterLabel}}</text></view>
+            <view class="fact"><text class="fact-label">年龄</text><text class="fact-value">{{cat.ageLabel}}</text></view>
+            <view class="fact"><text class="fact-label">常出没</text><text class="fact-value">{{cat.frequentLocationName || '地点待记录'}}</text></view>
+            <view class="fact"><text class="fact-label">品种</text><text class="fact-value">{{cat.breed || '品种待记录'}}</text></view>
+            <view class="fact"><text class="fact-label">体型</text><text class="fact-value">{{cat.bodySizeLabel}}</text></view>
+            <view class="fact"><text class="fact-label">出生月份</text><text class="fact-value">{{cat.birthMonthLabel}}</text></view>
+            <view class="fact"><text class="fact-label">领养</text><text class="fact-value">{{cat.adoptionLabel}}</text></view>
+            <view class="fact"><text class="fact-label">别名</text><text class="fact-value">{{cat.aliasLabel}}</text></view>
+            <view class="fact"><text class="fact-label">首次记录</text><text class="fact-value">{{cat.firstRecordedLabel}}</text></view>
+            <view class="fact"><text class="fact-label">最近出现</text><text class="fact-value">{{cat.lastSeenLabel}}</text></view>
+          </view>
+        </view>
+        <view wx:if="{{cat.intro}}" class="profile-intro"><view class="small-heading">认识它</view><view class="intro">{{cat.intro}}</view></view>
+        <view class="interaction-guide"><view class="small-heading">相处指南</view><view class="guide-copy">{{cat.interactionGuide || '保持距离，轻声观察；不追逐、不围住它，也不强行抱起。'}}</view></view>
+      </view>
+      <view wx:else class="album-content">
+        <view class="album-heading"><text class="small-heading">相册</text></view>
+        <section-tabs items="{{albumModes}}" active="{{activeTab}}" bind:change="changeTab" />
+        <cat-records id="archive-records" cat="{{cat}}" active="{{activeTab}}" />
+      </view>
+      <button class="manual-refresh" bindtap="refreshArchive" loading="{{refreshing}}" disabled="{{refreshing}}">刷新档案</button>
+    </cat-community>
+    </view>
+  </scroll-view>
+  <view wx:if="{{submissionStatusReady && !submissionPaused}}" class="archive-dock">
+    <button class="ui-pressable dock-notes" bindtap="writeNote" hover-class="ui-pressed">写便利贴</button>
+    <button class="ui-pressable dock-upload" bindtap="upload" hover-class="ui-pressed">上传照片</button>
+  </view>
+</view>
+<view wx:else class="page" style="padding-top: {{navigationBottom + 16}}px;"><empty-state title="这份档案暂未公开" description="档案可能还在整理，或已暂时撤回。" /><button class="ui-pressable secondary paper-control" bindtap="backHome" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">返回猫咪图鉴</button></view>

@@ -1,0 +1,25 @@
+.wall-heading{padding:12rpx 0 28rpx;border-bottom:1px solid var(--color-text)}.wall-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16rpx;margin:24rpx 0}.write-note{width:auto;margin:0;min-height:var(--touch-target);font-size:26rpx;padding:16rpx 22rpx}.composer{padding:28rpx 0;border-bottom:1px solid var(--color-text);margin-bottom:40rpx}.composer-title{font-size:32rpx;font-weight:700;margin-bottom:20rpx}.note-input{box-sizing:border-box;width:100%;min-height:220rpx;padding:24rpx;border:var(--border-ink);border-radius:20rpx;background:var(--color-input);font-size:28rpx;line-height:1.8}.note-count{text-align:right;font-size:24rpx;color:var(--color-caption);margin-top:8rpx}.name-consent{display:flex;align-items:center;gap:8rpx;min-height:88rpx;font-size:26rpx}.composer>.primary{margin-top:24rpx}.receipt{background:var(--color-success-soft);padding:24rpx;border-radius:20rpx;font-size:27rpx;line-height:1.8;margin-top:24rpx}.note-wall{padding:12rpx 4rpx 36rpx}.sticky-note{position:relative;padding:44rpx 30rpx 24rpx;margin:28rpx 0 48rpx;background:#F8E8A9;border:1px solid #857447;border-radius:4rpx 4rpx 18rpx 18rpx}.note-green{background:#E3EBD0;border-color:#68805E}.note-cream{background:#FFFEF2;border-color:#8A8873}.note-tape{position:absolute;top:-16rpx;left:44rpx;width:100rpx;height:34rpx;background:#D5C398;border:1px solid #8A7857;transform:rotate(-6deg)}.note-green .note-tape{left:auto;right:42rpx;background:#BDCCA8;transform:rotate(5deg)}.note-author{font-size:25rpx;font-weight:700;color:#34452C}.note-body{font-size:30rpx;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;padding:16rpx 0 24rpx}.note-time{font-size:23rpx;color:#4C5A42;text-align:right}.notes-page{padding-bottom:80rpx}
+.wall-toolbar .write-note{width:auto;box-sizing:border-box;flex-shrink:0;margin:0;padding:16rpx 22rpx}
+.wall-count{flex:1;min-width:0;font-size:24rpx;line-height:1.7;color:var(--color-secondary)}
+.note-input{transition:background-color var(--motion-state) ease-out,border-color var(--motion-state) ease-out}
+.note-input.is-focused{border-color:var(--color-primary-ink);background:var(--color-surface)}
+.note-meta{display:flex;justify-content:space-between;gap:16rpx;font-size:24rpx;color:var(--color-caption);margin-top:12rpx;line-height:1.6}
+.note-count{margin-top:0;white-space:nowrap}
+.note-count.near-limit{color:var(--color-primary-ink);font-weight:600}
+.composer .ui-disabled{background:var(--color-disabled);color:var(--color-caption);border-color:var(--color-line)}
+
+@import "../../styles/handdrawn-surfaces.wxss";
+
+/* 2026-10-27：统一手绘纸卡 */
+
+.notes-page .wall-heading { display:flex;align-items:center;gap:16rpx; }
+.notes-page .wall-heading .paper-portrait { width:140rpx;height:140rpx; }
+.notes-page .sticky-note { padding-top:40rpx; }
+
+
+.note-photos { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 16rpx; }
+.note-photo { width: 120rpx; height: 120rpx; border-radius: 8rpx; }
+
+.notes-page .wall-toolbar { flex-wrap: wrap; gap: 12rpx; }
+.wall-toolbar .wall-count { flex: 1 1 200rpx; }
+.notes-page .wall-toolbar .manual-refresh { margin: 0; }

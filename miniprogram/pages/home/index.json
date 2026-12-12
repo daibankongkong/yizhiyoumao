@@ -1,0 +1,12 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "一职有猫",
+  "usingComponents": {
+    "profile-welcome": "/components/profile-welcome/index",
+    "cat-card": "/components/cat-card/index",
+    "empty-state": "/components/empty-state/index",
+    "submission-status": "/components/submission-status/index"
+  },
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}

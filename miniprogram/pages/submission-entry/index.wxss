@@ -1,0 +1,20 @@
+@import "../../styles/handdrawn-surfaces.wxss";
+
+.submission-entry-page { padding:32rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); }
+.entry-intro { margin-bottom:40rpx; }
+.entry-intro .title { font-size:44rpx; line-height:1.45; font-weight:800; overflow-wrap:anywhere; }
+.entry-intro .subtitle { margin-top:12rpx; font-size:28rpx; line-height:1.7; color:var(--color-secondary); }
+.entry-choices { display:flex; flex-direction:column; gap:28rpx; }
+.submission-entry-page .entry-choice { display:flex; align-items:center; gap:20rpx; width:100%; box-sizing:border-box; min-height:184rpx; margin:0; padding:30rpx 28rpx; color:var(--color-text); text-align:left; white-space:normal; line-height:1.6; }
+.entry-existing { background:var(--color-success-soft); }
+.entry-new { background:var(--color-surface); }
+.entry-choice-copy { flex:1; min-width:0; }
+.entry-choice-title { font-size:34rpx; line-height:1.5; font-weight:800; overflow-wrap:anywhere; }
+.entry-choice-note { margin-top:10rpx; font-size:26rpx; line-height:1.75; color:var(--color-secondary); }
+.entry-choice-arrow { flex:none; font-size:40rpx; color:var(--color-primary-ink); }
+.submission-entry-page .entry-lookup { display:flex; align-items:center; justify-content:center; gap:12rpx; width:100%; min-height:var(--touch-target); margin:28rpx 0 0; padding:16rpx 4rpx; background:transparent; color:var(--color-primary-ink); font-size:26rpx; line-height:1.7; white-space:normal; }
+.entry-lookup-note { text-align:center; color:var(--color-caption); font-size:24rpx; line-height:1.7; }
+.entry-review-note { margin-top:48rpx; color:var(--color-caption); font-size:24rpx; line-height:1.8; text-align:center; }
+.entry-drafts { margin:-12rpx 0 32rpx; padding:12rpx 0; border-top:1px solid #C2C8AD; border-bottom:1px solid #C2C8AD; }
+.submission-entry-page .entry-draft { display:flex; align-items:center; justify-content:space-between; gap:16rpx; width:100%; min-height:var(--touch-target); margin:0; padding:12rpx 8rpx; background:transparent; color:var(--color-primary-ink); font-size:26rpx; line-height:1.7; text-align:left; white-space:normal; }
+@media (max-width:360px) { .entry-intro .title { font-size:40rpx; } .submission-entry-page .entry-choice { padding:24rpx; } .entry-choice-title { font-size:32rpx; } }

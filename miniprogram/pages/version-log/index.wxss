@@ -1,0 +1,16 @@
+@import "../../styles/handdrawn-pages.wxss";
+.version-page { padding-top: 32rpx; }
+.title { font-size: 46rpx; font-weight: 750; color: var(--color-text); }
+.intro { font-size: 28rpx; line-height: 1.8; color: var(--color-secondary); margin-top: 12rpx; }
+.release-note { font-size: 24rpx; line-height: 1.8; color: var(--color-caption); margin: 16rpx 0 32rpx; }
+.update { padding: 28rpx 0 32rpx; border-top: 1.5px solid var(--color-text); }
+.update-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12rpx; margin-bottom: 20rpx; }
+.version { font-size: 34rpx; font-weight: 750; color: var(--color-text); }
+.update-date { font-size: 24rpx; color: var(--color-caption); }
+.update-status { display: inline-block; margin-left: 16rpx; padding: 4rpx 12rpx; border-radius: 8rpx; font-size: 24rpx; background: var(--color-primary-soft); color: var(--color-text); font-weight: 400; }
+.change { display: flex; gap: 16rpx; margin-top: 12rpx; }
+.change-dot { flex: none; width: 8rpx; height: 8rpx; margin-top: 22rpx; border-radius: 50%; background: var(--color-primary-ink); }
+.change-text { flex: 1; min-width: 0; color: var(--color-text); font-size: 28rpx; line-height: 1.9; overflow-wrap: anywhere; }
+.end-note { padding: 24rpx 0; color: var(--color-caption); font-size: 24rpx; text-align: center; }
+
+@import "../../styles/handdrawn-surfaces.wxss";

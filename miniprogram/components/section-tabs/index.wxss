@@ -1,0 +1,18 @@
+.tabs { display: flex; flex-wrap: wrap; border-bottom: 1rpx solid var(--color-line); margin-top: var(--space-3); }
+.tabs .tab { flex: 1; width: auto; min-width: var(--touch-target); min-height: var(--touch-target); box-sizing: border-box; text-align: center; padding: 20rpx 8rpx; margin: 0; background: transparent; color: var(--color-secondary); font-size: var(--font-field); line-height: 1.6; border-radius: 0; border-bottom: 4rpx solid transparent; }
+.tab::after { border: 0; }
+.tabs .tab.active { color: var(--color-primary-ink); border-bottom-color: var(--color-primary); font-weight: 600; }
+.tabs .tab-pressed { background: var(--color-primary-soft); }
+.tabs-dense .tab { font-size: var(--font-caption); padding-left: 4rpx; padding-right: 4rpx; white-space: nowrap; }
+
+/* 漫画手绘公共部件 */
+.tabs{border:1.5px solid var(--color-text);border-radius:20rpx;overflow:hidden;background:var(--color-bg);flex-wrap:wrap}.tabs .tab{border:0;border-right:1px solid var(--color-text);background:var(--color-bg);color:var(--color-text);padding:18rpx 8rpx;font-size:26rpx}.tabs .tab:last-child{border-right:0}.tabs .tab.active{background:var(--color-selected);color:var(--color-on-selected);font-weight:750;border-bottom:0}.tabs-dense .tab{min-width:0;font-size:24rpx;flex-basis:18%;padding:18rpx 2rpx}
+
+.tabs .tab { transition: background-color var(--motion-state) ease-out, color var(--motion-state) ease-out; }
+.tabs .tab-pressed { background: var(--color-success-soft); color: var(--color-primary-ink); }
+
+@import "../../styles/handdrawn-surfaces.wxss";
+
+.tabs.journal-tabs { gap:10rpx; border:0; border-radius:0; overflow:visible; background:transparent; }
+.tabs.journal-tabs .tab { flex:0 1 auto; min-width:88rpx; padding:8rpx 14rpx; border:1.5px dashed #847F65; border-radius:20rpx 14rpx 22rpx 12rpx; background:var(--color-surface); }
+.tabs.journal-tabs .tab.active { background:var(--color-selected); border:var(--border-ink); color:var(--color-on-selected); }

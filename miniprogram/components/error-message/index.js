@@ -1,0 +1,1 @@
+Component({ properties:{ message:String, details:String }, data:{expanded:false}, observers:{message(){this.setData({expanded:false});}}, methods:{toggleDetails(){this.setData({expanded:!this.data.expanded});}} });

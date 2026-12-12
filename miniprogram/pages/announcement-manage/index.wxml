@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="title">公告管理</view><view class="subtitle">核对改动，留下维护依据。</view>
+  <view wx:if="{{loading}}" class="muted">正在读取公告…</view>
+  <view wx:elif="{{!allowed}}"><empty-state title="需要超级志愿者权限" description="{{error}}" /><button class="secondary paper-control" bindtap="refresh">重新确认权限</button></view>
+  <block wx:else>
+    <view wx:if="{{success}}" class="success">{{success}}</view><view wx:if="{{error}}" class="error">{{error}}</view>
+    <view class="tabs"><button class="{{status === 'published' ? 'selected' : ''}}" data-status="published" disabled="{{busy}}" bindtap="tab">已发布</button><button class="{{status === 'withdrawn' ? 'selected' : ''}}" data-status="withdrawn" disabled="{{busy}}" bindtap="tab">已撤回</button></view>
+    <view wx:if="{{detail}}" class="card paper-card">
+      <view class="detail-heading"><text class="section-title">{{detail.title}}</text><button class="link" disabled="{{busy}}" bindtap="close">返回列表</button></view>
+      <view class="muted">{{detail.category}} · 第 {{detail.publishVersion}} 版 · {{detail.status === 'published' ? '公开中' : '已撤回'}}</view>
+      <text class="body" selectable>{{detail.body}}</text><view class="muted">当前照片 {{detail.imageCount}} 张</view>
+      <view wx:if="{{detail.photoCleanupPending}}" class="notice">旧公开照片待清理。<button class="secondary paper-control" disabled="{{busy}}" bindtap="cleanup">重试照片清理</button></view>
+      <block wx:if="{{detail.status === 'published'}}"><button class="primary paper-control" disabled="{{busy}}" bindtap="edit">编辑文字与照片</button>
+        <view class="withdraw-panel"><view class="section-title">撤回公告</view><view class="muted">撤回后公开入口隐藏，清理公开照片副本。已下载的图片无法远程清除。本版不支持恢复。</view>
+          <participation-field field="reason" label="撤回原因" value="{{reason}}" maxlength="500" multiline disabled="{{busy}}" bind:change="reasonChanged" />
+          <checkbox-group bindchange="confirm"><label class="confirm"><checkbox value="withdraw" checked="{{confirmed}}" color="#A64332" disabled="{{busy}}" />我已核对，确认撤回这篇公告。</label></checkbox-group>
+          <button class="danger paper-control" disabled="{{busy}}" loading="{{busy}}" bindtap="withdraw">撤回这篇公告</button>
+        </view>
+      </block>
+      <view class="section-title history-title">维护历史</view><view wx:for="{{history}}" wx:key="id" class="history"><view>第 {{item.version}} 版 · {{item.actionLabel}}<text class="muted"> {{item.timeLabel}}</text></view><view class="reason">{{item.reason}}</view><view class="muted">{{item.before.title || '首次发布'}} → {{item.after.title}}</view><text wx:if="{{item.before.body}}" class="history-body" selectable>修改前：{{item.before.body}}</text><text wx:if="{{item.after.body}}" class="history-body" selectable>修改后：{{item.after.body}}</text></view>
+      <button wx:if="{{historyCursor}}" class="secondary paper-control" disabled="{{busy}}" bindtap="moreHistory">更多历史</button>
+    </view>
+    <block wx:else><view wx:for="{{items}}" wx:key="id" class="card list-item paper-card" data-id="{{item.id}}" bindtap="open"><view class="section-title">{{item.title}}</view><view class="muted">{{item.category}} · 第 {{item.publishVersion}} 版 · {{item.imageCount}} 张照片</view><view wx:if="{{item.photoCleanupPending}}" class="notice">有旧照片待清理</view><button class="link open-label" data-id="{{item.id}}" disabled="{{busy}}" bindtap="open">查看与维护 ↗</button></view><empty-state wx:if="{{!items.length && !busy}}" title="{{status === 'published' ? '暂时没有已发布公告' : '暂时没有已撤回公告'}}" description="公告维护记录会保留在这里。" /><button wx:if="{{cursor}}" class="secondary paper-control" disabled="{{busy}}" bindtap="more">加载更多</button><button class="primary paper-control" disabled="{{busy}}" bindtap="publish">写新公告</button></block>
+  </block>
+</view>

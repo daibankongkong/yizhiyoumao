@@ -1,0 +1,18 @@
+[
+  "users",
+  "cats",
+  "cat_photos",
+  "observations",
+  "announcements",
+  "cat_locations",
+  "cat_timeline",
+  "new_cat_reports",
+  "ai_results",
+  "volunteer_applications",
+  "campus_maps",
+  "upload_sessions",
+  "review_logs",
+  "contribution_events",
+  "feedback",
+  "notification_jobs"
+]

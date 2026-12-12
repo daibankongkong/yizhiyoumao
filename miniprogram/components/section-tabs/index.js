@@ -1,0 +1,1 @@
+Component({ properties: { chips: { type: Boolean, value: false }, items: { type: Array, value: [] }, active: { type: String, value: '' } }, methods: { select(event) { const value = event.currentTarget.dataset.value; if (value !== this.data.active && this.data.items.some(item => item.value === value)) this.triggerEvent('change', { value }); } } });

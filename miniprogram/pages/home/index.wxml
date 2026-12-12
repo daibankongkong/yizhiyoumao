@@ -1,0 +1,62 @@
+<view class="page home-page" style="--home-nav-height: {{headerInset}}px; padding-top:{{headerInset}}px">
+  <view wx:if="{{demo}}" class="preview-note">本地演示 · 猫咪和记录为虚构示例</view>
+  <view class="journal-masthead">
+    <view class="journal-portrait"><image src="/assets/ip/companion.jpeg" mode="aspectFill" aria-hidden="true" /></view>
+    <view class="brand-copy"><view class="wordmark">一职有猫<image class="wordmark-line" src="/assets/journal/underline.svg" mode="scaleToFill" aria-hidden="true" /></view><text class="brand-line">轻声观察，温柔记录</text></view>
+    <image class="brand-spark" src="/assets/journal/spark.svg" mode="aspectFit" aria-hidden="true" />
+    <button class="rank-link ui-pressable" bindtap="openLeaderboard" hover-class="ui-pressed"><image src="/assets/journal/trophy.svg" aria-hidden="true" />贡献榜</button>
+  </view>
+  <profile-welcome wx:if="{{!demo}}" />
+  <view class="sticky-filters">
+    <view class="search-row">
+      <view class="search-box {{searchFocused ? 'search-focused' : ''}} paper-control">
+        <view class="search-icon" aria-hidden="true"></view>
+        <input class="search" placeholder="{{searchFocused ? '搜索名字、别名、地点或毛色' : '搜索猫咪、地点或毛色'}}" placeholder-class="search-placeholder" value="{{keyword}}" bindinput="search" bindfocus="focusSearch" bindblur="blurSearch" maxlength="40" confirm-type="search" />
+        <button wx:if="{{keyword}}" class="ui-pressable clear-search" aria-label="清除搜索" bindtap="clearSearch" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">×</button>
+      </view>
+    </view>
+    <view class="filters area-filters">
+      <button class="ui-pressable filter filter-all {{!keyword && !locationIndex && !colorIndex && !area && !recentOnly ? 'chosen' : ''}} paper-control" bindtap="clearFilters" hover-class="ui-pressed">全部</button>
+      <button wx:for="{{areas}}" wx:key="*this" class="ui-pressable quick-place {{area === item ? 'active-place' : ''}}" data-area="{{item}}" bindtap="quickPlace" hover-class="ui-pressed">{{item}}</button>
+      <picker class="filter-picker" range="{{colors}}" value="{{colorIndex}}" bindchange="colorChange"><view class="color-filter">{{colorIndex ? colors[colorIndex] : '毛色'}}⌄</view></picker>
+    </view>
+  </view>
+  <submission-status wx:if="{{submissionStatusError}}" loading="{{submissionStatusLoading}}" error="{{submissionStatusError}}" bind:retry="refreshSubmissionAvailability" />
+  <view wx:elif="{{submissionStatusReady && !submissionPaused}}" class="journal-actions">
+    <button class="journal-upload ui-pressable" bindtap="openPhoto" hover-class="ui-pressed"><image src="/assets/ip/me/upload.png" mode="aspectFit" aria-hidden="true" />上传照片</button>
+    <button class="journal-discover ui-pressable" bindtap="openNewCat" hover-class="ui-pressed">发现新猫</button>
+  </view>
+  <view class="catalog-heading">
+    <view class="catalog-heading-copy">
+      <image class="catalog-paw" src="/assets/journal/paw.svg" aria-hidden="true" /><view class="section-title">{{catalogTitle}}</view><image class="catalog-wave" src="/assets/journal/wave.svg" mode="scaleToFill" aria-hidden="true" />
+      <text wx:if="{{!loading && !error && cats.length}}" class="count">{{visibleCats.length}} 只</text>
+    </view>
+    <button class="ui-pressable catalog-action recent-toggle {{recentOnly ? 'recent-selected' : ''}}" bindtap="toggleRecent" hover-class="ui-pressed" aria-label="{{recentOnly ? '最近更新，已选中，点击显示全部' : '最近更新，只看近七天有新照片的猫咪'}}">最近更新</button>
+  </view>
+  <view wx:if="{{error}}" class="error-card paper-card"><view class="error-title">这次没有连上图鉴</view><view class="muted">{{error}}</view><button class="ui-pressable secondary paper-control" bindtap="loadCats" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">重新打开</button></view>
+  <view wx:elif="{{loading}}" class="catalog-focus-wait {{photoMotionEnabled && pageVisible ? 'focus-wait-motion' : ''}}" aria-label="正在翻开校园猫咪图鉴" aria-busy="true">
+    <view class="focus-wait-grid cat-grid" aria-hidden="true"><view wx:for="{{[0, 1]}}" wx:key="*this" class="focus-wait-card"><view class="focus-wait-photo"><view class="focus-haze"><view class="focus-cloud focus-cloud-green"></view><view class="focus-cloud focus-cloud-yellow"></view><view class="focus-cloud focus-cloud-cream"></view></view></view><view class="focus-wait-line"></view></view></view>
+    <view class="loading-caption">正在翻开图鉴…</view>
+  </view>
+  <view wx:else>
+    <view class="cat-grid"><cat-card class="catalog-cat" wx:for="{{visibleCats}}" wx:key="_id" favorite="{{!!favorites[item._id]}}" bind:favorite="favoriteCat" cat="{{item}}" catalog-tile="{{true}}" focus-reveal="{{true}}" motion-enabled="{{photoMotionEnabled}}" bind:open="photoActions" bind:coverretry="retryCover" /></view>
+    <view wx:if="{{!cats.length}}" class="welcome-empty paper-card"><image class="welcome-ip" src="/assets/ip/companion.jpeg" mode="aspectFit" /><view class="empty-title">图鉴的第一页，等一次相遇</view><view class="muted"><view>审核公开的猫咪档案会出现在这里。</view><view>一起轻声观察，慢慢认识校园里的猫。</view></view></view>
+    <view wx:elif="{{!visibleCats.length}}" class="filtered-empty paper-card"><empty-state title="{{recentOnly ? '没有符合条件的近期更新' : '没有找到这只猫'}}" description="{{recentOnly ? '最近更新显示近七天有新照片的猫咪。' : '试试其他名字、地点或毛色。'}}" /><button class="ui-pressable secondary paper-control" bindtap="clearFilters" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">清除搜索和筛选</button></view>
+  </view>
+  <view class="catalog-footer">
+    <button class="ui-pressable catalog-action" bindtap="togglePhotoMotion" hover-class="ui-pressed" aria-label="{{photoMotionEnabled ? '关闭照片加载动画' : '开启照片加载动画'}}">照片动画{{photoMotionEnabled ? '开' : '关'}}</button>
+    <view class="catalog-actions">
+      <picker class="location-picker" range="{{locations}}" value="{{locationIndex}}" bindchange="locationChange"><view class="filter {{locationIndex ? 'chosen' : ''}} paper-control"><text class="filter-label">{{locationIndex ? locations[locationIndex] : '全部地点'}}</text><view class="filter-arrow" aria-hidden="true"></view></view></picker>
+
+      <button class="ui-pressable catalog-action catalog-refresh" bindtap="refreshCatalog" loading="{{refreshing}}" disabled="{{loading || refreshing}}" hover-class="ui-pressed">刷新</button>
+    </view>
+  </view>
+  <view wx:if="{{expandedCat}}" class="cat-focus" role="dialog" aria-label="{{expandedCat.name}}的卡片" catchtap="closeExpanded">
+    <view class="cat-focus-backdrop" catchtap="closeExpanded" catchtouchmove="blockBackdropScroll" aria-label="关闭放大卡片"></view>
+    <scroll-view class="cat-focus-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}" catchtap="blockBackdropScroll">
+      <view wx:if="{{showCardHint}}" class="card-first-hint"><text>再点卡片查看档案，点空白处收起。</text><button catchtap="dismissCardHint">知道了</button></view>
+      <cat-card class="catalog-cat" cat="{{expandedCat}}" hint-visible="{{showCardHint}}" initial-photo="{{expandedPhoto}}" expanded="{{true}}" submission-paused="{{!submissionStatusReady || submissionPaused}}" bind:open="photoActions" bind:quickaction="quickAction" bind:coverretry="retryCover" />
+      <button class="cat-focus-close paper-control" bindtap="closeExpanded" aria-label="关闭放大卡片" hover-class="ui-pressed">收起卡片</button>
+    </scroll-view>
+  </view>
+</view>

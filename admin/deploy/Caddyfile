@@ -1,0 +1,9 @@
+{
+  email {$ACME_EMAIL}
+  admin off
+}
+
+{$ADMIN_DOMAIN} {
+  encode zstd gzip
+  reverse_proxy admin:4318
+}

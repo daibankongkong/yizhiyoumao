@@ -1,0 +1,46 @@
+@import "../../styles/photo-review.wxss";
+@import "../../styles/submission.wxss";
+.ai-note { font-size: var(--font-caption); color: var(--color-secondary); margin-top: var(--space-2); line-height: 1.7; }
+.existing-cat-picker .cat-picker { margin-top: var(--space-1); }
+.form-card .new-cat-entry { display: flex; align-items: center; gap: var(--space-2); width: 100%; margin: var(--space-3) 0 0; padding: 20rpx; background: var(--color-primary-soft); color: var(--color-primary-ink); border-radius: var(--radius-control); text-align: left; line-height: 1.5; min-height: 112rpx; border: 1rpx solid #D5AF8C; }
+.new-cat-copy { flex: 1; min-width: 0; }
+.new-cat-title { font-size: var(--font-body); font-weight: 600; }
+.new-cat-arrow { font-size: 36rpx; font-weight: 400; flex: none; }
+.new-cat-entry.is-disabled { background: var(--color-disabled); border-color: var(--color-line); }
+.new-cat-entry.is-disabled .new-cat-title { color: var(--color-caption); }
+
+.form-card .ai-trigger { width: 100%; margin: var(--space-2) 0 0; min-height: var(--touch-target); padding: 20rpx; font-size: var(--font-field); line-height: 1.7; border-radius: var(--radius-control); color: var(--color-primary-ink); background: var(--color-primary-soft); }
+ .ai-features, .ai-candidate-reason { color: var(--color-secondary); font-size: var(--font-caption); line-height: 1.7; margin-top: var(--space-1); }
+.form-card .ai-candidate { width: 100%; margin: var(--space-2) 0 0; padding: 20rpx 0; min-height: var(--touch-target); background: transparent; text-align: left; line-height: 1.7; border-radius: 0; border-bottom: 1rpx solid var(--color-line); }
+.ai-candidate-name { color: var(--color-text); font-size: var(--font-field); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.ai-candidate-name text { color: var(--color-primary-ink); font-size: var(--font-caption); }
+
+@import "../../styles/handdrawn-pages.wxss";
+.form-card .ai-trigger{border:var(--border-ink);background:var(--color-primary);color:var(--color-text);font-weight:700;margin-top:20rpx}.form-card .ai-trigger[disabled]{background:var(--color-disabled);color:var(--color-caption);border-color:#8A927C}.form-card .ai-candidate{border-bottom:1px solid var(--color-text);padding:22rpx 8rpx}.ai-features{padding:18rpx;background:var(--color-success-soft);border-radius:16rpx}.ai-candidate-name{font-size:30rpx;font-weight:750}.form-card .new-cat-entry{border:var(--border-ink);color:var(--color-text);background:var(--color-primary-soft)}.new-cat-title{color:var(--color-text)}
+.form-card .new-cat-entry { min-height: var(--touch-target); padding: 16rpx 0; background: transparent; border: 0; border-top: 1px solid var(--color-line); border-radius: 0; }
+.new-cat-title { font-size: var(--font-caption); font-weight: 500; }
+.form-card .ai-trigger { background: var(--color-surface); border: 1.5px solid var(--color-text); padding: 12rpx 20rpx; font-size: var(--font-caption); font-weight: 500; }
+
+@import "../../styles/handdrawn-surfaces.wxss";
+
+/* 2026-10-27：统一手绘纸卡 */
+.page .form-card.paper-card { padding:24rpx;background:var(--color-surface);margin-top:28rpx; }
+
+.submission-page .change-submission-type { width:100%; min-height:var(--touch-target); margin:20rpx 0 0; padding:16rpx 0; background:transparent; color:var(--color-primary-ink); font-size:26rpx; line-height:1.8; white-space:normal; text-align:left; }
+.intro .title { overflow-wrap:anywhere; }
+
+.ai-wait { margin-top: var(--space-3); padding: var(--space-2) 0; }
+.ai-wait-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); color:var(--color-primary-ink); font-size:var(--font-caption); line-height:1.7; }
+.ai-wait-heading > text:first-child { flex:1; min-width:0; }
+.ai-wait-caption { flex:none; color:var(--color-caption); }
+.ai-wait-track { height:16rpx; margin-top:var(--space-2); overflow:hidden; border:1px solid var(--color-primary-ink); border-radius:10rpx; background:var(--color-success-soft); }
+.ai-wait-fill { height:100%; background:var(--color-selected); border-radius:8rpx; transition:width 700ms linear; }
+.ai-wait-hint { margin-top:var(--space-1); color:var(--color-caption); font-size:22rpx; line-height:1.7; }
+@media (prefers-reduced-motion: reduce) { .ai-wait-fill { transition:none; } }
+
+.intro { padding-bottom:8rpx; }
+.form-card .step-title { color:var(--color-primary-ink); font-family:var(--journal-title-font); }
+.form-card.paper-card { margin-top:24rpx; }
+
+.submission-page .form-card.paper-card { border:0; border-radius:0; background:transparent; box-shadow:none; padding:0; margin:20rpx 0; }
+.step-number { display:inline-flex; align-items:center; justify-content:center; width:40rpx; height:40rpx; margin-right:12rpx; background:var(--color-primary); border:1px solid var(--color-line); border-radius:50%; }

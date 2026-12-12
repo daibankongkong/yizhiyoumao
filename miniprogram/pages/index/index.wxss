@@ -1,0 +1,6 @@
+.entry-page { padding-top: 180rpx; text-align: center; }
+.entry-page .primary { width: 100%; }
+
+@import "../../styles/handdrawn-pages.wxss";
+
+@import "../../styles/handdrawn-surfaces.wxss";

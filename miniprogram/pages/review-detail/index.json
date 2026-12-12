@@ -1,0 +1,13 @@
+{
+  "navigationBarTitleText": "审核详情",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index",
+    "participation-field": "/components/participation-field/index",
+    "private-photo-viewer": "/components/private-photo-viewer/index",
+    "cat-reference": "/components/cat-reference/index",
+    "review-photos": "/components/review-photos/index",
+    "submission-location": "/components/submission-location/index",
+    "error-message": "/components/error-message/index"
+  }
+}

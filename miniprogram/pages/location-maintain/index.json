@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "区域维护",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index",
+    "participation-field": "/components/participation-field/index",
+    "campus-map-board": "/components/campus-map-board/index",
+    "maintenance-cat-list": "/components/maintenance-cat-list/index"
+  }
+}

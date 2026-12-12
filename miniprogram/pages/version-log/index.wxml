@@ -1,0 +1,10 @@
+<view class="page version-page">
+  <view class="title">版本日志</view>
+  <view class="intro">每一次调整，都让记录更顺手。</view>
+  <view class="release-note">以下按开发版记录，上传不代表已正式上线。</view>
+  <view wx:for="{{updates}}" wx:key="version" class="update">
+    <view class="update-head"><view class="version">{{item.version}}<text wx:if="{{item.status}}" class="update-status">{{item.status}}</text></view><text class="update-date">{{item.date}}</text></view>
+    <view wx:for="{{item.changes}}" wx:for-item="change" wx:key="*this" class="change"><view class="change-dot"></view><view class="change-text">{{change}}</view></view>
+  </view>
+  <view class="end-note">从每一次相遇开始，慢慢完善。</view>
+</view>

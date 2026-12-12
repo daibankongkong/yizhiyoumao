@@ -1,0 +1,35 @@
+<view class="records {{compact ? 'compact' : ''}}">
+  <view wx:if="{{loading}}" class="blank muted">正在读取公开记录…</view>
+  <view wx:elif="{{!catAvailable}}" class="blank"><view class="blank-title">这份档案暂未公开</view><view class="blank-description">请返回图鉴刷新后查看。</view></view>
+  <block wx:else>
+    <view wx:if="{{error}}" class="error-note"><text>{{error}}</text><button class="ui-pressable secondary paper-control" bindtap="reload" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">重新读取</button></view>
+    <block wx:if="{{active === 'album'}}">
+      <view wx:for="{{items}}" wx:key="_id" class="album-item paper-card">
+        <image wx:if="{{item.imageUrl}}" class="album-image" src="{{item.imageUrl}}" mode="aspectFit" lazy-load="{{true}}" data-id="{{item._id}}" bindtap="preview" aria-label="已审核照片，点击放大" />
+        <view wx:else class="missing-image">照片暂时无法显示，请刷新重试</view>
+        <view class="record-meta">{{item.timeLabel}}<text wx:if="{{item.discoveredLocation}}"> · {{item.discoveredLocation}}</text><text> · {{item.authorName || '校园观察者'}}</text></view><view wx:if="{{item.description}}" class="event-note">{{item.description}}</view>
+      </view>
+      <view wx:if="{{!items.length && !error}}" class="blank"><view class="blank-symbol">◇</view><view class="blank-title">相册等一次相遇</view><view class="blank-description">审核通过的照片会出现在这里。</view></view>
+      <view class="note">只展示审核通过的照片。</view>
+    </block>
+    <block wx:elif="{{active === 'timeline'}}">
+      <view wx:if="{{monthGroups.length}}" class="photo-months">
+        <view wx:for="{{monthGroups}}" wx:key="key" wx:for-item="month" class="photo-month">
+          <view class="month-heading"><view class="month-title">{{month.label}}</view><text class="month-count">已加载 {{month.photos.length}} 张</text></view>
+          <view class="month-photos"><view wx:for="{{month.photos}}" wx:key="_id" wx:for-item="photo" class="month-photo">
+            <image wx:if="{{photo.imageUrl}}" src="{{photo.imageUrl}}" mode="aspectFit" class="month-image" lazy-load data-id="{{photo._id}}" bindtap="preview" aria-label="{{month.label}}的已审核照片，点击放大" />
+            <view wx:else class="missing-image">照片暂时无法显示</view>
+          </view></view>
+        </view>
+        <view class="note">按发现月份整理，只展示审核通过的照片。</view>
+      </view>
+      <view wx:elif="{{!error}}" class="blank"><view class="blank-title">照片，慢慢记下它的日常</view><view class="blank-description">审核通过后，照片会按发现月份收在这里。</view></view>
+    </block>
+    <block wx:elif="{{active === 'observations'}}">
+      <view wx:for="{{items}}" wx:key="_id" class="observation-item paper-card"><view class="observation-text">{{item.description}}</view><view class="date">{{item.timeLabel}}<text wx:if="{{item.locationName}}"> · {{item.locationName}}</text><text> · {{item.authorName || '校园观察者'}}</text></view></view>
+      <view wx:if="{{!items.length && !error}}" class="blank"><view class="blank-title">等一句关于它的日常</view><view class="blank-description">上传照片时写下的描述，以及单独提交的观察，通过审核后会出现在这里。</view></view>
+      <view class="note">保留用户填写的描述，只展示审核通过的内容。</view>
+    </block>
+    <button wx:if="{{nextCursor}}" class="ui-pressable secondary more-button paper-control" bindtap="more" loading="{{loadingMore}}" disabled="{{loadingMore}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">查看更多</button>
+  </block>
+</view>

@@ -1,0 +1,58 @@
+<view class="page me-page">
+  <view wx:if="{{demo}}" class="preview-note">本地演示 · 不连接真实微信身份</view>
+  <view class="brand-profile">
+    <view class="profile">
+      <image wx:if="{{avatarPath && !avatarFailed}}" class="avatar" src="{{avatarPath}}" mode="aspectFill" binderror="avatarError" aria-hidden="true" />
+      <image wx:else class="avatar" src="/assets/ip/companion.jpeg" mode="aspectFit" aria-hidden="true" />
+      <view class="profile-info">
+        <view class="identity-line"><view class="name">{{user ? user.nickname : '你好，校园观察者'}}</view><text class="role">{{roleLabel}}</text></view>
+        <button wx:if="{{!demo && user}}" class="ui-pressable edit-profile {{loggingIn || savingProfile ? 'is-disabled' : ''}}" disabled="{{loggingIn || savingProfile}}" bindtap="openProfile" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">编辑资料 ›</button>
+      </view>
+      <button class="mascot-trigger" bindtap="greetMascot" hover-class="none" aria-label="和举着「一职有猫」牌子的女孩打招呼">
+        <view class="brand-mascot {{mascotPlaying ? 'mascot-playing' : ''}} {{mascotGreeting ? 'mascot-greeting' : ''}}" aria-hidden="true">
+          <image class="mascot-sprite" src="/assets/ip/me/profile-sign-animated.png" mode="scaleToFill" />
+        </view>
+      </button>
+    </view>
+    <view wx:if="{{authError}}" class="auth-error">{{authError}}</view>
+    <button wx:if="{{!demo && !user}}" class="ui-pressable primary login-button paper-control" loading="{{loggingIn}}" disabled="{{loggingIn}}" bindtap="login" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{loggingIn ? '正在自动连接…' : '重新连接'}}</button>
+    <view wx:if="{{!demo && !user}}" class="identity-note">打开小程序自动连接，用于关联你的记录。</view>
+  </view>
+  <view class="catalog-totals paper-card">
+    <view class="totals-title">图鉴已收录</view>
+    <view wx:if="{{catalogTotals}}" class="totals-row">
+      <view><text class="totals-value">{{catalogTotals.photos}}</text> 张照片</view>
+      <view><text class="totals-value">{{catalogTotals.notes}}</text> 张便利贴</view>
+      <view><text class="totals-value">{{catalogTotals.cats}}</text> 只猫</view>
+    </view>
+    <button wx:if="{{totalsError}}" class="text-action" bindtap="loadCatalogTotals">统计暂未更新，点此重试</button>
+    <view wx:elif="{{!catalogTotals}}" class="muted">正在读取统计…</view>
+  </view>
+  <view class="journal-shortcuts">
+    <button wx:if="{{submissionStatusReady && !submissionPaused}}" class="ui-pressable shortcut" bindtap="openSubmission" hover-class="ui-pressed"><image src="/assets/ip/me/upload.png" aria-hidden="true" />我要投稿</button>
+    <button class="ui-pressable shortcut" bindtap="openRecord" hover-class="ui-pressed"><image src="/assets/ip/menu/reviews-v1.png" aria-hidden="true" />我的记录</button>
+    <button class="ui-pressable shortcut" bindtap="openFavorites" hover-class="ui-pressed"><image src="/assets/ip/me/favorite.png" aria-hidden="true" />我的收藏</button>
+  </view>
+  <button wx:if="{{isVolunteer}}" class="ui-pressable volunteer-card" disabled="{{loggingIn}}" bindtap="volunteerCenter" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80" aria-label="志愿者中心{{pendingReviewCount ? '，' + pendingReviewCount + ' 条待审' : ''}}">
+    <image class="volunteer-heart" src="/assets/ip/me/volunteer-heart.png" mode="aspectFit" aria-hidden="true" />
+    <view class="volunteer-title">志愿者中心</view>
+    <text wx:if="{{pendingReviewCount}}" class="pending-badge">待审 {{pendingReviewCount > 99 ? '99+' : pendingReviewCount}}</text>
+    <text class="volunteer-arrow" aria-hidden="true">›</text>
+  </button>
+  <view class="participation-section">
+    <view class="club-list">
+      <button wx:for="{{participation}}" wx:key="url" class="club-item ui-pressable" bindtap="openClub" data-url="{{item.url}}" aria-label="{{item.title}}" hover-class="ui-pressed">
+        <view class="club-icon-tile tone-{{index % 4}}"><image class="club-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true" /></view>
+        <text class="club-title">{{item.title}}</text><text aria-hidden="true" class="club-chevron">›</text>
+      </button>
+    </view>
+  </view>
+  <view class="profile-footer">
+    <button class="ui-pressable about motion-toggle" bindtap="toggleMascotMotion" hover-class="ui-pressed" aria-label="{{mascotMotionEnabled ? '关闭角色动画' : '开启角色动画'}}">
+      <text>角色动画</text><text class="motion-value {{mascotMotionEnabled ? 'motion-on' : ''}}">{{mascotMotionEnabled ? '开' : '关'}}</text>
+    </button>
+    <view wx:if="{{accountCode}}" class="account-code">账号核对码：{{accountCode}}</view>
+    <view class="footer-note">一职有猫 · {{clientVersion}}</view>
+  </view>
+</view>
+<profile-editor visible="{{profileOpen}}" nickname="{{profileNickname}}" avatar="{{profileRemoveAvatar ? '' : (profileAvatarPath || avatarPath)}}" busy="{{savingProfile}}" preparing="{{profilePreparing}}" ready="{{profileReady}}" error="{{profileError}}" ranking-consent="{{profileRankingConsent}}" bind:close="closeProfile" bind:avatar="chooseProfileAvatar" bind:avatarerror="profileAvatarError" bind:nickname="profileNicknameChange" bind:reset="resetProfileAvatar" bind:save="saveProfile" />

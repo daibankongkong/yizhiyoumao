@@ -1,0 +1,64 @@
+name: yzym-admin
+services:
+  admin:
+    build:
+      context: ../..
+      dockerfile: admin/deploy/Dockerfile
+    env_file:
+      - .env.server
+    environment:
+      ADMIN_ACCESS: remote
+      ADMIN_MODE: cloud
+      ADMIN_PUBLIC_ORIGIN: https://${ADMIN_DOMAIN:?Set ADMIN_DOMAIN in .env.server}
+      ADMIN_BIND_HOST: 0.0.0.0
+      ADMIN_PORT: "4318"
+      NODE_OPTIONS: --max-old-space-size=768
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    volumes:
+      - admin_state:/app/admin/.local
+    networks:
+      - admin_backend
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1536m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+  gateway:
+    image: caddy:2
+    environment:
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?Set ADMIN_DOMAIN in .env.server}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env.server}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls_data:/data
+      - tls_config:/config
+    networks:
+      - admin_backend
+    depends_on:
+      admin:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+networks:
+  admin_backend:
+volumes:
+  admin_state:
+  tls_data:
+  tls_config:

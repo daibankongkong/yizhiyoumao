@@ -1,0 +1,14 @@
+{
+  "yzym_login": {
+    "invoke": "auth != null"
+  },
+  "yzym_publicData": {
+    "invoke": true
+  },
+  "yzym_volunteerGateway": {
+    "invoke": "auth != null"
+  },
+  "yzym_aiRecognize": {
+    "invoke": "auth != null"
+  }
+}

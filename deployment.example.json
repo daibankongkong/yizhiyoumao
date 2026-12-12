@@ -1,0 +1,37 @@
+{
+  "environmentId": "",
+  "appId": "",
+  "collectionPrefix": "yzym_",
+  "functions": {
+    "login": "yzym_login",
+    "publicData": "yzym_publicData",
+    "volunteerGateway": "yzym_volunteerGateway",
+    "aiRecognize": "yzym_aiRecognize",
+    "submissions": "yzym_submissions",
+    "participation": "yzym_participation",
+    "notifications": "yzym_notifications"
+  },
+  "mode": "isolated-development",
+  "preserveExistingResources": true,
+  "functionConfiguration": {
+    "yzym_submissions": {
+      "memorySizeMB": 512,
+      "timeoutSeconds": 60
+    },
+    "yzym_participation": {
+      "timeoutSeconds": 3
+    },
+    "yzym_volunteerGateway": {
+      "memorySizeMB": 512,
+      "timeoutSeconds": 60
+    },
+    "yzym_publicData": {
+      "memorySizeMB": 256,
+      "timeoutSeconds": 30
+    },
+    "yzym_notifications": {
+      "memorySizeMB": 256,
+      "timeoutSeconds": 60
+    }
+  }
+}

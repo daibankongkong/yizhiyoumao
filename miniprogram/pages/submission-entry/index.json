@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我要投稿",
+  "usingComponents": {
+    "submission-status": "/components/submission-status/index"
+  }
+}

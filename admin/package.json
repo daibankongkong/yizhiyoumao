@@ -1,0 +1,11 @@
+{
+  "name": "yizhiyoumao-desktop-admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "本机档案后台的独立服务端依赖",
+  "dependencies": {
+    "@cloudbase/node-sdk": "3.18.7",
+    "exceljs": "4.4.0",
+    "yauzl": "3.4.0"
+  }
+}

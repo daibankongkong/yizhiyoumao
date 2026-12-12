@@ -1,0 +1,30 @@
+.record, .photo-link { box-sizing: border-box; }
+.photo-link::after { border: 0; }
+.record { background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-3); margin-top: var(--space-2); }
+.record-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
+.record-title { font-size: var(--font-section); font-weight: 600; color: var(--color-text); flex: 1; min-width: 160rpx; line-height: 1.6; overflow-wrap: anywhere; }
+.status { font-size: var(--font-caption); white-space: nowrap; border-radius: var(--radius-tag); padding: 8rpx 16rpx; background: var(--color-surface-soft); color: var(--color-secondary); }
+.status.pending { background: var(--color-primary-soft); color: var(--color-primary-ink); }
+.status.approved { background: var(--color-success-soft); color: var(--color-success); }
+.status.rejected { background: var(--color-danger-soft); color: var(--color-danger); }
+.location { font-size: var(--font-field); color: var(--color-secondary); margin-top: var(--space-2); line-height: 1.6; }
+.record-time { font-size: var(--font-caption); color: var(--color-caption); margin-top: var(--space-1); }
+.description { font-size: var(--font-body); color: var(--color-text); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: var(--space-2); }
+.review-note { font-size: var(--font-caption); background: var(--color-surface-soft); color: var(--color-secondary); padding: var(--space-2); border-radius: var(--radius-control); margin-top: var(--space-2); line-height: 1.7; overflow-wrap: anywhere; }
+.record-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: var(--space-2); gap: var(--space-1); }
+.submitted-time { font-size: var(--font-caption); color: var(--color-caption); }
+.record .photo-link { margin: 0; min-height: var(--touch-target); min-width: var(--touch-target); padding: 16rpx 0; background: transparent; color: var(--color-primary-ink); font-size: var(--font-caption); line-height: 1.7; }
+.private-note { font-size: var(--font-caption); color: var(--color-caption); margin-top: var(--space-1); line-height: 1.7; }
+
+/* 漫画手绘公共部件 */
+.record{border:var(--border-ink);border-radius:24rpx}.status{border:1px solid var(--color-text);border-radius:8rpx;color:var(--color-text)}.photo-link{border:1px solid var(--color-text);background:var(--color-bg);color:var(--color-text)}
+
+@import "../../styles/handdrawn-surfaces.wxss";
+
+/* 2026-10-27：统一手绘纸卡 */
+
+.record { background:var(--color-surface); }
+
+
+.retry-submission { width:100%; min-height:var(--touch-target); margin-top:16rpx; padding:16rpx; line-height:1.8; font-size:var(--font-field); color:var(--color-primary-ink); background:var(--color-success-soft); border:var(--border-ink); border-radius:var(--radius-control); }
+.result-link { min-height: var(--touch-target); margin: var(--space-2) 0 0; padding: 12rpx 18rpx; color: var(--color-on-selected); background: var(--color-selected); font-size: var(--font-caption); line-height: 1.7; border-radius: var(--radius-control); }

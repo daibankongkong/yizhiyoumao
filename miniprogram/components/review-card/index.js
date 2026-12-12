@@ -1,0 +1,1 @@
+Component({ properties: { record: { type: Object, value: {} }, disabled: { type: Boolean, value: false }, busy: { type: Boolean, value: false } }, methods: { open() { if (!this.data.disabled && !this.data.busy && this.data.record.id) this.triggerEvent('open', { id: this.data.record.id }); } } });

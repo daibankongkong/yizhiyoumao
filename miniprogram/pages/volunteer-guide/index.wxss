@@ -1,0 +1,13 @@
+@import "../../styles/handdrawn-pages.wxss";
+@import "../../styles/handdrawn-surfaces.wxss";
+.guide-page { padding-bottom:calc(48rpx + env(safe-area-inset-bottom)); }
+.guide-heading { font-size:var(--font-name); font-weight:600; margin:32rpx 0 12rpx; }
+.guide-intro,.step-text { font-size:var(--font-field); color:var(--color-secondary); line-height:1.9; overflow-wrap:anywhere; }
+.guide-step { display:flex; align-items:flex-start; gap:20rpx; padding:28rpx 0; border-bottom:1rpx solid var(--color-line); }
+.step-number { flex:none; width:48rpx; min-height:48rpx; text-align:center; line-height:1.7; background:var(--color-primary-soft); }
+.step-copy { flex:1; min-width:0; }
+.step-title,.tip-title { font-size:var(--font-body); line-height:1.7; font-weight:600; margin-bottom:12rpx; }
+.guide-tips { margin:28rpx 0; }
+.guide-tip { margin:24rpx 0; }
+.guide-common { padding:24rpx; background:var(--color-success-soft); }
+.guide-common .step-text + .step-text { margin-top:16rpx; }

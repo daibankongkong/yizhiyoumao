@@ -1,0 +1,5 @@
+.field-title{font-size:27rpx;font-weight:600}.category-picker{display:flex;justify-content:space-between;background: var(--color-primary-soft);border-radius:18rpx;padding:24rpx;margin-top:14rpx}.success{background: var(--color-success-soft)}.success-title{font-size:33rpx;font-weight:600;margin-bottom:16rpx}.record-heading{display:flex;justify-content:space-between;font-weight:600}.record-body{display:block;white-space:pre-wrap;line-height:1.8;margin:16rpx 0 22rpx;word-break:break-all}.result-note{padding-top:20rpx;border-top:1rpx solid #EDE4D6;margin-top:22rpx;font-size:25rpx;color: var(--color-secondary);line-height:1.7}.history-note{margin-top:24rpx;text-align:center}
+
+@import "../../styles/handdrawn-pages.wxss";
+
+@import "../../styles/handdrawn-surfaces.wxss";

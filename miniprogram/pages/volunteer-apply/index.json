@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "志愿者申请",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "participation-field": "/components/participation-field/index"
+  }
+}

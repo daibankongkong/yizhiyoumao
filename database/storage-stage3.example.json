@@ -1,0 +1,4 @@
+{
+  "read": "auth != null && resource.openid == auth.openid && /^yzym\\/pending\\//.test(resource.path)",
+  "write": "auth != null && resource.openid == auth.openid && /^yzym\\/pending\\//.test(resource.path)"
+}

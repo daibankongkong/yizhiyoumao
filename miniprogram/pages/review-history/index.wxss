@@ -1,0 +1,4 @@
+.records-page{padding-top:34rpx}.title{font-size:40rpx;letter-spacing:1rpx}.subtitle{font-size:25rpx;color: var(--color-secondary)}.privacy-note{background: var(--color-success-soft);color: var(--color-secondary);font-size:22rpx;line-height:1.8;padding:18rpx 23rpx;border-radius:18rpx;margin:24rpx 0}.loading{text-align:center;color: var(--color-secondary);font-size:24rpx;padding:55rpx 0;line-height:1.8}.loaded-count{font-size:20rpx;color: var(--color-secondary);margin:18rpx 5rpx 0}.more{background: var(--color-primary-soft);color: var(--color-secondary);font-size:25rpx;margin-top:23rpx;border-radius:20rpx;line-height:78rpx}.end-note{text-align:center;color: var(--color-secondary);font-size:20rpx;margin-top:23rpx;line-height:1.8}.retry{color: var(--color-danger);margin-top:12rpx}.review-help{font-size:23rpx;line-height:1.8;color: var(--color-secondary);margin:20rpx 4rpx}
+@import "../../styles/handdrawn-pages.wxss";
+
+@import "../../styles/handdrawn-surfaces.wxss";

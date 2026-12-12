@@ -1,0 +1,9 @@
+<view class="page guide-page">
+  <view class="title">志愿者操作指南</view><view class="subtitle">第一次参与，也可以一步步完成。</view>
+  <section-tabs items="{{tabs}}" active="{{active}}" bind:change="changeTopic" />
+  <view class="guide-heading">{{guide.title}}</view><view class="guide-intro">{{guide.intro}}</view>
+  <view wx:for="{{guide.steps}}" wx:key="title" class="guide-step"><view class="step-number paper-label">{{index + 1}}</view><view class="step-copy"><view class="step-title">{{item.title}}</view><view class="step-text">{{item.text}}</view></view></view>
+  <view class="guide-tips"><view wx:for="{{guide.tips}}" wx:key="title" class="guide-tip"><view class="tip-title">{{item.title}}</view><view class="step-text">{{item.text}}</view></view></view>
+  <view class="guide-common paper-card"><view class="tip-title">开始前记住这三件事</view><view class="step-text">本人投稿的照片、新猫线索、便利贴，可以由有对应权限的本人审核。</view><view class="step-text">本人反馈、志愿者申请及涉及本人的身份管理，请交给其他有权限的负责人处理。</view><view class="step-text">待审核照片和个人联系方式仅用于核对，请勿转发到公开群。拿不准时，先联系负责人。</view></view>
+  <button class="secondary paper-control" bindtap="backToWork">返回工作页面</button>
+</view>

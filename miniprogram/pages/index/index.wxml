@@ -1,0 +1,5 @@
+<view class="page entry-page">
+  <view class="title">一职有猫</view>
+  <view class="subtitle">{{error || '正在进入校园猫咪图鉴…'}}</view>
+  <button wx:if="{{!opening}}" class="primary paper-control" bindtap="openHome">进入首页</button>
+</view>

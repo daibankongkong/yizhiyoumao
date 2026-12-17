@@ -115,7 +115,7 @@ module.exports = [
     "id": "place_15",
     "number": 15,
     "name": "南门",
-    "kind": "area",
+    "kind": "entrance",
     "xRatio": 0.6266666666666667,
     "yRatio": 0.8733333333333333
   },
@@ -123,7 +123,7 @@ module.exports = [
     "id": "place_16",
     "number": 16,
     "name": "北门",
-    "kind": "area",
+    "kind": "entrance",
     "xRatio": 0.88,
     "yRatio": 0.8733333333333333
   }

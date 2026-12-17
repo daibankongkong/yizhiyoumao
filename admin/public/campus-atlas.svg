@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900">
+<rect width="900" height="900" fill="#d7ebcf"/>
+<path transform="rotate(0 450 450)" d="M0 225h900" stroke="#fff9e9" stroke-width="34"/>
+<path transform="rotate(90 450 450)" d="M0 225h900" stroke="#fff9e9" stroke-width="34"/>
+<path transform="rotate(0 450 450)" d="M0 450h900" stroke="#fff9e9" stroke-width="34"/>
+<path transform="rotate(90 450 450)" d="M0 450h900" stroke="#fff9e9" stroke-width="34"/>
+<path transform="rotate(0 450 450)" d="M0 675h900" stroke="#fff9e9" stroke-width="34"/>
+<path transform="rotate(90 450 450)" d="M0 675h900" stroke="#fff9e9" stroke-width="34"/>
+<rect x="27" y="60" width="162" height="108" rx="14" fill="#b2d8dd" stroke="#fffaf0" stroke-width="7"/>
+<rect x="255" y="60" width="162" height="108" rx="14" fill="#f4d09b" stroke="#fffaf0" stroke-width="7"/>
+<rect x="483" y="60" width="162" height="108" rx="14" fill="#a7cbb1" stroke="#fffaf0" stroke-width="7"/>
+<rect x="711" y="60" width="162" height="108" rx="14" fill="#e6b88e" stroke="#fffaf0" stroke-width="7"/>
+<rect x="27" y="284" width="162" height="108" rx="14" fill="#b2d8dd" stroke="#fffaf0" stroke-width="7"/>
+<rect x="255" y="284" width="162" height="108" rx="14" fill="#f4d09b" stroke="#fffaf0" stroke-width="7"/>
+<rect x="483" y="284" width="162" height="108" rx="14" fill="#a7cbb1" stroke="#fffaf0" stroke-width="7"/>
+<rect x="711" y="284" width="162" height="108" rx="14" fill="#e6b88e" stroke="#fffaf0" stroke-width="7"/>
+<rect x="27" y="508" width="162" height="108" rx="14" fill="#b2d8dd" stroke="#fffaf0" stroke-width="7"/>
+<rect x="255" y="508" width="162" height="108" rx="14" fill="#f4d09b" stroke="#fffaf0" stroke-width="7"/>
+<rect x="483" y="508" width="162" height="108" rx="52" fill="#a7cbb1" stroke="#fffaf0" stroke-width="7"/>
+<rect x="711" y="508" width="162" height="108" rx="14" fill="#e6b88e" stroke="#fffaf0" stroke-width="7"/>
+<rect x="27" y="732" width="162" height="108" rx="14" fill="#b2d8dd" stroke="#fffaf0" stroke-width="7"/>
+<rect x="255" y="732" width="162" height="108" rx="14" fill="#f4d09b" stroke="#fffaf0" stroke-width="7"/>
+<rect x="483" y="732" width="162" height="108" rx="14" fill="#a7cbb1" stroke="#fffaf0" stroke-width="7"/>
+<rect x="711" y="732" width="162" height="108" rx="14" fill="#e6b88e" stroke="#fffaf0" stroke-width="7"/>
+</svg>

@@ -1,21 +1,18 @@
 <view class="map-page">
-  <campus-map-board wx:if="{{map}}" id="campus-board" class="full-map" fullscreen="{{true}}" portrait-detail="{{!overview}}" lazy-tiles="{{true}}" cluster-pins="{{true}}" map="{{map}}" places="{{places}}" focus-id="{{focusId}}" selected-id="{{selected ? selected._id : ''}}" markers="{{markers}}" bind:place="selectPlace" bind:select="selectMarker" bind:cluster="selectCluster" bind:imageerror="mapError" />
-  <view class="map-top">
-    <view class="map-brand">校园地图</view>
-    <view wx:if="{{places.length}}" class="map-chips">
-      <block wx:for="{{places}}" wx:key="id"><button wx:if="{{index < 2}}" class="map-chip {{focusId === item.id ? 'chosen' : ''}}" data-index="{{index}}" bindtap="quickPlace">{{item.name}}</button></block>
+  <campus-map-board wx:if="{{map}}" id="campus-board" class="full-map" fullscreen="{{true}}" portrait-detail="{{!overview}}" bind:tilerefresh="renewTileLinks" cluster-pins="{{true}}" map="{{map}}" places="{{places}}" focus-id="{{focusId}}" selected-id="{{selected ? selected._id : ''}}" markers="{{markers}}" bind:place="selectPlace" bind:select="selectMarker" bind:cluster="selectCluster" bind:imageerror="mapError" />
+  <view wx:if="{{map}}" class="map-top">
     <picker wx:if="{{places.length}}" class="place-picker" range="{{places}}" range-key="name" value="{{placeIndex}}" bindchange="pickPlace">
       <view class="place-selector">
-        <text class="place-selector-label">{{selectedPlace ? selectedPlace.name : '找个地点'}}</text>
+        <image class="tool-icon" src="/assets/icons/pin.svg" aria-hidden="true" />
+        <text class="place-selector-label">{{selectedPlace ? selectedPlace.name : '选择地点'}}</text>
         <view class="place-chevron" aria-hidden="true"></view>
       </view>
     </picker>
+    <view class="map-tools">
+      <button class="ui-pressable map-tool" bindtap="refresh" disabled="{{loading}}" aria-label="刷新地图" hover-class="ui-pressed"><image class="tool-icon" src="/assets/icons/refresh.svg" aria-hidden="true"/></button>
+      <button class="ui-pressable map-tool {{overview && !focusId ? 'is-active' : ''}}" bindtap="resetMap" aria-label="{{overview && !focusId ? '返回默认视角' : '查看完整校园'}}" hover-class="ui-pressed">{{overview && !focusId ? '默认' : '全览'}}</button>
+      <button class="ui-pressable map-tool {{guideOpen ? 'is-active' : ''}}" bindtap="toggleGuide" aria-label="观察提示" aria-expanded="{{guideOpen}}" hover-class="ui-pressed"><image class="tool-icon" src="/assets/icons/info.svg" aria-hidden="true"/></button>
     </view>
-  </view>
-  <view wx:if="{{map}}" class="map-tools">
-    <button class="ui-pressable map-tool" bindtap="refresh" disabled="{{loading}}" aria-label="刷新地图" hover-class="ui-pressed">刷新</button>
-    <button class="ui-pressable map-tool {{overview && !focusId ? 'is-active' : ''}}" bindtap="resetMap" aria-label="{{overview && !focusId ? '返回默认视角' : '查看完整校园'}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{overview && !focusId ? '默认' : '全览'}}</button>
-    <button class="ui-pressable map-tool {{guideOpen ? 'is-active' : ''}}" bindtap="toggleGuide" aria-label="观察提示" aria-expanded="{{guideOpen}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">提示</button>
   </view>
   <view wx:if="{{!map}}" class="map-state">
     <view class="state-panel">
@@ -29,46 +26,57 @@
     <view wx:if="{{guideOpen}}" class="guide-panel">
       <view class="panel-heading">
         <text>轻声观察，留一点距离</text>
-        <button class="ui-pressable close-button" bindtap="toggleGuide" aria-label="关闭观察提示" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">×</button>
+        <button class="ui-pressable close-button" bindtap="toggleGuide" aria-label="关闭观察提示" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80"><image src="/assets/icons/close.svg" class="ui-close" aria-hidden="true"/></button>
       </view>
       <view class="guide-copy">单指拖动地图，双指放大查看。请勿追逐或围住猫咪；位置表示常出没区域，不是实时定位。</view>
     </view>
     <view wx:elif="{{cluster.length}}" class="cluster-panel">
       <view class="panel-heading">
-        <text>这里有 {{cluster.length}} 个猫咪点位</text>
-        <button class="ui-pressable close-button" bindtap="closeCluster" aria-label="关闭猫咪列表" hover-class="ui-pressed">×</button>
+        <text>{{listOpen ? '校园点位' : '附近点位'}} · {{cluster.length}}</text>
+        <button class="ui-pressable close-button" bindtap="closeCluster" aria-label="关闭猫咪列表" hover-class="ui-pressed"><image src="/assets/icons/close.svg" class="ui-close" aria-hidden="true"/></button>
       </view>
       <scroll-view scroll-y="{{true}}" style="height: calc({{cluster.length > 4 ? 4 : cluster.length}} * var(--touch-target));">
         <button wx:for="{{cluster}}" wx:key="_id" class="ui-pressable cluster-cat" bindtap="selectClusterCat" data-id="{{item._id}}" hover-class="ui-pressed">
+          <image wx:if="{{item.cat.mapThumbnail}}" class="cluster-thumb" src="{{item.cat.mapThumbnail}}" mode="aspectFill" lazy-load="{{true}}" aria-hidden="true" />
           <text class="cluster-cat-name">{{item.cat.name}}</text>
           <text class="cluster-cat-area">{{item.areaName}}</text>
-          <text aria-hidden="true">›</text>
+          <image src="/assets/icons/next.svg" class="ui-next" aria-hidden="true"/>
         </button>
       </scroll-view>
     </view>
     <view wx:elif="{{selected}}" class="cat-sheet">
-      <button class="ui-pressable close-button cat-close" bindtap="closeCard" aria-label="关闭猫咪卡片" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">×</button>
-      <button class="ui-pressable cat-content" bindtap="openCat" aria-label="查看{{selected.cat.name}}的猫咪档案" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">
+      <button class="ui-pressable close-button cat-close" bindtap="closeCard" aria-label="关闭猫咪卡片" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80"><image src="/assets/icons/close.svg" class="ui-close" aria-hidden="true"/></button>
+      <button class="ui-pressable cat-content" bindtap="openCat" aria-label="查看{{selected.cat.name}}的猫咪档案，常出没区域{{selected.areaName}}，非实时位置{{selected.cat.lastSeenLabel ? '，最近记录' + selected.cat.lastSeenLabel : ''}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">
         <image wx:if="{{selected.cat.coverFileId}}" class="cat-cover" src="{{selected.cat.mapThumbnail || selected.cat.coverFileId}}" mode="aspectFit" aria-hidden="true" />
         <view wx:else class="cat-cover cover-empty" aria-hidden="true">猫</view>
         <view class="cat-copy">
           <view class="cat-name">{{selected.cat.name}}</view>
           <view class="cat-area">{{selected.areaName}}</view>
+          <view wx:if="{{selected.cat.lastSeenLabel}}" class="cat-hint cat-date">最近记录 {{selected.cat.lastSeenLabel}}</view>
           <view class="cat-hint">常出没区域 · 非实时位置</view>
         </view>
-        <text class="cat-arrow">档案 ›</text>
+        <view class="cat-arrow">档案<image src="/assets/icons/next.svg" class="ui-next" aria-hidden="true"/></view>
       </button>
     </view>
     <view wx:elif="{{selectedPlace}}" class="place-panel">
       <view class="place-copy">
         <view class="selected-place-name">{{selectedPlace.name}}</view>
-        <view class="place-note">校园地点 · {{selectedPlace.number}} 号</view>
+        <view wx:if="{{selectedPlace.area}}" class="place-note">按常出没区域查找</view>
+        <view wx:else class="place-note">校园地点 · {{selectedPlace.number}} 号</view>
       </view>
-      <button class="ui-pressable close-button" bindtap="closePlace" aria-label="关闭地点卡片" hover-class="ui-pressed">×</button>
+      <button wx:if="{{selectedPlace.area}}" class="ui-primary ui-pressable area-cats" bindtap="openAreaCats" aria-label="在图鉴查看常在{{selectedPlace.area}}出没的猫咪" hover-class="ui-pressed">查看本区域猫咪</button>
+      <button class="ui-pressable close-button" bindtap="closePlace" aria-label="关闭地点卡片" hover-class="ui-pressed"><image src="/assets/icons/close.svg" class="ui-close" aria-hidden="true"/></button>
     </view>
+    <button wx:elif="{{map && !loading && !error && !draftMap && markers.length}}" class="point-list ui-pressable" bindtap="listMarkers" hover-class="ui-pressed">
+      <view class="point-photos">
+        <block wx:for="{{markers}}" wx:key="_id"><image wx:if="{{index < 3 && item.cat.mapThumbnail}}" src="{{item.cat.mapThumbnail}}" mode="aspectFill" aria-hidden="true"/></block>
+      </view>
+      <view class="point-count">{{markers.length}} 个猫咪点位<view class="point-note">常出没区域，非实时定位</view></view>
+      <text class="show-list">查看列表</text><view class="lift" aria-hidden="true"></view>
+    </button>
     <view wx:elif="{{map}}" class="map-caption">
       <view class="caption-dot" aria-hidden="true"></view>
-      <text>{{loading ? '正在更新猫咪点位…' : (error ? '点位暂未更新，可点击刷新' : (draftMap ? '仅显示校园底图' : (markers.length ? markers.length + ' 个猫咪点位 · 非实时定位' : '暂无已记录的猫咪点位')))}}</text>
+      <text>{{loading ? '正在更新猫咪点位…' : (error ? '点位暂未更新，可点击刷新' : (draftMap ? '仅显示校园底图' : '暂无已记录的猫咪点位'))}}</text>
     </view>
   </view>
 </view>

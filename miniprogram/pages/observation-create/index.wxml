@@ -1,11 +1,11 @@
 <view class="page submission-page">
   <block wx:if="{{retryMode}}">
-    <view wx:if="{{success}}" class="success-card paper-card">
+    <view wx:if="{{success}}" class="success-card">
       <view class="success-mark" aria-hidden="true"><view class="success-check"></view></view>
       <view class="success-title">观察记录已提交</view>
       <view class="success-note">审核通过后会显示在猫咪的便利贴墙。</view>
       <subscription-prompt wx:if="{{submittedRecordId}}" record-type="observations" record-id="{{submittedRecordId}}" />
-      <button class="ui-pressable primary submit-button paper-control" bindtap="viewSubmitted">查看这条记录</button>
+      <button class="ui-pressable primary submit-button" bindtap="viewSubmitted">查看这条记录</button>
     </view>
     <block wx:elif="{{(!submissionStatusReady || submissionPaused) && !submissionUncertain}}"><submission-status paused="{{submissionPaused}}" loading="{{submissionStatusLoading}}" error="{{submissionStatusError}}" bind:retry="refreshSubmissionAvailability" /></block>
     <block wx:else>
@@ -14,33 +14,33 @@
       <block wx:elif="{{retryReady}}">
         <view class="subtitle">{{catName}}的观察记录将重新提交审核。</view>
         <view wx:if="{{reviewReason}}" class="privacy-note">原审核说明：{{reviewReason}}</view>
-        <view class="form-card paper-card">
+        <view class="form-card">
           <view class="field-label">猫咪状态</view>
           <view wx:if="{{invalidField === 'state'}}" id="validation-state" class="field-validation" role="alert">{{validationMessage}}</view>
           <picker range="{{states}}" range-key="label" value="{{stateIndex}}" disabled="{{submitting || submissionUncertain || choosingPhoto}}" bindchange="selectState">
-            <view class="select-value paper-control">{{states[stateIndex].label}}<text class="field-arrow" aria-hidden="true">⌄</text></view>
+            <view class="select-value">{{states[stateIndex].label}}<text class="field-arrow" aria-hidden="true"></text></view>
           </picker>
           <submission-fields id="submission-fields" compact="{{true}}" location="{{location}}" date="{{date}}" time="{{time}}" today="{{today}}" description="{{description}}" description-required="{{true}}" disabled="{{submitting || submissionUncertain || choosingPhoto}}" bind:change="changeField" />
         </view>
-        <view class="form-card paper-card">
+        <view class="form-card">
           <view class="step-title">现场照片<text class="field-hint">{{attachments.length}} / 3</text></view>
           <view wx:if="{{attachments.length}}" class="help">列出的照片会随本次投稿提交。</view>
           <view wx:for="{{attachments}}" wx:key="key" class="observation-photo-row">
             <text class="observation-photo-label">{{item.filePath ? '新选照片' : '原投稿照片'}} {{index + 1}}</text>
-            <button class="ui-pressable secondary paper-control observation-photo-action" aria-label="更换第 {{index + 1}} 张照片" data-key="{{item.key}}" bindtap="choosePhoto" disabled="{{submitting || submissionUncertain || choosingPhoto}}">更换</button>
-            <button class="ui-pressable secondary paper-control observation-photo-action" aria-label="从本次投稿移除第 {{index + 1}} 张照片" data-key="{{item.key}}" bindtap="removePhoto" disabled="{{submitting || submissionUncertain || choosingPhoto}}">移除</button>
+            <button class="ui-pressable secondary observation-photo-action" aria-label="更换第 {{index + 1}} 张照片" data-key="{{item.key}}" bindtap="choosePhoto" disabled="{{submitting || submissionUncertain || choosingPhoto}}">更换</button>
+            <button class="ui-pressable secondary observation-photo-action" aria-label="从本次投稿移除第 {{index + 1}} 张照片" data-key="{{item.key}}" bindtap="removePhoto" disabled="{{submitting || submissionUncertain || choosingPhoto}}">移除</button>
           </view>
-          <button wx:if="{{attachments.length < 3}}" class="ui-pressable secondary paper-control submit-button" bindtap="choosePhoto" disabled="{{submitting || submissionUncertain || choosingPhoto}}" loading="{{choosingPhoto}}">添加照片</button>
+          <button wx:if="{{attachments.length < 3}}" class="ui-pressable secondary submit-button" bindtap="choosePhoto" disabled="{{submitting || submissionUncertain || choosingPhoto}}" loading="{{choosingPhoto}}">添加照片</button>
         </view>
-        <error-message message="{{error}}" details="{{errorDiagnostic}}" />
+        <error-message message="{{error}}" details="{{errorDiagnostic || ''}}" />
         <view wx:if="{{submissionUncertain}}" class="privacy-note" role="status">上次提交结果待确认。请先核对上次提交，再继续修改。</view>
-        <button wx:if="{{submissionUncertain}}" class="ui-pressable primary submit-button paper-control" bindtap="checkSubmission" disabled="{{submitting}}" loading="{{submitting}}">核对上次提交</button>
-        <button wx:else class="ui-pressable primary submit-button paper-control" bindtap="submit" disabled="{{submitting || choosingPhoto}}" loading="{{submitting}}">{{attachmentProgress || (submitting ? '正在提交…' : '提交观察记录')}}</button>
+        <button wx:if="{{submissionUncertain}}" class="ui-pressable primary submit-button" bindtap="checkSubmission" disabled="{{submitting}}" loading="{{submitting}}">核对上次提交</button>
+        <button wx:else class="ui-pressable primary submit-button" bindtap="submit" disabled="{{submitting || choosingPhoto}}" loading="{{submitting}}">{{attachmentProgress || (submitting ? '正在提交…' : '提交观察记录')}}</button>
       </block>
       <block wx:else>
-        <error-message message="{{error}}" details="{{errorDiagnostic}}" />
-        <button class="ui-pressable secondary submit-button paper-control" bindtap="loadRetry">重新读取</button>
-        <button class="ui-pressable secondary submit-button paper-control" bindtap="backToRecords">返回我的记录</button>
+        <error-message message="{{error}}" details="{{errorDiagnostic || ''}}" />
+        <button class="ui-pressable secondary submit-button" bindtap="loadRetry">重新读取</button>
+        <button class="ui-pressable secondary submit-button" bindtap="backToRecords">返回我的记录</button>
       </block>
     </block>
   </block>
@@ -49,6 +49,9 @@
     <view class="subtitle">相遇和日常都收进它的便利贴墙。</view>
     <view wx:if="{{loading}}" class="muted">正在读取猫咪档案…</view>
     <view wx:if="{{error}}" class="error">{{error}}<button bindtap="loadCats">重新读取</button></view>
-    <button wx:for="{{cats}}" wx:key="_id" class="secondary paper-control" data-id="{{item._id}}" bindtap="openWall">{{item.name}}的便利贴墙 ›</button>
+    <button wx:for="{{cats}}" wx:key="_id" class="wall-row" data-id="{{item._id}}" bindtap="openWall" aria-label="{{item.name}}的便利贴墙">
+      <view>{{item.name}}</view>
+      <view class="next-arrow" aria-hidden="true"></view>
+    </button>
   </block>
 </view>

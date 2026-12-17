@@ -63,3 +63,85 @@ test('拖动、双指、取消不触发地点，下一次轻点恢复，tap deta
   board.gestureStart({touches:[touch(10,10)]});board.gestureCancel();board.place({detail:{x:10,y:10}});assert.equal(hits,0);
   board.gestureStart({touches:[touch(10,10)]});board.place({detail:{x:10,y:10}});assert.equal(hits,1);
 });
+
+function signedTiles(suffix = '') {
+  return Object.fromEntries(manifest.levels.flatMap(level => level.tiles.map(({ id }) => [id, 'https://assets.test/' + id + suffix])));
+}
+function portraitBoard() {
+  const board = harness();
+  board._pixelRatio = 3;
+  board.data.boardWidth = 546;
+  board.data.map = { ...map, imageUrl: '/assets/maps/campus-confirmed.jpg', tileUrls: signedTiles() };
+  board._overlayRects = { frame: { left: 0, top: 0, width: 390, height: 680 }, board: { left: -78, top: 67, width: 546, height: 546 } };
+  board.renderTiles();
+  return board;
+}
+function eventFor(tile) { return { currentTarget: { dataset: { id: tile.id, src: tile.src } } }; }
+function zoomBoard(board) {
+  board._overlayRects.board = { left: -624, top: -479, width: 1638, height: 1638 };
+  board.renderTiles();
+}
+test('竖屏首屏显示 2508 层，不需选择地点或先捏合，签名缺失时仍有本地底图', () => {
+  const board = portraitBoard();
+  assert.equal(board.data.visibleTiles.length, 9);
+  assert.ok(board.data.visibleTiles.every(tile => tile.id.startsWith('2508-')));
+  board.data.map = { ...map, imageUrl: '/assets/maps/campus-confirmed.jpg' };
+  board.renderTiles();
+  assert.equal(board.data.visibleTiles.length, 0);
+  assert.equal(board.data.map.imageUrl, '/assets/maps/campus-confirmed.jpg');
+  const page = fs.readFileSync('miniprogram/pages/map/index.wxml', 'utf8');
+  assert.doesNotMatch(page, /lazy-tiles="\{\{true\}\}"/);
+  assert.match(page, /bind:tilerefresh="renewTileLinks"/);
+});
+test('高密度设备按实际屏幕像素选层，升层保留当前区域，高清到齐后释放垫图', () => {
+  const board = portraitBoard();
+  const rect = { left: -200, top: 0, width: 700, height: 700 };
+  assert.ok(tiles.visibleTiles(map, board._overlayRects.frame, rect, 4)[0].id.startsWith('5016-'));
+  zoomBoard(board);
+  const high = board.data.visibleTiles.filter(t => t.id.startsWith('5016-'));
+  const backing = board.data.visibleTiles.filter(t => t.id.startsWith('2508-'));
+  assert.ok(high.length > 0 && high.length < 36);
+  assert.equal(backing.length, new Set(high.map(t => tiles.parentTile(t.id).id)).size);
+  assert.equal(board.data.visibleTiles[0], backing[0]);
+  for (const tile of high) board.tileLoaded(eventFor(tile));
+  assert.equal(board.data.visibleTiles.length, high.length);
+  assert.ok(board.data.visibleTiles.every(t => t.id.startsWith('5016-')));
+});
+test('高层单片失败或未签发，仅补对应的下层区域，续签后忽略旧错误', () => {
+  const board = portraitBoard();
+  zoomBoard(board);
+  for (const tile of board.data.visibleTiles.slice()) board.tileLoaded(eventFor(tile));
+  const first = board.data.visibleTiles[0];
+  const parent = tiles.parentTile(first.id);
+  const count = board.data.visibleTiles.length;
+  board.tileError(eventFor(first));
+  assert.equal(board.data.visibleTiles[0].id, parent.id);
+  assert.equal(board.data.visibleTiles.length, count);
+  assert.equal(board.data.visibleTiles.filter(t => t.id.startsWith('2508-')).length, 1);
+  board.data.map.tileUrls = signedTiles('?renewed');
+  board.renderTiles();
+  const replacement = board.data.visibleTiles.find(t => t.id === first.id);
+  assert.ok(replacement.src.endsWith('?renewed'));
+  board.tileLoaded(eventFor(replacement));
+  board.tileError(eventFor(first));
+  assert.equal(board.data.visibleTiles.length, count);
+  assert.ok(board.data.visibleTiles.every(t => t.id.startsWith('5016-')));
+  delete board.data.map.tileUrls[first.id];
+  board.renderTiles();
+  assert.equal(board.data.visibleTiles[0].id, parent.id);
+  assert.equal(board.data.visibleTiles.length, count);
+});
+test('离屏图块不再接收旧回调，重复测量不会重复发送切片', () => {
+  const board = portraitBoard();
+  const stale = board.data.visibleTiles[0];
+  const before = board.data.visibleTiles;
+  board.renderTiles();
+  assert.equal(board.data.visibleTiles, before);
+  zoomBoard(board);
+  for (const tile of board.data.visibleTiles.slice()) board.tileLoaded(eventFor(tile));
+  const after = board.data.visibleTiles;
+  board.tileError(eventFor(stale));
+  board.tileLoaded(eventFor(stale));
+  assert.equal(board.data.visibleTiles, after);
+  assert.equal(board._loadedTiles.has(stale.id), false);
+});

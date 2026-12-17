@@ -275,11 +275,11 @@ test('审核卡片和详情保留服务端投稿人昵称，卡片不带其他�
 
 test('文字观察从公开档案补充猫名，批量去重；档案封面不会被当作投稿附图', async () => {
  const row={id:'obs-one',catId:'cat-one',catState:'normal',status:'pending',reviewVersion:0,hasPhoto:false,imageCount:0,description:'项圈已取下',ownerUserId:'private-owner'};
- const lookups=[]; const h=serviceHarness('cloud',{role:'volunteer'},p=>p.action==='listQueue'?{items:[row,{...row,id:'obs-two'}]}:row,async ids=>{lookups.push(Array.from(ids));return[{_id:'cat-one',name:'示例猫咪',coverFileId:'https://public.test/reference'}];});
+ const lookups=[]; const h=serviceHarness('cloud',{role:'volunteer'},p=>p.action==='listQueue'?{items:[row,{...row,id:'obs-two'}]}:row,async ids=>{lookups.push(Array.from(ids));return[{_id:'cat-one',name:'浅浅',coverFileId:'https://public.test/reference'}];});
  const queue=await h.api.listQueue('observations'); assert.deepEqual(lookups,[['cat-one']]);
- assert.equal(queue.items[0].title,'示例猫咪 · 便利贴'); assert.equal(queue.items[0].catId,'cat-one'); assert.equal(queue.items[0].attachmentLabel,'文字观察 · 未附照片');
+ assert.equal(queue.items[0].title,'浅浅 · 便利贴'); assert.equal(queue.items[0].catId,'cat-one'); assert.equal(queue.items[0].attachmentLabel,'文字观察 · 未附照片');
  assert.equal(queue.items[0].hasPhoto,false); assert.ok(!('coverFileId' in queue.items[0])); assert.ok(!('ownerUserId' in queue.items[0]));
- const record=await h.api.getReview('observations','obs-one'); assert.equal(record.catName,'示例猫咪'); assert.equal(record.catStateLabel,'状态正常'); assert.equal(record.imageCount,0); assert.equal(record.hasPhoto,false);
+ const record=await h.api.getReview('observations','obs-one'); assert.equal(record.catName,'浅浅'); assert.equal(record.catStateLabel,'状态正常'); assert.equal(record.imageCount,0); assert.equal(record.hasPhoto,false);
 });
 
 test('档案撤回或读取失败时保留观察内容，清除旧猫名，不伪造投稿照片', async () => {
@@ -301,9 +301,63 @@ test('审核读取被拒绝时不读公开参考档案，非猫咪队列也不�
 
 test('无附图观察可以核对档案后处理，参考图不能被计为已查看的投稿照片', async () => {
  let previews=0,writes=0; const h=harness({reviewImage:async()=>{previews++;return'/private/not-expected';},reviewObservation:async p=>{writes++;return{id:p.id,status:p.decision};}});
- const page=await detail(h,'observations',{id:'obs',catId:'cat-one',catName:'示例猫咪',catState:'normal',status:'pending',reviewVersion:0,hasPhoto:false,imageCount:0});
- assert.equal(page.data.detail.catName,'示例猫咪'); assert.equal(page.data.detail.catStateLabel,'状态正常'); assert.equal(page.data.detail.imageIndexes.length,0);
+ const page=await detail(h,'observations',{id:'obs',catId:'cat-one',catName:'浅浅',catState:'normal',status:'pending',reviewVersion:0,hasPhoto:false,imageCount:0});
+ assert.equal(page.data.detail.catName,'浅浅'); assert.equal(page.data.detail.catStateLabel,'状态正常'); assert.equal(page.data.detail.imageIndexes.length,0);
  await page.previewPhoto(); page.checkedPhoto({detail:{index:0}}); assert.equal(previews,0); assert.equal(page.data.checkedImageCount,0); assert.equal(page.data.imageOpened,false);
  await page.decide(event('approved')); assert.equal(writes,0);
  page.confirmSafety({detail:{value:['confirmed']}}); await page.decide(event('approved')); assert.equal(writes,1);
+});
+
+test('计榜复核由网关能力与原审核权限共同决定，列表和详情展示原猫、原通过时间', async () => {
+  const caps = {role:'volunteer',permissions:['newCat.review'],canReviewContributions:true};
+  const row = {id:'linked-photo',newCatReportId:'report',catId:'cat-one',reviewVersion:1,status:'approved',hasPhoto:true,imageCount:1,
+    contributionReviewStatus:'pending',approvedAt:'2026-12-09T02:00:00Z',ownerUserId:'hidden'};
+  const h=serviceHarness('cloud',{},p=>p.action==='capabilities'?caps:p.action==='listQueue'?{items:[row]}:row, async()=>[{_id:'cat-one',name:'橘子'}]);
+  const cap=await h.api.capabilities();
+  assert.deepEqual(Array.from(h.api.allowedQueues(cap),item=>item.value),['newCats','contributions']);
+  assert.deepEqual(Array.from(h.api.allowedQueues({ role:caps.role, permissions:caps.permissions }),item=>item.value),['newCats']);
+  assert.equal(h.api.allowedQueues({...caps,permissions:['feedback.process']}).some(item=>item.value==='contributions'),false);
+  const list=await h.api.listQueue('contributions'), record=await h.api.getReview('contributions','linked-photo');
+  assert.match(list.items[0].title,/橘子.*新猫线索附图/);
+  assert.equal(record.canAct,true); assert.equal(record.statusLabel,'待复核'); assert.ok(record.approvedLabel);
+  assert.ok(!('ownerUserId' in record));
+  assert.equal(review.presentDetail({...row,contributionReviewStatus:'approved'},'contributions').canAct,false);
+  assert.equal(review.presentDetail({...row,status:'withdrawn'},'contributions').canAct,false);
+  await h.api.reviewContribution({id:row.id,action:'reviewPhoto'});
+  assert.equal(h.calls.at(-1).payload.action,'reviewContribution');
+  const center=harness({capabilities:async()=>caps,listQueue:async type=>({items:type==='contributions'?[list.items[0]]:[]})},'volunteer-center');
+  await center.page.onShow(); await center.page.changeTab({detail:{value:'contributions'}});
+  assert.equal(center.page.data.queueTitle,'计榜复核');
+  await center.page.openReview({detail:{id:row.id}});
+  assert.match(center.urls.at(-1).url,/type=contributions&id=linked-photo/);
+});
+
+test('计榜复核须放大核对且绑定预览凭据，过期重看，不计榜留说明，提交不触发重新审核', async () => {
+  for (const decision of ['approved','rejected']) {
+    const calls=[], token='a'.repeat(64);
+    const h=harness({
+      capabilities:async()=>({role:'volunteer',permissions:['photo.review'],canReviewContributions:true}),
+      checkReviewImage:async(type,id,index,proof)=>({valid:type==='contributions' && id==='photo-one' && index===0 && proof===token}),
+      reviewContribution:async p=>{calls.push(p);return{id:p.id,type:'contributions',status:p.decision,isValidContribution:p.decision==='approved'};},
+      reviewPhoto:async()=>assert.fail('不能重新审核公开照片')
+    });
+    h.preview.available=async()=>true;
+    const page=await detail(h,'contributions',{id:'photo-one',status:'approved',hasPhoto:true,imageCount:1,reviewVersion:2,contributionReviewStatus:'pending'});
+    const open=()=>page.inlinePreview({detail:{index:0,previewToken:token,expiresAt:Date.now()+30000,path:'/private/preview'}});
+    const confirm=()=>page.confirmSafety({detail:{value:['confirmed']}});
+    page.checkedPhoto({detail:{index:0}}); confirm(); await page.decide(event(decision));
+    assert.equal(calls.length,0); assert.match(page.data.detailError,/点开/);
+    await open(); confirm(); page.resetPhotos({detail:{index:0}});
+    assert.equal(page.data.form.safetyConfirmed, false);
+    confirm(); await page.decide(event(decision));
+    assert.equal(calls.length,0); assert.equal(page.data.imageOpened,false);
+    await open(); page.closePrivatePreview(); confirm();
+    if (decision==='rejected') {
+      await page.decide(event(decision)); assert.equal(calls.length,0); assert.match(page.data.detailError,/原因/);
+      page.field({detail:{field:'reason',value:'照片重复'}}); confirm();
+    }
+    await page.decide(event(decision)); assert.equal(calls.length,1);
+    assert.equal(calls[0].expectedVersion,2); assert.equal(calls[0].previewToken,token); assert.equal(calls[0].safetyConfirmed,true);
+    assert.equal(page.data.detail,null); assert.match(page.data.success,decision==='approved'?/首次审核通过时间/:/照片仍然公开/);
+  }
 });

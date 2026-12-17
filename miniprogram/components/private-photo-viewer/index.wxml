@@ -1,1 +1,15 @@
-<view wx:if="{{src}}" class="overlay" catchtouchmove="stay"><view class="viewer paper-panel"><view class="viewer-header"><view class="viewer-title">{{title}}<view class="viewer-note">{{note}}</view></view><button class="close" bindtap="close">关闭</button></view><view wx:if="{{failed}}" class="failed">照片暂时无法显示，请关闭后重新查看。</view><movable-area wx:else class="area paper-control" scale-area="{{true}}"><movable-view class="image-view" direction="all" scale="{{true}}" scale-min="1" scale-max="3" scale-value="1"><image class="image" src="{{src}}" mode="aspectFit" binderror="failed" /></movable-view></movable-area><view class="hint">双指缩放，拖动查看</view></view></view>
+<view wx:if="{{src}}" class="overlay" catchtouchmove="stay">
+  <view class="viewer" role="dialog" aria-label="{{title}}">
+    <view class="viewer-header">
+      <view class="viewer-title">{{title}}<view class="viewer-note">{{note}}</view></view>
+      <button class="close" bindtap="close">关闭</button>
+    </view>
+    <view wx:if="{{failed}}" class="failed">照片暂时无法显示，请关闭后重新查看。</view>
+    <movable-area wx:else class="area" scale-area="{{true}}">
+      <movable-view class="image-view" direction="all" scale="{{true}}" scale-min="1" scale-max="3" scale-value="1">
+        <image class="image" aria-label="{{title}}" src="{{src}}" mode="aspectFit" binderror="failed" />
+      </movable-view>
+    </movable-area>
+    <view class="hint">双指缩放，拖动查看</view>
+  </view>
+</view>

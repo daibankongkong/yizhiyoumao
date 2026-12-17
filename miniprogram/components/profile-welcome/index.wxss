@@ -1,5 +1,3 @@
-.welcome { margin: 16rpx 0; padding: 24rpx; }
-.welcome-title { font-size: 32rpx; font-weight: 700; }
-.welcome-note { margin-top: 8rpx; color: var(--color-secondary); font-size: 25rpx; }
-.welcome-actions { display:flex; gap:16rpx; margin-top:16rpx; }
-.welcome-actions button { flex:1; margin:0; }
+.welcome { display: flex; justify-content: space-between; margin-top: 12rpx; padding: 0 20rpx; background: var(--color-success-soft); border-radius: var(--radius-control); }
+.welcome .welcome-setup, .welcome .welcome-later { font-size: 26rpx; min-height: 44px; width: auto; margin: 0; padding: 0 8rpx; background: transparent; color: var(--color-primary-ink); }
+.welcome .welcome-later { color: var(--color-secondary); font-weight: 400; }

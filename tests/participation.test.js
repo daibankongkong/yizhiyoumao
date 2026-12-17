@@ -11,7 +11,17 @@ const safetyFor=nickname=>({provider:'wechat_msg_sec_check_v2',status:'approved'
 function get(row,path){return path.split('.').reduce((v,k)=>v==null?undefined:v[k],row);}
 function op(name,value){return {name,value,and(other){return op('and',[this,other]);}};}
 function compare(value,condition){if(condition&&condition.name){switch(condition.name){case 'gte':return value>=condition.value;case 'lt':return value<condition.value;case 'gt':return value>condition.value;case 'in':return condition.value.includes(value);case 'and':return condition.value.every(c=>compare(value,c));}}return value===condition;}
-function expression(expr,row){if(typeof expr==='string'&&expr.startsWith('$'))return get(row,expr.slice(1));if(expr&&expr.name==='eq')return expression(expr.value[0],row)===expression(expr.value[1],row);return expr;}
+function expression(expr,row){
+ if(typeof expr==='string'&&expr.startsWith('$'))return get(row,expr.slice(1));
+ if(!expr||!expr.name)return expr;
+ const args=expr.value.map(item=>expression(item,row));
+ if(expr.name==='eq')return args[0]===args[1];
+ if(expr.name==='neq')return args[0]!==args[1];
+ if(expr.name==='and')return args.every(Boolean);
+ if(expr.name==='or')return args.some(Boolean);
+ if(expr.name==='ifNull')return args[0]??args[1];
+ throw new Error('Unknown aggregate expression '+expr.name);
+}
 function matches(row,filter){return Object.entries(filter).every(([key,value])=>key==='$expr'?expression(value,row):compare(get(row,key),value));}
 function harness(records={},options={}) {
  const state={users:[clone(user)],...clone(records)};let tail=Promise.resolve(),failCommit=false;
@@ -29,7 +39,7 @@ function harness(records={},options={}) {
   }return{list:rows};};return builder;}
   return {...query(),aggregate,async add({data}){if(store[name].some(r=>r._id===data._id))throw new Error('duplicate');store[name].push(clone(data));},doc(id){return{async get(){const r=store[name].find(r=>r._id===id);if(!r)throw {errMsg:'document.get:fail document with _id '+id+' does not exist'};return{data:clone(r)};},async update({data}){const r=store[name].find(r=>r._id===id);assert.ok(r);Object.assign(r,clone(data));}};}};
  }
- const command={gte:v=>op('gte',v),lt:v=>op('lt',v),gt:v=>op('gt',v),in:v=>op('in',v),aggregate:{eq:v=>op('eq',v),first:v=>op('first',v),min:v=>op('min',v),sum:v=>op('sum',v)}};
+ const command={gte:v=>op('gte',v),lt:v=>op('lt',v),gt:v=>op('gt',v),in:v=>op('in',v),aggregate:Object.fromEntries(['eq','neq','and','or','ifNull','first','min','sum'].map(name=>[name,v=>op(name,v)]))};
  const db={command,serverDate:()=>new Date(),async runTransaction(fn){const work=tail.then(async()=>{const staged=clone(state),result=await fn({collection:n=>coll(n,staged)});if(failCommit){failCommit=false;throw new Error('commit failure');}Object.keys(state).forEach(k=>delete state[k]);Object.assign(state,staged);return result;});tail=work.catch(()=>{});return work;}};
  const runtime={db,tableName,policy,collection:n=>coll(tableName(n),state),asIso:d=>d instanceof Date?d.toISOString():null,fault:(code,message)=>Object.assign(new Error(message),{businessCode:code}),requirePermission(u,p){if(!policy.can(u,p))throw this.fault('FORBIDDEN','forbidden');},cloud:{async getTempFileURL({fileList}){assetCalls.push(fileList);return{fileList:fileList.map(item=>({fileID:typeof item==='string'?item:item.fileID,status:0,tempFileURL:'https://example.com/public-image.png'}))};}}};
  // Avoid relying on method-bound this when destructured by production.
@@ -118,4 +128,29 @@ test('旧请求去掉联系方式后仍可幂等核对，修改其他字段仍�
  const v=require('../cloudfunctions/yzym_participation/lib/validation');const previous={...v.application(row),contact:'historical',contactConsent:true};row.requestFingerprint=v.fingerprint(previous);
  const retry=await h.call(application());assert.equal(retry.ok,true);assert.equal(h.state.volunteer_applications.length,1);assert.ok(!('contact' in retry.data));
  assert.equal((await h.call({...application(),reason:'另一原因'})).code,'REQUEST_KEY_REUSED');
+});
+
+test('贡献榜只给已由另一人确认的自审照片计数，兼容历史凭据并按首次通过的周期统计', async () => {
+ const r=rankedFixtures(), photo=r.cat_photos[0], claim=r.contribution_events[0];
+ photo.reviewerUserId=photo.ownerUserId;
+ const h=harness(r);
+ const mine=async()=> (await h.call({action:'ranking',period:'month'},{identity,user:null})).data.my.validPhotoCount;
+ assert.equal(await mine(),1);
+ const storedPhoto=h.state.cat_photos[0], storedClaim=h.state.contribution_events[0];
+ const review={contributionReviewStatus:'approved',contributionReviewerUserId:'another',contributionReviewLogId:'log-1',fileHash:'abc'};
+ Object.assign(storedPhoto,review);
+ assert.equal(await mine(),0);
+ Object.assign(storedClaim,review);
+ assert.equal(await mine(),1);
+ for (const patch of [{contributionReviewStatus:'pending'},{contributionReviewStatus:'rejected'},
+   {contributionReviewerUserId:photo.ownerUserId},{contributionReviewerUserId:''},{contributionReviewLogId:''}]) {
+   Object.assign(storedPhoto,review,patch); Object.assign(storedClaim,review,patch); assert.equal(await mine(),0);
+ }
+ Object.assign(storedClaim,review);
+ for (const patch of [{contributionReviewLogId:'another-log'},{fileHash:'other'},{duplicateOfPhotoId:'copy'},{status:'withdrawn'}]) {
+   Object.assign(storedPhoto,review,patch); assert.equal(await mine(),0); Object.assign(storedPhoto,photo,{duplicateOfPhotoId:null});
+ }
+ Object.assign(storedPhoto,review);
+ storedClaim.approvedAt=new Date(0); storedClaim.contributionReviewedAt=new Date();
+ assert.equal(await mine(),0);
 });

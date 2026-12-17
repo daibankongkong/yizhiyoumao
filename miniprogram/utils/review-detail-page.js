@@ -32,6 +32,7 @@ function createReviewDetailPage({ review, catalog, privatePreview, navigation, w
     const generation = ++this._detailGeneration; this._catsGeneration++;
     this.setData({ loadingDetail: true, previewing: false, detail: null, privatePreviewPath: '', detailError: '', success: '', imageOpened: false, cats: [], catOptions: [], catsLoading: false, selectedCatLabel: '', catPickerIndex: 0, metadataOpen: false });
     this._privatePreviewShared = false;
+    this._contributionProof = '';
     this._mutationPayload = null; this._mutationKey = null;
     this._reviewedImages = [];
     try {
@@ -68,8 +69,11 @@ function createReviewDetailPage({ review, catalog, privatePreview, navigation, w
     if (!Number.isInteger(index) || index < 0 || index >= (detail.imageIndexes || [0]).length) return;
     this.setData({ previewing: true, detailError: '' });
     try {
-      const path = await review.reviewImage(detail.type, detail.id, index);
+      const contribution = detail.type === 'contributions';
+      const image = await review.reviewImage(detail.type, detail.id, index, { withMetadata: contribution });
+      const path = contribution ? image.path : image;
       if (this._alive && generation === this._detailGeneration && this.data.detail && this.data.detail.id === detail.id) {
+        if (contribution) this._contributionProof = image.previewToken;
         this._privatePreviewShared = false;
         this._reviewedImages = Array.from(new Set((this._reviewedImages || []).concat(index)));
         this.setData({ privatePreviewPath: path, checkedImageCount: this._reviewedImages.length, imageOpened: this._reviewedImages.length === (detail.imageIndexes || [0]).length });
@@ -78,12 +82,14 @@ function createReviewDetailPage({ review, catalog, privatePreview, navigation, w
     finally { if (this._alive) this.setData({ previewing: false }); }
   },
   closePrivatePreview() { const path=this.data.privatePreviewPath, shared=this._privatePreviewShared; this._privatePreviewShared=false; this.setData({ privatePreviewPath: '' }); if(!shared && privatePreview.remove)return privatePreview.remove(path); },
-  checkedPhoto(event) { if(!this.data.detail)return; const index=Number(event.detail.index); if(!Number.isInteger(index)||!(this.data.detail.imageIndexes||[]).includes(index))return; this._reviewedImages=Array.from(new Set((this._reviewedImages||[]).concat(index))); this.setData({checkedImageCount:this._reviewedImages.length,imageOpened:this._reviewedImages.length===this.data.detail.imageIndexes.length}); },
+  checkedPhoto(event) { if(!this.data.detail || this.data.type === 'contributions')return; const index=Number(event.detail.index); if(!Number.isInteger(index)||!(this.data.detail.imageIndexes||[]).includes(index))return; this._reviewedImages=Array.from(new Set((this._reviewedImages||[]).concat(index))); this.setData({checkedImageCount:this._reviewedImages.length,imageOpened:this._reviewedImages.length===this.data.detail.imageIndexes.length}); },
   resetPhotos(event) {
+    this._contributionProof = '';
     const index=event && event.detail && event.detail.index;
     this._reviewedImages=Number.isInteger(index) ? (this._reviewedImages||[]).filter(value=>value!==index) : [];
     const count=this.data.detail && this.data.detail.imageIndexes && this.data.detail.imageIndexes.length;
     const patch={checkedImageCount:this._reviewedImages.length,imageOpened:!!count && this._reviewedImages.length===count};
+    if (this.data.type === 'contributions') patch['form.safetyConfirmed'] = false;
     if(this._privatePreviewShared && (!Number.isInteger(index) || index===this._sharedPreviewIndex)){this._privatePreviewShared=false;patch.privatePreviewPath='';}
     this.setData(patch);
   },
@@ -101,6 +107,11 @@ function createReviewDetailPage({ review, catalog, privatePreview, navigation, w
       if(!(cached.expiresAt>Date.now()) || !await privatePreview.available(cached.path)){reload=true;return;}
       if(!this._alive || !this._visible || generation!==this._detailGeneration)return;
       this._privatePreviewShared=true;this._sharedPreviewIndex=cached.index;
+      if (detail.type === 'contributions') {
+        this._contributionProof = cached.previewToken;
+        this._reviewedImages = [cached.index];
+        this.setData({ checkedImageCount: 1, imageOpened: true });
+      }
       this.setData({privatePreviewPath:cached.path});
     } catch(error) {
       if(this._alive && generation===this._detailGeneration){
@@ -158,6 +169,13 @@ function createReviewDetailPage({ review, catalog, privatePreview, navigation, w
       throw new Error('没有对应的志愿者管理权限');
     }
     if (!['approved', 'rejected'].includes(decision)) throw new Error('请选择审核结果');
+    if (detail.type === 'contributions') {
+      if (!this.data.imageOpened || !this._contributionProof) throw new Error('请先点开投稿照片，核对后再决定是否计榜');
+      if (decision === 'rejected' && !form.reason.trim()) throw new Error('请填写不计榜的原因');
+      return { action: 'reviewContribution', payload: Object.assign(payload, {
+        decision, reason: form.reason.trim(), previewToken: this._contributionProof, safetyConfirmed: true
+      }) };
+    }
     if (decision === 'rejected' && !form.reason.trim()) throw new Error('未通过时请填写原因');
     Object.assign(payload, { decision, reason: form.reason.trim() });
     if (detail.type === 'applications') {
@@ -202,9 +220,15 @@ function createReviewDetailPage({ review, catalog, privatePreview, navigation, w
       if (decision === 'revoke') { const answer = await wx.showModal({ title: '撤销志愿者身份', content: '对方将恢复普通用户身份，已提交的记录保留。请确认已核对变更原因。', confirmText: '确认撤销', cancelText: '继续核对', confirmColor: '#994A38' }); if (!answer.confirm || !this._alive || generation !== this._detailGeneration) return; }
       const result = await review[mutation.action](payload);
       if (!result || typeof result !== 'object') throw new Error('服务未返回处理结果，请重新读取确认');
+      if (mutation.action === 'reviewContribution' && (result.id !== payload.id || result.type !== 'contributions' ||
+          result.status !== decision || result.isValidContribution !== (decision === 'approved'))) throw new Error('复核结果需要重新读取确认');
       if (!this._alive || generation !== this._detailGeneration) return;
       this._detailGeneration += 1;
-      this.setData({ result: { id: payload.id, type: this.data.type, decision }, detail: null, form: {}, privatePreviewPath: '', imageOpened: false, success: decision === 'revoke' ? '已撤销志愿者身份。' : decision === 'permissions' ? '参与权限已更新。' : decision === 'approved' ? '审核结果已保存。' : decision === 'rejected' ? '未通过原因已保存。' : '反馈处理结果已保存。' });
+      this._contributionProof = '';
+      let success = decision === 'revoke' ? '已撤销志愿者身份。' : decision === 'permissions' ? '参与权限已更新。' : decision === 'approved' ? '审核结果已保存。' : decision === 'rejected' ? '未通过原因已保存。' : '反馈处理结果已保存。';
+      if (result.contributionReviewStatus === 'pending') success = '照片已公开，待其他志愿者复核后计榜。';
+      if (mutation.action === 'reviewContribution') success = result.isValidContribution ? '已按首次审核通过时间计入贡献榜。' : '已记录不计榜的原因，照片仍然公开。';
+      this.setData({ result: { id: payload.id, type: this.data.type, decision }, detail: null, form: {}, privatePreviewPath: '', imageOpened: false, success });
       reviewReturn.record({ type: this.data.type, id: payload.id, message: this.data.success });
       if (this._exitGuard) this._exitGuard.clean();
       await privatePreview.cleanup();

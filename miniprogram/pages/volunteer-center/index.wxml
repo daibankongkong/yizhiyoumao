@@ -1,23 +1,50 @@
 <view class="page workbench">
-  <view class="header"><view class="header-copy"><view class="title"><text class="journal-heading-mark">志愿者中心</text></view><view class="header-note">{{role === 'super_volunteer' ? '超级志愿者' : role === 'volunteer' ? '志愿者' : '校园守护，一起参与'}}<text wx:if="{{allowed}}"> · 认真核对每一次记录</text></view></view><image class="ip" src="/assets/ip/companion.jpeg" mode="aspectFit" /></view>
   <view wx:if="{{loading}}" class="loading"><view class="loading-line"></view><view class="muted">正在确认参与权限…</view></view>
-  <view wx:elif="{{!allowed}}"><empty-state title="需要志愿者权限" description="{{error || '申请通过后，可以参与已获授权的工作。'}}" /><button class="secondary paper-control" bindtap="refresh">重新确认权限</button><button class="link" bindtap="backToMe">返回我的</button></view>
+  <view wx:elif="{{!allowed}}">
+    <empty-state title="需要志愿者权限" description="{{error || '申请通过后，可以参与已获授权的工作。'}}" />
+    <button class="secondary" bindtap="refresh">重新确认权限</button>
+    <button class="link" bindtap="backToMe">返回我的</button>
+  </view>
   <block wx:else>
-    <subscription-prompt wx:if="{{tabs.length}}" channel="reviewQueue" switch-mode="{{true}}" />
-    <view wx:if="{{workspaceTabs.length > 1}}" class="workspace-tabs"><section-tabs items="{{workspaceTabs}}" active="{{section}}" bind:change="changeSection" /></view>
+    <view class="header">
+      <view class="operator">
+        <image class="operator-ip" src="/assets/ip/record-v1.png" mode="aspectFit" aria-hidden="true" />
+        <text>{{role === 'super_volunteer' ? '超级志愿者' : '志愿者'}}</text>
+      </view>
+      <button class="header-action" bindtap="openGuide">操作指南</button>
+      <button wx:if="{{tabs.length}}" class="header-action {{remindersOpen ? 'active' : ''}}" bindtap="toggleReminders" aria-expanded="{{remindersOpen}}">{{remindersOpen ? '收起提醒' : '投稿提醒'}}</button>
+    </view>
+    <view wx:if="{{tabs.length}}" hidden="{{!remindersOpen}}"><subscription-prompt channel="reviewQueue" switch-mode="{{true}}" /></view>
+    <view wx:if="{{workspaceTabs.length > 1}}" class="workspace-tabs">
+      <section-tabs items="{{workspaceTabs}}" active="{{section}}" bind:change="changeSection" />
+    </view>
     <view wx:if="{{success}}" class="success">{{success}}</view>
     <block wx:if="{{section === 'review' && tabs.length}}">
-      <view class="queue-categories"><button wx:for="{{tabs}}" wx:key="value" class="queue-category {{type === item.value ? 'selected' : ''}} paper-control" aria-label="{{item.label}}，{{type === item.value ? '已选中' : '点击切换'}}" data-type="{{item.value}}" bindtap="changeTab" disabled="{{!!openingId}}"><image class="queue-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true" /><text>{{item.label}}</text><text wx:if="{{item.countLabel}}" class="queue-count">{{item.countLabel}}</text></button></view>
-      <view class="queue-heading"><view><view class="section-title">{{queueTitle}}</view><view class="loaded-count">{{loadingQueue ? '正在读取待办…' : '已加载 ' + records.length + ' 条'}}</view></view><button class="refresh-button" bindtap="refreshQueue" disabled="{{loadingQueue || loadingMore || !!openingId}}">刷新列表</button></view>
-      <view class="privacy-note">照片、新猫线索、便利贴可由本人审核；本人提交的反馈和志愿者申请需由其他有相应权限的志愿者处理。</view>
-      <view wx:if="{{queueError && !nextCursor}}" class="error">{{queueError}}<button class="secondary paper-control" bindtap="retryQueue">重新读取待办</button></view>
+      <view class="queue-categories">
+        <button wx:for="{{tabs}}" wx:key="value"
+          class="ui-pressable queue-category {{type === item.value ? 'selected' : ''}}"
+          aria-label="{{item.label}}，{{item.countLabel}}，{{type === item.value ? '已选中' : '点击切换'}}"
+          data-type="{{item.value}}" bindtap="changeTab" disabled="{{!!openingId}}" hover-class="ui-pressed">
+          <text>{{item.label}}</text>
+          <text wx:if="{{item.countLabel}}" class="queue-count {{item.countLabel === '待更新' ? 'waiting' : ''}}">{{item.countLabel}}</text>
+        </button>
+      </view>
+      <view class="queue-heading">
+        <view class="queue-title">{{queueTitle}}</view>
+        <view class="loaded-count" aria-live="polite">{{loadingQueue ? '读取中…' : '已加载 ' + records.length + ' 条'}}</view>
+        <button class="refresh-button" bindtap="refreshQueue" disabled="{{loadingQueue || loadingMore || !!openingId}}">刷新列表</button>
+      </view>
+      <view wx:if="{{type === 'contributions'}}" class="review-policy">这里只列出其他志愿者自审通过的照片。请核对是否计入贡献榜，复核结果不影响照片公开。</view>
+      <view wx:else class="review-policy">{{type === 'feedback' || type === 'applications' ? '本人的反馈和申请，请交给其他有权限的志愿者处理。' : type === 'volunteers' ? '人员信息仅供核对权限使用。' : type === 'observations' ? '有权限的志愿者可以审核自己的便利贴。' : '本人审核通过的照片可正常公开，需其他志愿者复核后才计入贡献榜。'}}</view>
+      <view wx:if="{{queueError && !nextCursor}}" class="error">{{queueError}}<button class="secondary" bindtap="retryQueue">重新读取待办</button></view>
       <view wx:if="{{restoreNotice}}" class="muted">{{restoreNotice}}</view>
       <view wx:if="{{loadingQueue}}" class="queue-loading"><view class="loading-line"></view><view class="loading-line short"></view></view>
       <block wx:else>
         <review-card wx:for="{{records}}" wx:key="id" record="{{item}}" busy="{{openingId === item.id}}" disabled="{{!!openingId}}" bind:open="openReview" />
         <empty-state wx:if="{{!records.length && !queueError}}" title="{{type === 'volunteers' ? '暂时没有志愿者信息' : '这一类暂时没有待办'}}" description="{{type === 'volunteers' ? '申请通过的志愿者会出现在这里。' : '可以切换其他分类，或下拉刷新看看。'}}" />
         <view wx:if="{{queueError && nextCursor}}" class="error">{{queueError}}</view>
-        <button wx:if="{{nextCursor}}" class="secondary more-button paper-control" loading="{{loadingMore}}" disabled="{{loadingMore || !!openingId}}" bindtap="more">{{queueError ? '重试加载下一页' : loadingMore ? '正在加载…' : '加载更多'}}</button><view wx:elif="{{records.length}}" class="footer-note">已显示目前可查看的全部记录</view>
+        <button wx:if="{{nextCursor}}" class="secondary more-button" loading="{{loadingMore}}" disabled="{{loadingMore || !!openingId}}" bindtap="more">{{queueError ? '重试加载下一页' : loadingMore ? '正在加载…' : '加载更多'}}</button>
+        <view wx:elif="{{records.length}}" class="footer-note">已显示目前可查看的全部记录</view>
       </block>
     </block>
     <block wx:elif="{{section === 'tools'}}">
@@ -28,22 +55,33 @@
             <view class="tool-heading">开放投稿</view>
             <view class="tool-description" aria-live="polite">{{submissionSaving ? '正在保存…' : submissionLoading ? '正在读取开关…' : !submissionReady ? '开关状态待确认' : submissionEnabled ? '已开启，可提交照片、新猫线索和便利贴' : '已关闭，暂停接收新投稿'}}</view>
           </view>
-          <switch checked="{{submissionEnabled}}" disabled="{{!submissionReady || submissionLoading || submissionSaving}}" bindchange="toggleSubmission" aria-label="开放投稿" />
+          <switch color="#125847" checked="{{submissionEnabled}}" disabled="{{!submissionReady || submissionLoading || submissionSaving}}" bindchange="toggleSubmission" aria-label="开放投稿" />
         </view>
-        <view wx:if="{{submissionError}}" class="error">{{submissionError}}<button class="secondary paper-control" bindtap="retrySubmission" disabled="{{submissionLoading || submissionSaving}}">重新读取状态</button></view>
+        <view wx:if="{{submissionError}}" class="error">{{submissionError}}<button class="secondary" bindtap="retrySubmission" disabled="{{submissionLoading || submissionSaving}}">重新读取状态</button></view>
       </view>
       <view wx:if="{{canManageSupport}}" class="support-settings">
         <view class="support-setting-row">
-          <view class="support-setting-copy"><view class="tool-heading">投喂罐头</view><view class="tool-description">{{supportSaving ? '正在保存…' : supportLoading ? '正在读取开关…' : !supportReady ? '开关状态待确认' : supportEnabled ? '已开启，在「我的」显示入口' : '已关闭，需要时可开启'}}</view></view>
-          <switch checked="{{supportEnabled}}" disabled="{{!supportReady || supportLoading || supportSaving}}" bindchange="toggleSupport" aria-label="投喂罐头开关" />
+          <view class="support-setting-copy">
+            <view class="tool-heading">投喂罐头</view>
+            <view class="tool-description">{{supportSaving ? '正在保存…' : supportLoading ? '正在读取开关…' : !supportReady ? '开关状态待确认' : supportEnabled ? '已开启，在「我的」显示入口' : '已关闭，需要时可开启'}}</view>
+          </view>
+          <switch color="#125847" checked="{{supportEnabled}}" disabled="{{!supportReady || supportLoading || supportSaving}}" bindchange="toggleSupport" aria-label="投喂罐头开关" />
         </view>
-        <view wx:if="{{supportError}}" class="error">{{supportError}}<button class="secondary paper-control" bindtap="retrySupport" disabled="{{supportLoading || supportSaving}}">重新读取状态</button></view>
+        <view wx:if="{{supportError}}" class="error">{{supportError}}<button class="secondary" bindtap="retrySupport" disabled="{{supportLoading || supportSaving}}">重新读取状态</button></view>
         <button class="support-edit" bindtap="editSupport">管理投喂说明与记录</button>
       </view>
-      <view wx:for="{{toolGroups}}" wx:key="title" wx:for-item="group" class="tool-group"><view class="tool-group-title">{{group.title}}</view><view class="tools-grid"><button wx:for="{{group.items}}" wx:key="key" class="tool-item paper-card" data-key="{{item.key}}" bindtap="openTool"><view class="tool-heading">{{item.title}}</view><view class="tool-description">{{item.note}}</view><view class="tool-arrow"></view></button></view></view>
+      <view wx:for="{{toolGroups}}" wx:key="title" wx:for-item="group" class="tool-group">
+        <view class="tool-group-title">{{group.title}}</view>
+        <view class="tools-grid">
+          <button wx:for="{{group.items}}" wx:key="key" class="ui-pressable tool-item" hover-class="ui-pressed" data-key="{{item.key}}" bindtap="openTool">
+            <view class="tool-heading">{{item.title}}</view>
+            <view class="tool-description">{{item.note}}</view>
+            <view class="tool-arrow"></view>
+          </button>
+        </view>
+      </view>
     </block>
     <empty-state wx:if="{{!workspaceTabs.length}}" title="暂时没有工作入口" description="当前没有已授权的参与方向，请联系超级志愿者核对。" />
     <view class="support-row"><button class="support-link" bindtap="backToMe">返回我的</button></view>
-    <button class="guide-entry paper-control" bindtap="openGuide" hover-class="guide-pressed"><view class="guide-copy"><view class="guide-title">新手操作指南</view><view class="guide-description">审投稿 · 认新猫 · 改档案 · 管活动</view></view><view class="guide-arrow" aria-hidden="true"></view></button>
   </block>
 </view>

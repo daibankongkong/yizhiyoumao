@@ -1,8 +1,30 @@
-<view class="field"><view id="field-location" class="label">发现地点<text class="label-note">必填</text></view><view wx:if="{{invalidField === 'location'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view><input class="field-input {{focusedField === 'location' ? 'field-focused' : ''}} paper-control" value="{{location}}" maxlength="80" disabled="{{disabled}}" placeholder="如：第二食堂北侧台阶" placeholder-class="ui-placeholder" aria-label="发现地点，必填" cursor-spacing="24" data-field="location" bindinput="change" bindfocus="focusField" bindblur="blurField" /></view>
+<view class="field">
+  <view id="field-location" class="label">发现地点<text class="label-note">必填</text></view>
+  <view wx:if="{{invalidField === 'location'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view>
+  <input class="field-input {{focusedField === 'location' ? 'field-focused' : ''}}" value="{{location}}" maxlength="80" disabled="{{disabled}}" placeholder="如：第二食堂北侧台阶" placeholder-class="ui-placeholder" aria-label="发现地点，必填" cursor-spacing="24" data-field="location" bindinput="change" bindfocus="focusField" bindblur="blurField" />
+</view>
 <view wx:if="{{compact}}" class="time-summary">发现时间：{{date}} {{time}}<text wx:if="{{discoveredPoint}}"> · 已标记地图</text></view>
-<button wx:if="{{compact}}" class="ui-pressable details-toggle paper-control" disabled="{{disabled}}" bindtap="toggleDetails" aria-expanded="{{detailsOpen}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{detailsOpen ? '收起补充信息' : (descriptionRequired ? (mapEnabled ? '修改时间 / 标记地图（选填）' : '修改发现时间') : (mapEnabled ? '补充描述、标记地图 / 修改时间' : '补充描述 / 修改时间'))}}<text>{{detailsOpen ? '⌃' : '⌄'}}</text></button>
+<view wx:if="{{compact}}" class="details-row">
+  <button class="ui-pressable details-toggle" disabled="{{disabled}}" bindtap="toggleDetails" aria-expanded="{{detailsOpen}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{detailsOpen ? '收起补充信息' : (descriptionRequired ? (mapEnabled ? '修改时间 / 标记地图（选填）' : '修改发现时间') : (mapEnabled ? '补充描述、标记地图或修改时间' : '补充描述 / 修改时间'))}}<view class="picker-arrow {{detailsOpen ? 'arrow-open' : ''}}" aria-hidden="true"></view></button>
+</view>
 <block wx:if="{{!compact || detailsOpen}}">
-<submission-location wx:if="{{mapEnabled}}" value="{{discoveredPoint}}" disabled="{{disabled}}" bind:change="pointChanged" />
-<view class="field"><view id="field-date" class="label">发现时间<text class="label-note">必填</text></view><view wx:if="{{invalidField === 'date'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view><view class="time-row"><picker class="date-picker" mode="date" value="{{date}}" start="2000-01-01" end="{{today}}" disabled="{{disabled}}" data-field="date" bindchange="change"><view class="picker-value paper-control">{{date}}<text class="picker-arrow">⌄</text></view></picker><picker class="time-picker" mode="time" value="{{time}}" disabled="{{disabled}}" data-field="time" bindchange="change"><view class="picker-value paper-control">{{time}}<text class="picker-arrow">⌄</text></view></picker></view></view>
+  <submission-location wx:if="{{mapEnabled}}" value="{{discoveredPoint}}" disabled="{{disabled}}" bind:change="pointChanged" />
+  <view class="field">
+    <view id="field-date" class="label">发现时间<text class="label-note">必填</text></view>
+    <view wx:if="{{invalidField === 'date'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view>
+    <view class="time-row">
+      <picker class="date-picker" mode="date" value="{{date}}" start="2000-01-01" end="{{today}}" disabled="{{disabled}}" data-field="date" bindchange="change">
+        <view class="picker-value">{{date}}<view class="picker-arrow" aria-hidden="true"></view></view>
+      </picker>
+      <picker class="time-picker" mode="time" value="{{time}}" disabled="{{disabled}}" data-field="time" bindchange="change">
+        <view class="picker-value">{{time}}<view class="picker-arrow" aria-hidden="true"></view></view>
+      </picker>
+    </view>
+  </view>
 </block>
-<view wx:if="{{!compact || descriptionRequired || detailsOpen}}" class="field"><view id="field-description" class="label">简单描述<text class="label-note">{{descriptionRequired ? '必填' : '选填'}}</text></view><view wx:if="{{invalidField === 'description'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view><textarea class="description-input {{focusedField === 'description' ? 'field-focused' : ''}} paper-control" value="{{description}}" maxlength="{{maxLength}}" disabled="{{disabled}}" placeholder="记录你看到的事实，不填写他人的个人信息。" placeholder-class="ui-placeholder" aria-label="简单描述" cursor-spacing="24" data-field="description" bindinput="change" bindfocus="focusField" bindblur="blurField" /><view class="counter">{{description.length}} / {{maxLength}}</view></view>
+<view wx:if="{{!compact || descriptionRequired || detailsOpen}}" class="field">
+  <view id="field-description" class="label">简单描述<text class="label-note">{{descriptionRequired ? '必填' : '选填'}}</text></view>
+  <view wx:if="{{invalidField === 'description'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view>
+  <textarea class="description-input {{focusedField === 'description' ? 'field-focused' : ''}}" value="{{description}}" maxlength="{{maxLength}}" disabled="{{disabled}}" placeholder="写下你看到的细节，请勿填写他人隐私。" placeholder-class="ui-placeholder" aria-label="简单描述" cursor-spacing="24" data-field="description" bindinput="change" bindfocus="focusField" bindblur="blurField" />
+  <view class="counter">{{description.length}} / {{maxLength}}</view>
+</view>

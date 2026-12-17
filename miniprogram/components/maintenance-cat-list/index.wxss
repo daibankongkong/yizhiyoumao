@@ -9,12 +9,12 @@
 .list-title { color: var(--color-text); font-size: var(--font-section); font-weight: 600; }
 .list-count, .search-note, .end-note, .photo-progress { font-size: var(--font-caption); color: var(--color-caption); line-height: 1.8; }
 .search-note { margin-bottom: var(--space-2); }
-.cat-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.cat-list { display: flex; flex-direction: column; gap: 18rpx; }
 .cat-list .cat-entry { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-width: 0; margin: 0; padding: var(--space-2); border-radius: var(--radius-card); background: var(--color-surface); text-align: left; line-height: 1.6; font-weight: 400; box-sizing: border-box; color: var(--color-text); }
 .cat-entry::after { border: 0; }
 .cat-entry.is-disabled { background: var(--color-surface-soft); color: var(--color-caption); }
 .cat-entry.cat-pressed { background: var(--color-surface-soft); }
-.cat-photo { width: 128rpx; height: 128rpx; border-radius: var(--radius-control); background: var(--color-input); overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; }
+.cat-photo { width: 166rpx; height: 166rpx; border-radius: var(--radius-control); background: var(--color-surface-soft); overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; }
 .cat-image { display: block; width: 100%; height: 100%; }
 .photo-note { color: var(--color-caption); font-size: var(--font-caption); padding: var(--space-1); text-align: center; line-height: 1.6; }
 .cat-copy { flex: 1; min-width: 0; }
@@ -30,13 +30,12 @@
 .photo-error .retry-photos, .maintenance-list .refresh-list, .search-empty .empty-reset { width: auto; min-height: var(--touch-target); margin: 0; padding: 12rpx 8rpx; background: transparent; font-size: var(--font-caption); color: var(--color-primary-ink); line-height: 1.8; font-weight: 400; }
 .photo-error .retry-photos { display: inline-block; }
 .maintenance-list .refresh-list { margin: var(--space-1) auto 0; }
-.maintenance-list .more-cats { width: 100%; margin: var(--space-3) 0 0; padding: 20rpx var(--space-3); min-height: max(var(--control-height),var(--touch-target)); background: var(--color-primary-soft); color: var(--color-primary-ink); font-size: var(--font-field); border-radius: var(--radius-control); line-height: 1.8; }
+.maintenance-list .more-cats { width: 100%; margin: var(--space-3) 0 0; padding: 20rpx var(--space-3); min-height: max(var(--control-height),var(--touch-target)); background: var(--color-success-soft); color: var(--color-primary-ink); font-size: var(--font-field); border-radius: var(--radius-control); line-height: 1.8; }
 .end-note { text-align: center; margin-top: var(--space-3); }
 .search-empty { padding: var(--space-6) var(--space-2); text-align: center; }
 .empty-title { font-size: var(--font-section); color: var(--color-text); font-weight: 600; margin-bottom: var(--space-1); }
 @media (max-width: 360px) { .cat-photo { width: 112rpx; height: 112rpx; } .cat-list .cat-entry { gap: var(--space-2); } .cat-heading { display: block; } .cat-status { display: block; max-width: none; } }
 
-/* 漫画手绘公共部件 */
-.search-row{border:var(--border-ink);background:var(--color-input);padding:0 20rpx;border-radius:22rpx}.cat-list{gap:0;border-top:1px solid var(--color-text)}.cat-list .cat-entry{background:transparent;border-bottom:1px solid var(--color-text);border-radius:0;padding:24rpx 0;gap:20rpx}.cat-name{font-weight:800;font-size:34rpx}.cat-photo{border:1.5px solid var(--color-text);box-sizing:border-box;border-radius:18rpx}.maintenance-list .more-cats{border:var(--border-ink);background:var(--color-bg);color:var(--color-text)}
-
-@import "../../styles/handdrawn-surfaces.wxss";
+.clear-search::after, .retry-photos::after, .refresh-list::after, .empty-reset::after, .more-cats::after { border: 0; }
+.cat-status { padding: 4rpx 10rpx; border-radius: var(--radius-tag); background: var(--color-success-soft); color: var(--color-primary-ink); }
+.cat-action { font-weight: 600; }

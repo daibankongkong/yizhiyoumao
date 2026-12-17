@@ -1,5 +1,5 @@
 <view class="page entry-page">
-  <view class="title">一职有猫</view>
-  <view class="subtitle">{{error || '正在进入校园猫咪图鉴…'}}</view>
-  <button wx:if="{{!opening}}" class="primary paper-control" bindtap="openHome">进入首页</button>
+  <image class="brand" src="/assets/icons/wordmark.svg" mode="aspectFit" aria-label="一职有猫" />
+  <view class="subtitle" role="status">{{error || '正在进入校园猫咪图鉴…'}}</view>
+  <button wx:if="{{!opening}}" class="primary ui-pressable" bindtap="openHome" hover-class="ui-pressed">重新进入首页</button>
 </view>

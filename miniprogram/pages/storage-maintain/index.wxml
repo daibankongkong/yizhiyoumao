@@ -1,16 +1,47 @@
-<view class="page">
-  <view class="title">存储维护</view><view class="subtitle">只整理已经过期、目前未使用的临时文件。</view>
+<view class="page maintain-page">
+  <view class="title">存储维护</view>
+  <view class="subtitle">只整理已经过期、目前未使用的临时文件。</view>
   <view wx:if="{{loading}}" class="muted">正在核对权限和文件引用…</view>
   <view wx:elif="{{!allowed}}"><empty-state title="需要超级志愿者权限" description="{{error}}" /></view>
   <block wx:else>
-    <view class="notice"><view class="storage-help-title">暂时不清理，也可以正常使用</view><view>这些文件只是占用云存储空间。长期积累可能增加存储用量；是否需要清理，应结合云存储剩余空间判断。</view><view>这里处理云端临时文件，不用于解决手机照片缓存不足。</view></view>
-    <view class="summary paper-card"><view>本页发现 {{counts.candidate || 0}} 份可进一步核对的文件</view><view class="muted">系统已筛除仍有引用、处于缓冲期或正在核验的文件。你不需要根据文件核对码猜测用途。</view><button class="technical-toggle" bindtap="toggleTechnical">{{technicalOpen ? '收起技术详情' : '查看技术详情'}}</button><view wx:if="{{technicalOpen}}" class="muted">本页核对 {{scannedSessions}} 个会话；有引用 {{counts.referenced || 0}} · 缓冲/核验中 {{counts.grace_or_verifying || 0}} · 原图保留 {{counts.retained_original || 0}} · 已提交副本 {{counts.committed_copy || 0}}。过期后保留 24 小时缓冲，仅检查已登记文件，不扫描整个存储桶。</view></view>
+    <view class="notice">
+      <view class="storage-help-title">暂时不清理，也可以正常使用</view>
+      <view>这些文件只是占用云存储空间。长期积累可能增加存储用量；是否需要清理，应结合云存储剩余空间判断。</view>
+      <view>这里处理云端临时文件，不用于解决手机照片缓存不足。</view>
+    </view>
+    <view class="summary">
+      <view>本页发现 {{counts.candidate || 0}} 份可进一步核对的文件</view>
+      <view class="muted">系统已筛除仍有引用、处于缓冲期或正在核验的文件。你不需要根据文件核对码猜测用途。</view>
+      <button class="technical-toggle" bindtap="toggleTechnical">{{technicalOpen ? '收起技术详情' : '查看技术详情'}}</button>
+      <view wx:if="{{technicalOpen}}" class="muted">本页核对 {{scannedSessions}} 个会话；有引用 {{counts.referenced || 0}} · 缓冲/核验中 {{counts.grace_or_verifying || 0}} · 原图保留 {{counts.retained_original || 0}} · 已提交副本 {{counts.committed_copy || 0}}。过期后保留 24 小时缓冲，仅检查已登记文件，不扫描整个存储桶。</view>
+    </view>
     <view wx:if="{{error}}" class="error">{{error}}</view>
-    <view wx:if="{{receipt}}" class="receipt">{{receipt.status === 'complete' ? '这一份文件已核验清理完成' : receipt.status === 'blocked' ? '发现新引用，文件已保留' : '清理尚未完成，文件未确认删除，可重试原操作'}}<view>核对编号：<text selectable>{{receipt.reviewLogId}}</text></view></view>
-    <view wx:if="{{pending}}" class="card paper-card"><view>请先核对原操作，避免误报成功。</view><button class="secondary paper-control" disabled="{{busy}}" bindtap="verify">核对原操作结果</button><button class="secondary paper-control" disabled="{{busy}}" bindtap="execute">重试原清理操作</button></view>
-    <view wx:for="{{items}}" wx:key="fileKey" class="card paper-card"><view class="section-title">{{item.label}}</view><view class="muted">会话过期：{{item.expiryLabel}}</view><view class="storage-reason">为什么列在这里：{{item.reason}}</view><view class="muted">当前检查未发现引用，删除前还会再核验一次。</view><text wx:if="{{technicalOpen}}" class="key" selectable>文件核对码：{{item.fileKey}}</text><button class="secondary paper-control" disabled="{{busy || pending}}" data-key="{{item.fileKey}}" data-session="{{item.sessionId}}" bindtap="select">查看清理说明</button></view>
+    <view wx:if="{{receipt}}" class="receipt">{{receipt.status === 'complete' ? '这一份文件已核验清理完成' : receipt.status === 'blocked' ? '发现新引用，文件已保留' : '清理尚未完成，文件未确认删除，可重试原操作'}}<view>核对编号：<text user-select="{{true}}">{{receipt.reviewLogId}}</text></view></view>
+    <view wx:if="{{pending}}" class="card">
+      <view>请先核对原操作，避免误报成功。</view>
+      <button class="secondary" disabled="{{busy}}" bindtap="verify">核对原操作结果</button>
+      <button class="secondary" disabled="{{busy}}" bindtap="execute">重试原清理操作</button>
+    </view>
+    <view wx:for="{{items}}" wx:key="fileKey" class="card">
+      <view class="section-title">{{item.label}}</view>
+      <view class="muted">会话过期：{{item.expiryLabel}}</view>
+      <view class="storage-reason">为什么列在这里：{{item.reason}}</view>
+      <view class="muted">当前检查未发现引用，删除前还会再核验一次。</view>
+      <text wx:if="{{technicalOpen}}" class="key" user-select="{{true}}">文件核对码：{{item.fileKey}}</text>
+      <button class="secondary" disabled="{{busy || pending}}" data-key="{{item.fileKey}}" data-session="{{item.sessionId}}" bindtap="select">查看清理说明</button>
+    </view>
     <empty-state wx:if="{{!items.length}}" title="本页没有可清理文件" description="正在使用的照片和记录会保留。无需为了测试而清理。" />
-    <view wx:if="{{selected}}" class="card paper-card"><view class="section-title">{{selected.label}}</view><view class="storage-reason">{{selected.reason}}</view><view class="muted">系统会在执行时重新核对。如发现文件正在使用，会保留文件并阻止清理。清理后无法恢复；不确定时可暂不处理。</view><text wx:if="{{technicalOpen}}" class="key" selectable>{{selected.fileKey}}</text><checkbox-group bindchange="confirm"><label class="confirm"><checkbox value="delete" checked="{{confirmed}}" disabled="{{busy || pending}}" color="#A64332" />我确认永久清理这一份经核对无引用的文件。</label></checkbox-group><button class="danger paper-control" loading="{{busy}}" disabled="{{busy || pending || !confirmed}}" bindtap="execute">永久清理这一份</button></view>
-    <button wx:if="{{nextCursor}}" class="secondary paper-control" disabled="{{busy || pending}}" bindtap="next">核对下一页会话</button><button class="secondary paper-control" disabled="{{busy || pending}}" bindtap="first">重新核对第一页</button>
+    <view wx:if="{{selected}}" class="card">
+      <view class="section-title">{{selected.label}}</view>
+      <view class="storage-reason">{{selected.reason}}</view>
+      <view class="muted">系统会在执行时重新核对。如发现文件正在使用，会保留文件并阻止清理。清理后无法恢复；不确定时可暂不处理。</view>
+      <text wx:if="{{technicalOpen}}" class="key" user-select="{{true}}">{{selected.fileKey}}</text>
+      <checkbox-group bindchange="confirm">
+        <label class="confirm"><checkbox value="delete" checked="{{confirmed}}" disabled="{{busy || pending}}" color="#A0342D" />我确认永久清理这一份经核对无引用的文件。</label>
+      </checkbox-group>
+      <button class="danger" loading="{{busy}}" disabled="{{busy || pending || !confirmed}}" bindtap="execute">永久清理这一份</button>
+    </view>
+    <button wx:if="{{nextCursor}}" class="secondary" disabled="{{busy || pending}}" bindtap="next">核对下一页会话</button>
+    <button class="secondary" disabled="{{busy || pending}}" bindtap="first">重新核对第一页</button>
   </block>
 </view>

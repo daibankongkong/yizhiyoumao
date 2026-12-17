@@ -1,20 +1,17 @@
-<view class="page">
-  <view class="title">
-    一职有猫
+<view class="page about-page">
+  <view class="signature">
+    <image class="portrait" src="/assets/ip/record-v1.png" mode="aspectFit" aria-hidden="true" />
+    <image class="brand" src="/assets/icons/wordmark.svg" mode="aspectFit" aria-label="一职有猫" />
+    <view class="subtitle">校园流浪猫信息记录与公益观察工具</view>
   </view>
-  <view class="subtitle">
-    校园流浪猫信息记录与公益观察工具
+  <view class="about-section">
+    <view class="section-title">认识校园里的猫</view>
+    <view class="paragraph">我们用照片、档案和便利贴，慢慢了解校园猫咪的日常。地图标出的是猫咪常出没的区域，照片和新猫线索经过志愿者审核后才会公开。</view>
+    <view class="paragraph">遇见猫咪时，请保持距离，轻声观察。猫咪状态描述仅用于日常记录。</view>
   </view>
-  <view class="card paper-card">
-    <view class="paragraph">
-      我们用照片、档案与便利贴，慢慢了解校园猫咪的日常。
-    </view>
-    <view class="paragraph">
-      地图记录的是常出没区域。照片与新猫上报经过志愿者审核后才会公开。
-    </view>
-    <view class="paragraph">
-      请轻声观察，保持适当距离。猫咪状态描述用于日常记录。
-    </view>
-    <view class="paragraph">投稿和档案编辑的未完成草稿可保存在本机，按账号区分，7 天内可恢复；照片会保存压缩副本。草稿不会因此公开，也不会跨设备同步，可在原表单中删除。清除微信小程序数据可能同时清除草稿。</view>
+  <view class="about-section">
+    <view class="section-title">本机草稿</view>
+    <view class="paragraph">投稿或编辑档案时，可以把未完成的内容保存在本机。草稿按账号区分，7 天内可恢复，照片会保存压缩副本。</view>
+    <view class="paragraph">草稿不会公开或跨设备同步，你可以在原表单中删除它。清除微信小程序数据时，草稿也可能被清除。</view>
   </view>
 </view>

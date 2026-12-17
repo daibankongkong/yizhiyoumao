@@ -12,7 +12,7 @@ const withdrawals = require('./lib/content-withdrawals').createContentWithdrawal
 const photoReassignment = require('./lib/photo-reassignment').createPhotoReassignment(runtime);
 const storageMaintenance = require('./lib/storage-maintenance').createStorageMaintenance(runtime);
 const submissionSettings = require('./lib/submission-settings').createSubmissionSettings(runtime);
-const reviewActions = ['queueCounts', 'listQueue', 'getReview', 'reviewImage', 'checkReviewImage', 'reviewPhoto', 'reviewNewCat', 'reviewObservation', 'processFeedback'];
+const reviewActions = ['queueCounts', 'listQueue', 'getReview', 'reviewImage', 'checkReviewImage', 'reviewPhoto', 'reviewNewCat', 'reviewContribution', 'reviewObservation', 'processFeedback'];
 const actions = {
   reviewPhoto: 'photo.review', reviewNewCat: 'newCat.review', editCat: 'cat.edit',
   editLocation: 'location.edit', editTimeline: 'timeline.edit', reviewObservation: 'observation.review',
@@ -28,7 +28,8 @@ exports.main = endpoint('volunteerGateway', async event => {
   if (event.action === 'saveSiteInformation') return require('./lib/site-information').createSiteInformation(runtime).save(event, auth);
   if (event.action === 'getSubmissionSettings') return submissionSettings.editor(auth);
   if (event.action === 'saveSubmissionSettings') return submissionSettings.save(event, auth);
-  if (event.action === 'capabilities') return { role: user.role, permissions: policy.effectivePermissions(user) };
+  if (event.action === 'capabilities') return { role: user.role, permissions: policy.effectivePermissions(user),
+    canReviewContributions: policy.can(user, 'photo.review') || policy.can(user, 'newCat.review') };
   if (reviewActions.includes(event.action)) return reviews.handle(event, auth);
   if (roles.supports(event.action)) return roles.handle(event, auth);
   if (maintenance.supports(event.action)) { requirePermission(user, 'cat.edit'); return maintenance.handle(event, auth); }

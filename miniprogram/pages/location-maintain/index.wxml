@@ -1,19 +1,42 @@
 <view class="page maintain-page">
-  <view class="title">区域维护</view><view class="subtitle">记录猫咪常出没的区域。</view>
+  <view class="title">区域维护</view>
+  <view class="subtitle">记录猫咪常出没的区域。</view>
   <view wx:if="{{loading}}" class="muted">正在确认权限与读取档案…</view>
-  <view wx:elif="{{!allowed}}"><empty-state title="需要地图维护权限" description="{{error || '请由超级志愿者核对参与权限。'}}" /><button class="secondary paper-control" bindtap="refresh">重新确认</button></view>
+  <view wx:elif="{{!allowed}}">
+    <empty-state title="需要地图维护权限" description="{{error || '请由超级志愿者核对参与权限。'}}" />
+    <button class="secondary" bindtap="refresh">重新确认</button>
+  </view>
   <block wx:else>
-    <view wx:if="{{success}}" class="success">{{success}}</view><view wx:if="{{error && !selected}}" class="error">{{error}}</view>
+    <view wx:if="{{success}}" class="success">{{success}}</view>
+    <view wx:if="{{error && !selected}}" class="error">{{error}}</view>
     <view wx:if="{{loadingSelected}}" class="muted">正在读取当前区域…</view>
     <maintenance-cat-list wx:if="{{!selected && !loadingSelected}}" cats="{{cats}}" query="{{catQuery}}" action-label="维护区域" empty-description="新猫线索审核通过后，可以为它记录常出没区域。" has-more="{{!!catCursor}}" loading-more="{{loadingMore}}" disabled="{{submitting}}" bind:open="open" bind:querychange="searchCats" bind:more="moreCats" bind:refresh="refresh" />
-    <view wx:if="{{selected}}" class="form-card paper-card"><view class="form-head"><text class="form-heading">{{selected.name}} · 常出没区域</text><button class="link" disabled="{{submitting}}" bindtap="close">返回列表</button></view>
+    <view wx:if="{{selected}}" class="form-card">
+      <view class="form-head">
+        <text class="form-heading">{{selected.name}} · 常出没区域</text>
+        <button class="link" disabled="{{submitting}}" bindtap="close">返回列表</button>
+      </view>
       <participation-field field="areaName" label="区域名称" value="{{form.areaName}}" maxlength="80" placeholder="例如：食堂东侧台阶附近" disabled="{{submitting}}" bind:change="field" />
-      <view class="label">观察确认时间</view><view class="time-row"><picker mode="date" value="{{form.date}}" start="2000-01-01" disabled="{{submitting}}" bindchange="date"><view class="picker paper-control">{{form.date}}</view></picker><picker mode="time" value="{{form.time}}" disabled="{{submitting}}" bindchange="time"><view class="picker paper-control">{{form.time}}</view></picker></view>
-      <block wx:if="{{map}}"><view class="label">{{map.name}}</view><view class="muted">拖动或双指缩放底图，轻点常出没区域选点。</view><campus-map-board map="{{map}}" point="{{point}}" picker disabled="{{submitting}}" bind:point="point" bind:imageerror="mapError" /><view class="muted">{{point.xRatio !== undefined ? '已选择区域标记' : '未选点，保存后只展示地点文字'}}</view><button class="link" disabled="{{submitting}}" bindtap="clearPoint">只保留地点文字</button></block>
+      <view class="label">观察确认时间</view>
+      <view class="time-row">
+        <picker mode="date" value="{{form.date}}" start="2000-01-01" disabled="{{submitting}}" bindchange="date">
+          <view class="picker">{{form.date}}</view>
+        </picker>
+        <picker mode="time" value="{{form.time}}" disabled="{{submitting}}" bindchange="time"><view class="picker">{{form.time}}</view></picker>
+      </view>
+      <block wx:if="{{map}}">
+        <view class="label">{{map.name}}</view>
+        <view class="muted">拖动或双指缩放底图，轻点常出没区域选点。</view>
+        <campus-map-board map="{{map}}" point="{{point}}" picker disabled="{{submitting}}" bind:point="point" bind:imageerror="mapError" />
+        <view class="muted">{{point.xRatio !== undefined ? '已选择区域标记' : '未选点，保存后只展示地点文字'}}</view>
+        <button class="link" disabled="{{submitting}}" bindtap="clearPoint">只保留地点文字</button>
+      </block>
       <view wx:else class="notice">校园底图尚未确认。本次可保存区域名称；底图就绪后再选点。</view>
       <participation-field field="reason" label="变更说明" value="{{form.reason}}" maxlength="500" multiline placeholder="说明依据，例如近期多次在此处观察到" disabled="{{submitting}}" bind:change="field" />
-      <view wx:if="{{error}}" class="error">{{error}}</view><view wx:if="{{conflict}}" class="notice">最新资料或底图已经变化，请记下草稿，再重新读取核对。</view>
-      <button class="primary save paper-control" loading="{{submitting}}" disabled="{{submitting || conflict}}" bindtap="save">保存区域记录</button><button class="link" disabled="{{submitting}}" bindtap="reread">重新读取最新资料</button>
+      <view wx:if="{{error}}" class="error">{{error}}</view>
+      <view wx:if="{{conflict}}" class="notice">最新资料或底图已经变化，请记下草稿，再重新读取核对。</view>
+      <button class="primary save" loading="{{submitting}}" disabled="{{submitting || conflict}}" bindtap="save">保存区域记录</button>
+      <button class="link" disabled="{{submitting}}" bindtap="reread">重新读取最新资料</button>
       <view class="muted">保存会记录活动区域变化。不会获取手机定位，也不会更改猫咪最近出现时间。</view>
     </view>
   </block>

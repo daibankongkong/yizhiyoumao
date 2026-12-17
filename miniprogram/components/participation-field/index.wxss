@@ -1,16 +1,20 @@
 @import "../../styles/controls.wxss";
-.field { margin: var(--space-3) 0; }
-.label { font-size: var(--font-field); font-weight: 600; margin-bottom: var(--space-2); color: var(--color-text); }
-.optional { font-size: var(--font-caption); color: var(--color-caption); font-weight: 400; margin-left: var(--space-2); }
-.input, .textarea { box-sizing: border-box; width: 100%; background: var(--color-input); border: 1rpx solid var(--color-line); border-radius: var(--radius-control); color: var(--color-text); font-size: var(--font-field); padding: 20rpx; }
+:host { display: block; }
+.field { margin: 24rpx 0; }
+.label { font-size: var(--font-field); font-weight: 600; margin-bottom: 12rpx; color: var(--color-text); }
+.optional { font-size: var(--font-caption); color: var(--color-caption); font-weight: 400; margin-left: 12rpx; }
+.input, .textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 18rpx 24rpx;
+  border: 1rpx solid var(--color-line);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font-size: var(--font-body);
+  transition: border-color var(--motion-state) ease-out;
+}
 .input { height: var(--control-height); min-height: var(--touch-target); }
-.textarea { min-height: 160rpx; line-height: 1.8; }
-.counter { text-align: right; color: var(--color-caption); font-size: var(--font-caption); margin-top: var(--space-1); }
-
-/* 漫画手绘公共部件 */
-.input,.textarea{border:1.5px solid var(--color-text);background:var(--color-input);border-radius:18rpx;box-sizing:border-box;color:var(--color-text)}.label{font-size:26rpx;font-weight:650}.optional,.counter{font-size:24rpx}.textarea{padding:20rpx;line-height:1.8;min-height:160rpx}
-
-.input, .textarea { transition: border-color var(--motion-state) ease-out, background-color var(--motion-state) ease-out; }
-.input.field-focused, .textarea.field-focused { border-color: var(--color-selected); background: var(--color-surface); outline: 1px solid var(--color-selected); }
-
-@import "../../styles/handdrawn-surfaces.wxss";
+.textarea { min-height: 168rpx; line-height: 1.7; }
+.counter { text-align: right; color: var(--color-caption); font-size: var(--font-caption); margin-top: 8rpx; }
+.input.field-focused, .textarea.field-focused { border-color: var(--color-selected); }

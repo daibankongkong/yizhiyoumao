@@ -1,34 +1,26 @@
 <view class="page announcements-page">
-  <view class="notice-heading">
-    <view class="notice-heading-title"><text class="journal-heading-mark">公告栏</text></view>
-    <button class="ui-pressable notice-refresh" bindtap="loadItems" disabled="{{loading}}" hover-class="ui-pressed" aria-label="刷新公告">刷新</button>
-  </view>
   <view class="notice-categories">
     <section-tabs chips="{{true}}" items="{{tabs}}" active="{{category}}" bind:change="changeCategory" />
   </view>
-
   <view wx:if="{{error}}" class="notice-state notice-error" role="alert">
     <view class="notice-state-message">{{error}}</view>
-    <button class="ui-pressable notice-refresh" bindtap="loadItems" hover-class="ui-pressed">重试</button>
+    <button class="secondary" bindtap="loadItems" hover-class="ui-pressed">重新加载</button>
   </view>
-  <view wx:if="{{loading}}" class="notice-state" role="status">正在读取公告…</view>
+  <view wx:elif="{{loading}}" class="notice-state" role="status">正在读取公告…</view>
   <block wx:else>
     <view wx:if="{{visibleItems.length}}" class="notice-list">
-      <button wx:for="{{visibleItems}}" wx:key="_id" class="ui-pressable notice-card {{item.isPinned ? 'notice-card-pinned' : ''}}" data-id="{{item._id}}" bindtap="open" hover-class="ui-pressed">
-        <view wx:if="{{item.category || item.isPinned}}" class="notice-meta">
-          <text wx:if="{{item.category}}" class="notice-category">{{item.category}}</text>
+      <button wx:for="{{visibleItems}}" wx:key="_id" class="ui-pressable notice-card {{item.isPinned ? 'notice-pinned' : ''}}" data-id="{{item._id}}" bindtap="open" hover-class="ui-pressed">
+        <view class="notice-meta">
           <text wx:if="{{item.isPinned}}" class="notice-pin">置顶</text>
+          <text wx:if="{{item.category}}" class="notice-category">{{item.category}}</text>
+          <text class="notice-date">{{item.publishedLabel}}</text>
         </view>
         <view class="notice-title">{{item.title}}</view>
         <view wx:if="{{item.summary}}" class="notice-summary">{{item.summary}}</view>
-        <view class="notice-footer">
-          <view class="notice-date">{{item.publishedLabel}}<text wx:if="{{item.imageCount}}"> · {{item.imageCount}} 张照片</text></view>
-          <view class="notice-chevron" aria-hidden="true"></view>
-        </view>
+        <view wx:if="{{item.imageCount}}" class="image-count"><image src="/assets/icons/camera.svg" aria-hidden="true"/>{{item.imageCount}} 张照片</view>
       </button>
     </view>
-    <view wx:elif="{{!error}}" class="notice-empty">
-      <empty-state title="{{category === 'all' ? '暂时没有公告' : '这个分类暂时没有公告'}}" description="{{category === 'all' ? '有新消息时，会在这里更新。' : '可以切换到「全部」查看其他公告。'}}" />
-    </view>
+    <empty-state wx:else title="{{category === 'all' ? '暂时没有公告' : '这个分类暂时没有公告'}}" description="{{category === 'all' ? '有新消息时，会在这里更新。' : '可以切换到「全部」查看其他公告。'}}" />
+    <button class="notice-refresh" bindtap="loadItems" hover-class="ui-pressed"><image src="/assets/icons/refresh.svg" aria-hidden="true"/>刷新公告</button>
   </block>
 </view>

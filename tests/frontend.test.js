@@ -14,7 +14,7 @@ function pageHarness(name, deps, app = { globalData: { user: null } }) {
   const wx = { stopPullDownRefresh() { this.refreshStopped = true; }, setNavigationBarTitle(value) { this.title = value.title; } };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'miniprogram/pages', name, 'index.js'), 'utf8'), {
     Page(value) { page = value; },
-    require(n) { if (n === '../../utils/page-experience') return require('../miniprogram/utils/page-experience'); if (n in deps) return deps[n]; if (n === '../../utils/public-photo') return require('../miniprogram/utils/public-photo'); if (n === '../../utils/public-view') return require('../miniprogram/utils/public-view'); throw new Error('Unexpected ' + n); },
+    require(n) { if (n in require('./helpers/catalog-modules')) return require('./helpers/catalog-modules')[n]; if (n === '../../utils/page-experience') return require('../miniprogram/utils/page-experience'); if (n in deps) return deps[n]; if (n === '../../utils/public-photo') return require('../miniprogram/utils/public-photo'); if (n === '../../utils/public-view') return require('../miniprogram/utils/public-view'); throw new Error('Unexpected ' + n); },
     getApp() { return app; }, setTimeout:()=>1, clearTimeout(){}, wx, Array, Object, Set, Promise, encodeURIComponent
   });
   page.data = { ...page.data };
@@ -62,7 +62,7 @@ test('首页点击卡片打开居中预览，关闭后保留列表并可打开�
   h.page.photoActions({ detail: { catId: 'demo-sesame' } });
   assert.equal(urls[0], routes.cat_detail + '?id=demo-sesame');
 });
-test('展开卡片的上传、便利贴和详细相册进入对应页面，错误操作不导航', async () => {
+test('放大照片保留上传和看相册，便利贴移到档案，旧按钮不再导航', async () => {
   const urls = [];
   const h = pageHarness('home', homeDeps({ async listCats() { return demo.cats; } }, url => urls.push(url)));
   await h.page.loadCats();
@@ -72,10 +72,10 @@ test('展开卡片的上传、便利贴和详细相册进入对应页面，错�
     // 返回首页时再次选择卡片，避免测试依赖页面生命周期。
     h.page.closeExpanded();
   }
-  assert.deepEqual(urls, [routes.upload + '?catId=demo-orange', routes.cat_notes + '?id=demo-orange', routes.cat_detail + '?id=demo-orange&tab=album']);
+  assert.deepEqual(urls, [routes.upload + '?catId=demo-orange', routes.cat_detail + '?id=demo-orange&tab=album']);
   h.page.quickAction({ detail: { catId: 'missing', action: 'upload' } });
   h.page.quickAction({ detail: { catId: 'demo-orange', action: 'invalid' } });
-  assert.equal(urls.length, 3);
+  assert.equal(urls.length, 2);
 });
 test('点击不存在的猫、关闭弹层后点击旧快捷操作均不会导航', async () => {
   const urls = [];

@@ -1,22 +1,45 @@
 <view class="page favorites-page">
-  <view class="manual-refresh-heading"><view class="title"><text class="journal-heading-mark">我的收藏</text></view><button class="manual-refresh" bindtap="load" disabled="{{loading}}">刷新</button></view>
-  <view class="subtitle">喜欢的猫咪，下次一眼就能找到。</view>
-  <view wx:if="{{loading}}" class="muted">正在读取收藏…</view>
-  <view wx:elif="{{error}}" class="error">{{error}}<button class="secondary paper-control" bindtap="load">重新读取</button></view>
+  <view wx:if="{{loading}}" class="muted" role="status">正在读取收藏…</view>
+  <view wx:elif="{{error}}" class="error" role="alert">{{error}}<button class="secondary" bindtap="load">重新读取</button></view>
+  <block wx:elif="{{!cats.length}}">
+    <empty-state title="还没有可查看的收藏" description="在图鉴里点亮爱心，就能在这里找到它。" />
+    <button class="primary" bindtap="home">去图鉴看看</button>
+    <button class="secondary" bindtap="load" disabled="{{loading}}">刷新收藏</button>
+  </block>
   <block wx:else>
-    <empty-state wx:if="{{!cats.length}}" title="还没有可查看的收藏" description="到猫咪档案点击收藏，公开档案会出现在这里。" />
-    <button wx:if="{{!cats.length}}" class="primary paper-control" bindtap="home">去图鉴看看</button>
-    <view wx:else class="favorites-list">
-      <button wx:for="{{cats}}" wx:key="_id" class="ui-pressable favorite-cat paper-card" data-id="{{item._id}}" bindtap="open" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">
-        <image wx:if="{{item.coverFileId}}" class="favorite-image" src="{{item.coverFileId}}" mode="aspectFill" aria-label="{{item.name}}的照片" />
-        <view wx:else class="favorite-image no-photo">照片待补充</view>
-        <view class="favorite-info">
-          <view class="favorite-heading"><text class="favorite-name">{{item.name}}</text><image class="saved-heart" src="/assets/community/heart-filled.svg" aria-hidden="true" /></view>
-          <text class="favorite-place">{{item.frequentLocationName || '地点待记录'}} · {{item.coatColor}}</text>
-          <text class="favorite-updated">{{item.photoUpdateLabel}}</text>
-          <text class="favorite-count {{item.hasRecentPhotos ? 'has-updates' : ''}}">{{item.photoCountLabel}}</text>
+    <view class="favorite-tools">
+      <text class="favorite-total">{{recentOnly ? '近 7 天有新照片' : '已收藏的公开档案'}} · {{recentOnly ? recentCount : cats.length}} 只</text>
+      <button class="manual-refresh" bindtap="load" loading="{{refreshing}}" disabled="{{refreshing}}" aria-label="刷新收藏"><image wx:if="{{!refreshing}}" class="favorite-refresh" src="/assets/icons/refresh.svg" aria-hidden="true"/></button>
+      <button class="ui-pressable favorite-filter {{recentOnly ? 'is-active' : ''}}" bindtap="toggleRecent" disabled="{{refreshing}}" hover-class="ui-pressed" aria-label="{{recentOnly ? '显示全部收藏' : '只看近七天有新照片的猫咪'}}">{{recentOnly ? '显示全部' : '只看更新'}}</button>
+    </view>
+    <view wx:if="{{recentOnly && unknownCount}}" class="muted" role="status">有 {{unknownCount}} 只猫的照片更新待同步，请刷新收藏。</view>
+    <empty-state wx:if="{{recentOnly && !recentCount && !unknownCount}}" title="暂时没有近期更新" description="「显示全部」可以查看其他已收藏的档案。" />
+    <view class="favorites-list">
+      <block wx:for="{{cats}}" wx:key="_id">
+        <view wx:if="{{!recentOnly || item.hasRecentPhotos}}" class="favorite-cat" id="favorite-{{item._id}}" data-id="{{item._id}}">
+          <button class="ui-pressable cover-link" data-id="{{item._id}}" data-tab="album" bindtap="openPhoto" hover-class="ui-pressed"
+            aria-label="{{(recentOnly ? item.update.error : item.coverFailed) ? '重新读取' + item.name + '的照片' : '打开' + item.name + '的相册'}}">
+            <block wx:if="{{recentOnly}}">
+              <image wx:if="{{item.update.src}}" class="favorite-image" src="{{item.update.src}}" mode="aspectFill" data-id="{{item._id}}" data-src="{{item.update.src}}" binderror="photoFailed" />
+              <view wx:elif="{{item.update.error}}" class="no-photo">{{item.update.error}}<text class="retry">{{item.update.refresh ? '刷新收藏' : '点此重试'}}</text></view>
+              <view wx:else class="no-photo" role="status">正在读取新照片…</view>
+            </block>
+            <image wx:elif="{{item.coverThumbnail && !item.coverFailed}}" class="favorite-image" src="{{item.coverThumbnail}}" mode="aspectFill" lazy-load="{{true}}" data-id="{{item._id}}" data-src="{{item.coverThumbnail}}" binderror="coverFailed" />
+            <view wx:else class="no-photo">{{item.coverFailed ? '封面加载失败' : '照片待补充'}}<text wx:if="{{item.coverFailed}}" class="retry">点此重试</text></view>
+          </button>
+          <button class="ui-pressable favorite-info" data-id="{{item._id}}" bindtap="open" hover-class="ui-pressed">
+            <view class="favorite-heading">
+              <text class="favorite-name">{{item.name}}</text>
+              <view class="favorite-arrow" aria-hidden="true"></view>
+            </view>
+            <text class="favorite-place">{{item.frequentLocationName || '地点待记录'}} · {{item.coatColor}}</text>
+            <text class="favorite-updated">{{item.photoUpdateLabel}}</text>
+          </button>
+          <button class="ui-pressable favorite-count {{item.hasRecentPhotos ? 'has-updates' : ''}}" data-id="{{item._id}}" data-tab="album" bindtap="open" hover-class="ui-pressed">
+            <text>{{item.photoCountLabel}}</text><text class="album-link">看相册</text>
+          </button>
         </view>
-      </button>
+      </block>
     </view>
   </block>
 </view>

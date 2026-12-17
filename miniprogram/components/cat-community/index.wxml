@@ -1,44 +1,47 @@
 <view class="community">
   <view wx:if="{{archiveHeader}}" class="archive-identity">
-    <view class="archive-name">{{cat.name}}</view>
-    <button class="ui-pressable archive-favorite" bindtap="favorite" disabled="{{busy || loadingMine || !mine}}" loading="{{savingKind === 'favorite'}}" aria-label="{{mine.favorite ? '取消收藏' : '收藏这只猫咪'}}" hover-class="ui-pressed">
-      <image class="favorite-heart" src="{{mine.favorite ? '/assets/community/heart-filled.svg' : '/assets/community/heart.svg'}}" aria-hidden="true" />
-    </button>
-    <view class="archive-stars" aria-label="{{summary && summary.overall !== null ? '猫友评分 ' + summary.overall + ' 星' : '猫友尚未评分'}}">
-      <image wx:for="{{overallStars}}" wx:key="value" class="archive-star" src="{{item.filled ? '/assets/community/star-filled.svg' : '/assets/community/star.svg'}}" aria-hidden="true" />
+    <view class="archive-copy">
+      <view class="archive-name-line">
+        <text class="archive-name">{{cat.name}}</text>
+        <text class="archive-status">{{cat.statusLabel}}</text>
+      </view>
+      <view class="archive-place">
+        <image class="pin" src="/assets/icons/pin.svg" aria-hidden="true" />
+        <text>{{cat.frequentLocationName || '常出没地点待记录'}}</text>
+      </view>
     </view>
-    <button class="ui-pressable archive-share" open-type="share" aria-label="分享猫咪档案" hover-class="ui-pressed"><image class="archive-share-icon" src="/assets/community/share.svg" mode="aspectFit" aria-hidden="true" /><text class="archive-share-label">分享</text></button>
+    <button class="ui-pressable archive-action {{mine.favorite ? 'is-saved' : ''}}" bindtap="favorite" disabled="{{busy || loadingMine || !mine}}" loading="{{savingKind === 'favorite'}}" aria-label="{{mine.favorite ? '取消收藏' : '收藏这只猫咪'}}" hover-class="ui-pressed">
+      <image wx:if="{{savingKind !== 'favorite'}}" class="action-icon" src="{{mine.favorite ? '/assets/community/heart-filled.svg' : '/assets/community/heart.svg'}}" aria-hidden="true" />
+      <text>{{mine.favorite ? '已收藏' : '收藏'}}</text>
+    </button>
+    <button class="ui-pressable archive-action" open-type="share" aria-label="分享猫咪档案" hover-class="ui-pressed">
+      <image class="action-icon" src="/assets/community/share.svg" aria-hidden="true" />
+      <text>分享</text>
+    </button>
   </view>
-  <view wx:else class="community-actions paper-control">
+  <view wx:else class="community-actions">
     <button class="ui-pressable community-action {{mine.favorite ? 'is-selected' : ''}}" bindtap="favorite" disabled="{{busy || loadingMine || !mine}}" loading="{{loadingMine || savingKind === 'favorite'}}" aria-label="{{mine.favorite ? '取消收藏这只猫咪' : '收藏这只猫咪'}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80"><image class="small-icon" src="{{mine.favorite ? '/assets/community/heart-filled.svg' : '/assets/community/heart.svg'}}" />{{savingKind === 'favorite' ? '处理中' : (mine.favorite ? '已收藏' : '收藏')}}<text wx:if="{{summary.favoriteCount}}">{{summary.favoriteCount}}</text></button>
-    <button class="ui-pressable community-action" bindtap="openNotes" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">便利贴墙 <text>›</text></button>
+    <button class="ui-pressable community-action" bindtap="openNotes" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">便利贴墙</button>
     <button class="ui-pressable community-action" open-type="share" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">分享档案</button>
   </view>
-  <view wx:if="{{error && (!mine || errorAction === 'favorite')}}" class="error" role="alert">{{error}}<button wx:if="{{!mine}}" class="link" bindtap="loadMine" disabled="{{busy || loadingMine}}">重新连接互动</button></view>
+  <view wx:if="{{error && (errorAction !== 'badge' || !detailsVisible)}}" class="error" role="alert">{{error}}<button wx:if="{{!mine}}" class="text-action" bindtap="loadMine" disabled="{{busy || loadingMine}}">重新连接互动</button></view>
   <slot></slot>
-  <block wx:if="{{detailsVisible}}">
-  <view wx:if="{{error && mine && errorAction !== 'favorite'}}" class="error" role="alert">{{error}}</view>
-  <button class="ui-pressable community-disclosure" bindtap="toggleDetails" disabled="{{busy}}" aria-expanded="{{expanded}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80"><text class="community-disclosure-title">猫友评分与徽章</text><text class="disclosure-value">{{summary && summary.overall !== null ? summary.overall + ' 分' : '还没有评分'}}<text class="disclosure-arrow">{{expanded ? '收起' : '展开 ›'}}</text></text></button>
-  <view wx:if="{{expanded}}" class="community-details ui-fade-enter"><view class="community-section paper-card">
-    <view class="section-heading"><view class="section-name">猫友评分<text class="section-count">{{summary.ratingCount ? summary.ratingCount + ' 人参与' : '还没有评分'}}</text></view><button class="ui-pressable text-action" bindtap="toggleRating" wx:if="{{!editingRating}}" aria-expanded="{{ratingOpen}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{ratingOpen ? '收起详情' : '展开详情'}}</button></view>
-    <view class="overall"><view class="stars"><image wx:for="{{overallStars}}" wx:key="value" class="star" src="{{item.filled ? '/assets/community/star-filled.svg' : '/assets/community/star.svg'}}" /></view><text class="overall-number">{{summary.overall === null || !summary ? '待评分' : summary.overall}}</text></view>
-    <view wx:if="{{ratingOpen && !editingRating}}" class="dimension-list"><view class="dimension-result"><text class="dimension-label">综合</text><text class="dimension-value">{{summary.overall === null || !summary ? '—' : summary.overall}}</text></view><view wx:for="{{summary.dimensions}}" wx:key="key" class="dimension-result"><text class="dimension-label">{{item.label}}</text><view class="score-track"><view class="score-fill" style="width:{{item.value ? item.value * 20 : 0}}%"></view></view><text class="dimension-value">{{item.value === null ? '—' : item.value}}</text></view></view>
-    <block wx:if="{{editingRating}}">
-      <view class="rating-progress" role="status"><text>已选 {{ratedCount}} / 5 项</text><text>{{draftOverall ? '本次综合 ' + draftOverall + ' 分' : '每一项点星星选择'}}</text></view>
-      <view class="rating-editor">
-        <view wx:for="{{dimensions}}" wx:key="key" wx:for-item="dimension" class="rating-row">
-          <view class="rating-label">{{dimension.label}}<text class="rating-value">{{dimension.value ? dimension.value + ' 星' : '待选择'}}</text></view>
-          <view class="rating-stars"><button wx:for="{{dimension.stars}}" wx:key="value" class="ui-pressable star-button {{dimension.value === item.value ? 'is-current' : ''}}" data-key="{{dimension.key}}" data-value="{{item.value}}" bindtap="chooseStar" disabled="{{busy}}" aria-label="{{dimension.label}} {{item.value}} 星{{dimension.value === item.value ? '，当前选择' : ''}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80"><image class="star" src="{{item.filled ? '/assets/community/star-filled.svg' : '/assets/community/star.svg'}}" /></button></view>
+  <view wx:if="{{detailsVisible}}" class="badge-section">
+    <view class="section-name">猫友徽章</view>
+    <view class="section-note">每人可赠一枚，选其他徽章可改赠，再点已赠徽章可撤回。</view>
+    <view wx:if="{{error && errorAction === 'badge'}}" class="error" role="alert">
+      {{error}}<button wx:if="{{!mine}}" class="text-action" bindtap="loadMine" disabled="{{busy || loadingMine}}">重新读取徽章</button>
+    </view>
+    <view class="badge-grid">
+      <button wx:for="{{summary.badges}}" wx:key="key" class="ui-pressable badge {{mine.badge === item.key ? 'is-selected' : ''}}"
+        data-key="{{item.key}}" bindtap="giveBadge" loading="{{savingBadge === item.key}}" disabled="{{busy || loadingMine || !mine}}"
+        aria-label="{{item.label}}，共{{item.count}}枚，{{mine.badge === item.key ? '已赠予，点此撤回' : mine.badge ? '点此改赠' : '点此赠予'}}" hover-class="ui-pressed">
+        <image wx:if="{{savingBadge !== item.key}}" class="badge-icon" src="/assets/community/badge.svg" aria-hidden="true" />
+        <view class="badge-copy">
+          <text class="badge-name">{{item.label}}</text>
+          <text class="badge-count">{{savingBadge === item.key ? '正在处理…' : (mine.badge === item.key ? '已赠 · ' : '') + item.count + ' 枚'}}</text>
         </view>
-      </view>
-      <view class="editor-actions"><button class="ui-pressable editor-button editor-secondary paper-control" bindtap="cancelRating" disabled="{{busy}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">稍后继续</button><button class="ui-pressable editor-button editor-primary {{ratedCount < 5 || !mine ? 'ui-disabled' : ''}} paper-control" bindtap="submitRating" loading="{{savingKind === 'rating'}}" disabled="{{busy || loadingMine || !mine || ratedCount < 5}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{savingKind === 'rating' ? '正在保存…' : '保存我的评分'}}</button></view>
-      <view class="section-note">收起后可在本页继续填写，保存后才会计入评分。</view>
-      <button wx:if="{{mine.rating}}" class="ui-pressable text-action remove-rating" bindtap="removeRating" disabled="{{busy}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">移除我的评分</button>
-    </block>
-    <button wx:else class="ui-pressable secondary rate-button paper-control" bindtap="editRating" disabled="{{busy || loadingMine || !mine}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{hasRatingDraft ? '继续填写评分' : (mine.rating ? '修改我的评分' : '我也来评分')}}</button>
-    <view class="section-note">记录相处印象，综合分由五项平均得出。每人一份，可修改或移除。</view>
+      </button>
+    </view>
   </view>
-  <view class="community-section badge-section paper-card"><view class="section-heading"><view class="section-name">徽章口袋</view><text class="section-count">每人可赠一枚</text></view><view class="badge-grid"><button wx:for="{{summary.badges}}" wx:key="key" class="ui-pressable badge {{mine.badge === item.key ? 'is-selected' : ''}} paper-card" data-key="{{item.key}}" bindtap="giveBadge" loading="{{savingBadge === item.key}}" disabled="{{busy || loadingMine || !mine}}" aria-label="{{mine.badge === item.key ? '撤回' : '赠予'}}{{item.label}}徽章" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80"><image class="badge-icon" src="/assets/community/badge.svg" /><view class="badge-copy"><text class="badge-name">{{item.label}}</text><text class="badge-count">{{savingBadge === item.key ? '正在处理…' : (mine.badge === item.key ? '已赠予 · 再点撤回' : (item.count ? item.count + ' 枚 · 点击赠予' : '赠出第一枚'))}}</text></view></button></view><view class="section-note">小小徽章表达喜欢，不代表领养或专业评定。</view></view>
-  </view>
-  </block>
 </view>

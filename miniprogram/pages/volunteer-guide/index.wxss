@@ -1,13 +1,12 @@
-@import "../../styles/handdrawn-pages.wxss";
-@import "../../styles/handdrawn-surfaces.wxss";
-.guide-page { padding-bottom:calc(48rpx + env(safe-area-inset-bottom)); }
-.guide-heading { font-size:var(--font-name); font-weight:600; margin:32rpx 0 12rpx; }
-.guide-intro,.step-text { font-size:var(--font-field); color:var(--color-secondary); line-height:1.9; overflow-wrap:anywhere; }
-.guide-step { display:flex; align-items:flex-start; gap:20rpx; padding:28rpx 0; border-bottom:1rpx solid var(--color-line); }
-.step-number { flex:none; width:48rpx; min-height:48rpx; text-align:center; line-height:1.7; background:var(--color-primary-soft); }
-.step-copy { flex:1; min-width:0; }
-.step-title,.tip-title { font-size:var(--font-body); line-height:1.7; font-weight:600; margin-bottom:12rpx; }
-.guide-tips { margin:28rpx 0; }
-.guide-tip { margin:24rpx 0; }
-.guide-common { padding:24rpx; background:var(--color-success-soft); }
-.guide-common .step-text + .step-text { margin-top:16rpx; }
+.guide-page { padding-top: 16rpx; }
+.guide-tabs { position: sticky; top: 0; z-index: 1; padding: 8rpx 0 16rpx; background: var(--color-bg); }
+.guide-heading { font-size: 40rpx; line-height: 1.4; font-weight: 650; margin: 28rpx 0 12rpx; }
+.guide-intro, .step-text { font-size: var(--font-body); color: var(--color-secondary); line-height: 1.8; overflow-wrap: anywhere; }
+.guide-step { display: flex; align-items: flex-start; gap: 20rpx; padding: 32rpx 0; border-bottom: 1rpx solid var(--color-line); }
+.step-number { flex: none; width: 48rpx; height: 48rpx; text-align: center; font-size: var(--font-field); line-height: 48rpx; font-weight: 650; background: var(--color-primary-soft); color: var(--color-text); border-radius: 50%; }
+.step-copy { flex: 1; min-width: 0; }
+.step-title, .tip-title { font-size: 30rpx; line-height: 1.6; font-weight: 650; margin-bottom: 12rpx; }
+.guide-tips { margin: 36rpx 0; }
+.guide-tip { margin: 24rpx 0; }
+.guide-common { margin-bottom: 24rpx; padding: 28rpx; background: var(--color-success-soft); border-radius: var(--radius-card); }
+.guide-common .step-text + .step-text { margin-top: 16rpx; }

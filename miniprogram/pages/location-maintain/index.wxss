@@ -1,8 +1,2 @@
 @import "../../styles/maintenance.wxss";
-
-@import "../../styles/handdrawn-pages.wxss";
-
-@import "../../styles/handdrawn-surfaces.wxss";
-
-/* 2026-10-27：统一手绘纸卡 */
-.page .form-card.paper-card { padding:24rpx;background:var(--color-surface);margin-top:28rpx; }
+.time-row { margin-bottom: 32rpx; }

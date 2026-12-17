@@ -1,6 +1,3 @@
-.entry-page { padding-top: 180rpx; text-align: center; }
-.entry-page .primary { width: 100%; }
-
-@import "../../styles/handdrawn-pages.wxss";
-
-@import "../../styles/handdrawn-surfaces.wxss";
+.entry-page { padding-top: 28vh; text-align: center; }
+.brand { display: block; margin: 0 auto 24rpx; width: 290rpx; height: 72rpx; }
+.entry-page .primary { max-width: 420rpx; margin-top: 44rpx; }

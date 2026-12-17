@@ -1,6 +1,6 @@
 {
   "name": "yizhiyoumao",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
   "description": "微信原生小程序：校园猫咪记录、志愿者审核与正式建档",
   "scripts": {

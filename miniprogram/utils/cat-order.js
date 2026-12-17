@@ -1,4 +1,4 @@
-// 首次打开、点击首页和主动刷新时随机；静默核验保持已有顺序。
+// 首次打开随机排列。之后保留已有顺序，将新档案追加在末尾。
 function shuffled(items, random = Math.random) {
   const result = items.slice();
   for (let index = result.length - 1; index > 0; index--) {

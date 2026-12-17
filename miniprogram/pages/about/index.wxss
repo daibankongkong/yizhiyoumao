@@ -1,5 +1,6 @@
-.paragraph { line-height: 1.9; margin: 18rpx 0; }
-
-@import "../../styles/handdrawn-pages.wxss";
-
-@import "../../styles/handdrawn-surfaces.wxss";
+.about-page .signature { padding: 12rpx 0 48rpx; text-align: center; }
+.portrait { display: block; width: 220rpx; height: 216rpx; margin: 0 auto; }
+.brand { display: block; width: 232rpx; height: 58rpx; margin: 20rpx auto 16rpx; }
+.about-section { padding: 36rpx 0; border-top: 1px solid var(--color-line); }
+.about-section .section-title { margin: 0 0 16rpx; }
+.paragraph { line-height: 1.85; margin-top: 14rpx; color: var(--color-secondary); }

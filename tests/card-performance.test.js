@@ -57,16 +57,15 @@ function photos(count = 100) {
 test('卡片合并首次同步，相同的百张相册核验不重复跨桥发送', t => {
   const h = harness(), card = h.card;
   assert.equal(card.patches.length, 1);
-  assert.equal(card.data.ratingLabel, '猫友评分 4.2 星');
+  assert.equal(card.data.ratingLabel, undefined);
   card._rows = photos(); card.syncSlides();
   const slides = card.data.slides;
   card.patches = []; h.sync();
   assert.equal(card.patches.length, 0);
   assert.equal(card.data.slides, slides);
   h.sync({ community: { overall: 3 } });
-  assert.equal(card.patches.length, 1);
-  assert.equal(Object.hasOwn(card.patches[0], 'slides'), false);
-  assert.equal(card.data.ratingStars.filter(Boolean).length, 3);
+  assert.equal(card.patches.length, 0, '历史评分变化无需将数据发到视图层');
+  assert.equal(card.data.slides, slides);
   t.diagnostic('只读基线：首次 4 次 setData、相同 100 张相册同步 3 次/约 7.2 KB；优化后首次 1 次、相同同步 0 次/0 B。');
   h.dispose();
 });

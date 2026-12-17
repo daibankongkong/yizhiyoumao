@@ -1,5 +1,15 @@
-.application-header{display:flex;align-items:center;gap:18rpx;margin-bottom:28rpx}.application-header .title{font-size:39rpx}.application-header .subtitle{font-size:25rpx}.ip{width:104rpx;height:104rpx;border-radius:50%;flex:none}.form-title{font-size:31rpx;font-weight:600}.field-title{font-size:27rpx;font-weight:600;margin-top:30rpx}.direction-group{display:flex;flex-wrap:wrap;gap:20rpx;margin:22rpx 0}.direction-item{display:flex;align-items:center;width:46%;font-size:25rpx;color: var(--color-secondary)}.direction-item checkbox,.consent checkbox{transform:scale(.78);flex:none}.consent{display:flex;align-items:flex-start;font-size:23rpx;line-height:1.8;color: var(--color-secondary);margin-top:32rpx}.footer-note{margin-top:18rpx;text-align:center}.status-heading{display:flex;justify-content:space-between;font-weight:600;font-size:31rpx;margin-bottom:18rpx}.status{font-size:24rpx;color: var(--color-danger);background: var(--color-primary-soft);padding:6rpx 14rpx;border-radius:12rpx}.directions-summary{margin-top:20rpx;line-height:1.7}.status-note{font-size:26rpx;line-height:1.8;color: var(--color-secondary);margin-top:18rpx}
-
-@import "../../styles/handdrawn-pages.wxss";
-
-@import "../../styles/handdrawn-surfaces.wxss";
+.application-header { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; margin-bottom: 28rpx; }
+.ip { width: 146rpx; height: 146rpx; flex: none; }
+.form-title { font-size: var(--font-section); font-weight: 650; padding-top: 32rpx; border-top: 1rpx solid var(--color-line); margin: 32rpx 0 24rpx; }
+.field-title { font-size: var(--font-field); font-weight: 600; margin-top: 30rpx; }
+.direction-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12rpx; margin: 16rpx 0 28rpx; }
+.direction-item { display: flex; align-items: center; min-height: var(--touch-target); padding: 14rpx 16rpx; background: var(--color-surface); border-radius: var(--radius-control); font-size: var(--font-field); color: var(--color-secondary); }
+.direction-item.selected { background: var(--color-success-soft); color: var(--color-primary-ink); }
+.direction-item checkbox { flex: none; }
+.footer-note { margin-top: 18rpx; }
+.status-heading { display: flex; justify-content: space-between; align-items: center; gap: 16rpx; font-weight: 650; font-size: var(--font-section); margin-bottom: 16rpx; }
+.status { font-size: var(--font-caption); font-weight: 500; color: var(--color-text); background: var(--color-primary-soft); padding: 6rpx 14rpx; border-radius: var(--radius-tag); }
+.status.rejected { color: var(--color-danger); background: var(--color-danger-soft); }
+.status.approved { color: var(--color-success); background: var(--color-success-soft); }
+.directions-summary { margin-top: 20rpx; line-height: 1.7; overflow-wrap: anywhere; }
+.status-note { font-size: var(--font-field); line-height: 1.7; color: var(--color-secondary); margin-top: 18rpx; overflow-wrap: anywhere; }

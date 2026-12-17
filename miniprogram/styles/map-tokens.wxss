@@ -1,6 +1,6 @@
 .map-page, .map-frame {
   --map-paper: var(--color-surface);
-  --map-ground: var(--color-bg);
+  --map-ground: #f5f2e8;
   --map-ink: var(--color-text);
   --map-muted: var(--color-secondary);
   --map-line: var(--color-line);

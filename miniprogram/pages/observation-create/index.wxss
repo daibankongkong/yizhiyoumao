@@ -1,7 +1,4 @@
 @import "../../styles/submission.wxss";
-@import "../../styles/handdrawn-pages.wxss";
-
-@import "../../styles/handdrawn-surfaces.wxss";
 
 .observation-photo-row {
   display: flex;
@@ -14,8 +11,24 @@
   flex: 1 0 150rpx;
   font-size: var(--font-field);
 }
-.observation-photo-action {
+.observation-photo-row .observation-photo-action {
   width: auto;
   margin: 0;
   padding: 0 var(--space-2);
+}
+
+.submission-page .wall-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  width: 100%;
+  padding: 24rpx 8rpx;
+  min-height: var(--touch-target);
+  border-bottom: 1rpx solid var(--color-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-body);
+  line-height: 1.55;
 }

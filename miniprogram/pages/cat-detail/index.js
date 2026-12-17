@@ -7,7 +7,12 @@ const { navigate, back } = require('../../utils/navigation');
 const { previewPublicImage } = require('../../services/images');
 const tabs = [{ label: '档案', value: 'profile' }, { label: '成长足迹', value: 'timeline' }, { label: '相册', value: 'album' }];
 Page(watchSubmissionAvailability({
-  data: { demo: config.mode === 'demo', cat: null, loading: true, error: '', imageFailed: false, activeTab: 'profile', tabs, navigationTop: 44, navigationHeight: 32, navigationBottom: 88, headerPinned: false, refreshing: false, archiveScrollTop: 0, coverHeight: 300, coverOffset: 286, coverFrameStyle: '', albumModes: [{ label: '按月份', value: 'timeline' }, { label: '全部照片', value: 'album' }] },
+  data: {
+    demo: config.mode === 'demo', cat: null, loading: true, error: '', imageFailed: false,
+    activeTab: 'profile', tabs, factsOpen: false, navigationTop: 44, navigationHeight: 32, navigationBottom: 88,
+    headerPinned: false, refreshing: false, archiveScrollTop: 0, coverHeight: 300, coverOffset: 286, coverFrameStyle: '',
+    albumModes: [{ label: '按月份', value: 'timeline' }, { label: '全部照片', value: 'album' }]
+  },
   onLoad(options) {
     this._visible = true;
     const windowInfo = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : { windowWidth: 375 };
@@ -57,7 +62,8 @@ Page(watchSubmissionAvailability({
       if (requestId !== this._requestId) return;
       if (this._view && !this._view.accept(Date.now())) throw new Error('expired');
       this._loaded = true;
-      this.setData({ cat, imageFailed: false });
+      const sameCover = this.data.cat && cat && this.data.cat.coverFileId === cat.coverFileId;
+      this.setData({ cat, imageFailed: false, coverFrameStyle: sameCover ? this.data.coverFrameStyle : '' });
       this.restoreTitle();
     } catch (error) { if (requestId === this._requestId) { if (!this._loaded) { if (this._view) this._view.clear(); this.setData({ cat: null, error: '档案暂时无法读取，请稍后再试。' }); } else if (quiet !== true && wx.showToast) wx.showToast({ title: '暂时没能更新，请稍后重试', icon: 'none' }); } }
     finally { if (requestId === this._requestId) { this._pending = false; this.setData({ loading: false }); } }
@@ -72,6 +78,7 @@ Page(watchSubmissionAvailability({
       await Promise.all([records && records.reload(), community && community.loadMine()]);
     } finally { this.setData({ refreshing: false }); }
   },
+  toggleFacts() { this.setData({ factsOpen: !this.data.factsOpen }); },
   selectSection(event) {
     const section = event.currentTarget.dataset.section;
     if (section === 'notes') return this.writeNoteWall();
@@ -102,9 +109,13 @@ Page(watchSubmissionAvailability({
     const top = Math.round((this.data.coverHeight - renderedHeight) * .18);
     this.setData({ coverFrameStyle: 'width:' + renderedWidth + 'px;height:' + renderedHeight + 'px;left:' + left + 'px;top:' + top + 'px;' });
   },
-  imageError() { this.setData({ imageFailed: true }); },
+  imageError(event) {
+    if (this.data.cat && event.currentTarget.dataset.src === this.data.cat.coverFileId) this.setData({ imageFailed: true });
+  },
   async previewCover() {
-    if (!this.data.cat || this._previewing || this.data.imageFailed) return; const requestId = this._requestId; this._previewing = true;
+    if (!this.data.cat || !this.data.cat.coverFileId || this._previewing) return;
+    if (this.data.imageFailed) return this.loadCat();
+    const requestId = this._requestId; this._previewing = true;
     try { const cat = await catalog.getCat(this._catId); if (requestId !== this._requestId) return; this.setData({ cat }); if (cat && cat.coverFileId) await previewPublicImage(cat.coverFileId); }
     catch (_) { if (requestId === this._requestId) wx.showToast({ title: '封面暂时无法核对，请刷新', icon: 'none' }); } finally { this._previewing = false; }
   },

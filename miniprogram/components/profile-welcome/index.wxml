@@ -1,8 +1,4 @@
-<view wx:if="{{visible}}" class="welcome paper-card">
-  <view class="welcome-title">给自己选个头像和昵称</view>
-  <view class="welcome-note">也可以先逛逛，以后在「我的」里设置。</view>
-  <view class="welcome-actions">
-    <button class="primary paper-control" bindtap="setup">设置个人资料</button>
-    <button class="secondary paper-control" bindtap="dismiss">先逛逛</button>
-  </view>
+<view wx:if="{{visible}}" class="welcome">
+  <button class="welcome-setup" bindtap="setup" hover-class="ui-pressed">设置头像和昵称<image src="/assets/icons/next.svg" class="ui-next" aria-hidden="true"/></button>
+  <button class="welcome-later" bindtap="dismiss" hover-class="ui-pressed" aria-label="先逛逛，稍后在我的页面设置">先逛逛</button>
 </view>

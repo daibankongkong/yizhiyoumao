@@ -1,47 +1,29 @@
 @import "../../styles/controls.wxss";
-.records { background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-3); margin-top: var(--space-3); }
-.compact { padding: 8rpx 0; margin-top: 0; }
-.blank { text-align: center; padding: var(--space-4) 8rpx; }
-.blank-symbol { color: var(--color-primary-ink); font-size: 40rpx; margin-bottom: var(--space-2); }
-.blank-title { font-size: var(--font-body); color: var(--color-text); font-weight: 600; }
-.blank-description, .muted { color: var(--color-caption); font-size: var(--font-caption); line-height: 1.8; margin-top: var(--space-2); }
-.note { color: var(--color-caption); font-size: var(--font-caption); text-align: center; line-height: 1.8; padding: 16rpx 0 4rpx; border-top: 1rpx solid var(--color-line); }
-.timeline { margin: 12rpx 0 12rpx 16rpx; border-left: 2rpx solid var(--color-line); }
-.first { background: var(--color-success); }
-.date, .record-meta { font-size: var(--font-caption); color: var(--color-caption); line-height: 1.7; overflow-wrap: anywhere; }
-.event-title { font-size: var(--font-body); font-weight: 600; color: var(--color-text); margin-top: var(--space-1); }
-.event-note { font-size: var(--font-field); color: var(--color-secondary); line-height: 1.8; margin-top: var(--space-1); overflow-wrap: anywhere; }
-.album-item { margin-bottom: var(--space-4); }
-.album-image { display: block; width: 100%; height: 520rpx; border-radius: var(--radius-control); background: var(--color-surface-soft); }
+
+:host { display: block; }
+.records { padding: 32rpx 0 0; }
+.compact { padding-top: 12rpx; }
+.blank { text-align: center; padding: 70rpx 24rpx; }
+.blank-title { font-size: 31rpx; color: var(--color-text); font-weight: 600; }
+.blank-description, .muted, .note, .record-meta, .date, .month-count { color: var(--color-caption); font-size: var(--font-caption); line-height: 1.7; overflow-wrap: anywhere; }
+.blank-description { margin-top: 14rpx; }
+.note { text-align: center; padding: 18rpx 0; }
+.album-item { margin-bottom: 42rpx; }
+.album-image { display: block; width: 100%; height: 610rpx; border-radius: var(--radius-card); background: var(--color-surface-soft); }
 .compact .album-image { height: 360rpx; }
-.record-meta { margin-top: var(--space-2); }
-.missing-image { padding: 40rpx 16rpx; background: var(--color-input); border-radius: var(--radius-control); color: var(--color-caption); font-size: var(--font-caption); text-align: center; }
-.observation-item { padding: var(--space-3) 0; border-bottom: 1rpx solid var(--color-line); }
-.observation-text { font-size: var(--font-body); line-height: 1.8; color: var(--color-text); margin-bottom: var(--space-2); white-space: pre-wrap; overflow-wrap: anywhere; }
-.records .secondary { width: 100%; min-height: max(var(--control-height), var(--touch-target)); padding: 20rpx; line-height: 1.7; margin-top: var(--space-2); background: var(--color-primary-soft); color: var(--color-primary-ink); font-size: var(--font-field); border-radius: var(--radius-control); }
-.secondary::after { border: 0; }
-.more-button { margin-top: var(--space-3); }
-.photo-month { margin-bottom: 40rpx; }
-.month-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16rpx; margin: 8rpx 0 20rpx; }
-.month-title { font-size: 34rpx; font-weight: 700; color: var(--color-text); }
-.month-count { font-size: var(--font-caption); color: var(--color-caption); }
-.month-photos { display: flex; flex-wrap: wrap; gap: 16rpx; }
-.month-photo { width: calc((100% - 16rpx) / 2); background: var(--color-surface-soft); border: 1px solid var(--color-text); border-radius: 16rpx; overflow: hidden; box-sizing: border-box; }
-.month-image { display: block; width: 100%; height: 300rpx; }
-.compact .month-image { height: 220rpx; }
-.error-note { color: var(--color-danger); font-size: var(--font-caption); line-height: 1.8; }
-
-/* 漫画手绘公共部件 */
-.records{background:transparent;border-top:1px solid var(--color-text);border-radius:0;padding:24rpx 0}.record{border-bottom:1px solid #C2C8AD}.photo{border:1.5px solid var(--color-text);box-sizing:border-box}.heading{font-weight:750}
-
-@import "../../styles/handdrawn-surfaces.wxss";
-
-/* 2026-10-27：统一手绘纸卡 */
-
-.records { border-top:0; }
-.records .album-item { padding:12rpx 12rpx 20rpx;background:var(--color-surface); }
-.records .album-image { border-radius:12rpx 6rpx 14rpx 9rpx; }
-.records .record-meta,.records .event-note { padding:0 10rpx; }
-.records .observation-item { padding:24rpx;margin-bottom:20rpx;background:var(--color-surface); }
-.records .month-title { padding:6rpx 14rpx;background:var(--color-primary-soft);border-radius:8rpx 3rpx 10rpx 5rpx; }
-.records .month-photo { padding:8rpx;background:var(--color-surface);border-radius:12rpx 7rpx 16rpx 9rpx; }
+.record-meta { margin-top: 18rpx; font-variant-numeric: tabular-nums; }
+.event-note, .observation-text { font-size: var(--font-body); color: var(--color-text); line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.event-note { margin-top: 10rpx; }
+.observation-item { padding: 30rpx 0; border-bottom: 1px solid var(--color-line); }
+.date { margin-top: 14rpx; }
+.records .secondary, .records .missing-image { width: 100%; min-height: max(44px, 92rpx); padding: 20rpx; line-height: 1.7; margin-top: 20rpx; background: var(--color-success-soft); color: var(--color-primary-ink); font-size: var(--font-field); border-radius: var(--radius-control); }
+.records .missing-image { height: 100%; min-height: 180rpx; display: flex; justify-content: center; align-items: center; margin: 0; background: var(--color-surface-soft); font-size: var(--font-caption); }
+.secondary::after, .missing-image::after { border: 0; }
+.photo-month { margin-bottom: 44rpx; }
+.month-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16rpx; margin-bottom: 20rpx; }
+.month-title { font-size: var(--font-section); font-weight: 700; color: var(--color-text); }
+.month-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14rpx; }
+.month-photo { height: 326rpx; background: var(--color-surface-soft); border-radius: var(--radius-control); overflow: hidden; }
+.month-image { display: block; width: 100%; height: 100%; }
+.compact .month-photo { height: 220rpx; }
+.error-note { padding: 20rpx; margin-bottom: 28rpx; background: var(--color-danger-soft); border-radius: var(--radius-control); color: var(--color-danger); font-size: var(--font-field); line-height: 1.7; }

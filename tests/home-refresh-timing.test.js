@@ -22,6 +22,7 @@ function harness(loader) {
   }
   const clock = { now: () => time, schedule, cancel: id => timers.delete(id) };
   const deps = {
+    ...require('./helpers/catalog-modules'),
     '../../utils/submission-availability': { watchSubmissionAvailability: page => page }, '../../config/env': { mode: 'cloud' }, '../../config/routes': { cat_detail: '/pages/cat-detail/index' },
     '../../utils/navigation': { navigate() {} },
     '../../services/catalog': { listCats() { calls.push({ at: time }); return loader ? loader(calls.length) : Promise.resolve(structuredClone(records)); } },

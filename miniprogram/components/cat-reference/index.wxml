@@ -1,11 +1,11 @@
 <view class="reference">
   <view class="label">{{title}}</view>
-  <view class="photo paper-control">
-    <image wx:if="{{cat.coverFileId}}" class="image" src="{{cat.coverFileId}}" mode="aspectFit" bindtap="preview" binderror="failed" />
+  <view class="photo">
+    <image wx:if="{{cat.coverFileId}}" class="image" src="{{cat.coverFileId}}" mode="aspectFit" bindtap="preview" aria-label="查看{{cat.name}}的档案封面" binderror="failed" />
     <view wx:else class="placeholder">{{loading ? '正在读取封面…' : error ? '封面加载失败' : '暂无封面'}}</view>
   </view>
   <view wx:if="{{cat}}" class="name">{{cat.name}}</view>
-  <view wx:if="{{cat}}" class="meta">{{cat.coatColor}}<text wx:if="{{cat.locationName}}"> · {{cat.locationName}}</text></view>
+  <view wx:if="{{cat}}" class="meta">{{cat.coatColor}}<text wx:if="{{cat.frequentLocationName || cat.locationName}}"> · {{cat.frequentLocationName || cat.locationName}}</text></view>
   <view wx:if="{{error}}" class="message">{{error}}</view>
   <button wx:if="{{error}}" class="retry" disabled="{{loading}}" bindtap="load">重新加载封面</button>
 </view>

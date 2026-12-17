@@ -1,28 +1,21 @@
-@import "../../styles/handdrawn-surfaces.wxss";
-
-.favorites-list { margin-top:32rpx;display:flex;flex-direction:column;gap:24rpx; }
-/* 显式覆盖微信 style v2 按钮的默认宽度，让每张收藏卡占满内容区。 */
-.favorites-page .favorites-list .favorite-cat {
-  width:100%;max-width:100%;margin:0;padding:24rpx;display:flex;align-items:center;gap:24rpx;
-  text-align:left;white-space:normal;background:var(--color-surface);color:var(--color-text);font-weight:400;
-}
-.favorite-cat::after { border:0; }
-.favorite-image { display:block;width:176rpx;height:200rpx;flex:none;background:var(--color-surface-soft);border:1px solid var(--color-text);border-radius:12rpx 8rpx 16rpx 10rpx; }
-.no-photo { display:flex;align-items:center;justify-content:center;font-size:24rpx;color:var(--color-secondary); }
-.favorite-info { flex:1;min-width:0;display:flex;flex-direction:column;gap:10rpx;line-height:1.6; }
-.favorite-heading { display:flex;align-items:center;justify-content:space-between;gap:16rpx; }
-.favorite-name { flex:1;min-width:0;font-size:34rpx;font-weight:750;line-height:1.4;overflow-wrap:anywhere; }
-.favorite-arrow { flex:none;width:12rpx;height:12rpx;margin-right:4rpx;border-top:2px solid var(--color-text);border-right:2px solid var(--color-text);transform:rotate(45deg); }
-.favorite-place { font-size:25rpx;color:var(--color-secondary);overflow-wrap:anywhere; }
-.favorite-updated { margin-top:2rpx;font-size:24rpx;color:var(--color-caption);overflow-wrap:anywhere; }
-.favorite-count { font-size:25rpx;color:var(--color-caption);overflow-wrap:anywhere; }
-.has-updates { color:var(--color-success);font-weight:600; }
-@media (max-width:350px) {
-  .favorites-page .favorites-list .favorite-cat { padding:20rpx;gap:20rpx; }
-  .favorite-image { width:144rpx;height:176rpx; }
-}
-
-.saved-heart { flex:none; width:36rpx; height:36rpx; }
-.favorite-count.has-updates { align-self:flex-start; padding:1rpx 12rpx; background:#FFF3C4; border:1px solid var(--color-line); border-radius:10rpx 8rpx 12rpx 6rpx; }
-.favorite-image { border:var(--border-ink); background:var(--color-bg); }
-.favorite-name { font-family:var(--journal-title-font); }
+.favorite-tools, .favorite-heading, .favorite-cat .favorite-count { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.favorite-tools { padding-bottom: 14rpx; }
+.favorite-refresh { width: 34rpx; height: 34rpx; }
+.favorite-total { font-size: var(--font-field); color: var(--color-secondary); }
+.favorite-tools .favorite-filter { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 12rpx 16rpx; line-height: 1.5; flex: none; margin: 0; width: auto; font-size: var(--font-field); color: var(--color-primary-ink); background: var(--color-success-soft); }
+.favorite-tools .is-active { background: var(--color-selected); color: var(--color-on-selected); }
+.favorite-cat { display: grid; grid-template-columns: 226rpx minmax(0, 1fr); column-gap: 26rpx; padding: 28rpx 0; border-top: 1px solid var(--color-line); }
+.favorite-cat .cover-link, .favorite-cat .favorite-info, .favorite-cat .favorite-count { width: 100%; min-width: 0; margin: 0; padding: 0; text-align: left; white-space: normal; background: transparent; font-weight: 400; line-height: 1.5; border-radius: 0; color: var(--color-text); }
+.favorite-cat .cover-link { grid-row: span 2; display: flex; align-items: center; justify-content: center; align-self: center; height: 250rpx; border-radius: var(--radius-card); overflow: hidden; background: var(--color-surface-soft); }
+.favorite-image { display: block; width: 100%; height: 100%; }
+.no-photo { text-align: center; font-size: var(--font-caption); color: var(--color-secondary); }
+.no-photo .retry { display: block; margin-top: 8rpx; font-weight: 600; color: var(--color-primary-ink); }
+.favorite-cat .favorite-info { display: flex; flex-direction: column; gap: 8rpx; overflow-wrap: anywhere; }
+.favorite-heading { width: 100%; }
+.favorite-name { min-width: 0; font-size: 36rpx; font-weight: 700; }
+.favorite-arrow { flex: none; width: 13rpx; height: 13rpx; margin-right: 6rpx; border-top: 3rpx solid var(--color-caption); border-right: 3rpx solid var(--color-caption); transform: rotate(45deg); }
+.favorite-place { font-size: var(--font-field); color: var(--color-secondary); }
+.favorite-updated, .favorite-cat .favorite-count { font-size: var(--font-caption); color: var(--color-caption); }
+.favorite-cat .favorite-count { min-height: 44px; align-self: end; }
+.favorite-cat .has-updates, .album-link { color: var(--color-primary-ink); font-weight: 600; }
+.album-link { flex: none; padding: 6rpx 12rpx; border-radius: 12rpx; background: var(--color-success-soft); }

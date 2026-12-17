@@ -73,9 +73,14 @@ function createContentWithdrawals(runtime) {
           withdrawalReviewLogId: logId, updatedAt: db.serverDate(), obsoletePublicFileIds: [...new Set(queue(row).concat(files))], photoCleanupStatus: files.length || queue(row).length ? 'pending' : 'none' };
         if (p.type === 'photos') {
           Object.assign(patch, { publicFileId: '', thumbnailFileId: '', isValidContribution: false });
+          if (row.contributionReviewStatus) patch.contributionReviewStatus = 'revoked';
           if (/^[a-f0-9]{64}$/.test(row.fileHash || '')) {
             const claimId = 'hash_' + v.hash(row.fileHash), claim = await doc('contribution_events', claimId, tx);
-            if (claim && claim.deletedAt === null && claim.photoId === row._id && claim.ownerUserId === row.ownerUserId) await tc(tx, 'contribution_events').doc(claimId).update({ data: { eligible: false, revokedAt: db.serverDate(), revokeReason: p.reason, revocationReviewLogId: logId, updatedAt: db.serverDate() } });
+            if (claim && claim.deletedAt === null && claim.photoId === row._id && claim.ownerUserId === row.ownerUserId) {
+              const revoke = { eligible: false, revokedAt: db.serverDate(), revokeReason: p.reason, revocationReviewLogId: logId, updatedAt: db.serverDate() };
+              if (claim.contributionReviewStatus) revoke.contributionReviewStatus = 'revoked';
+              await tc(tx, 'contribution_events').doc(claimId).update({ data: revoke });
+            }
           }
           await hideTimeline(tx, row, 'photo', row._id, 'new_photo', user._id, logId);
           if (typeof row.newCatReportId === 'string') {

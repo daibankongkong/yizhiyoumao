@@ -1,1 +1,18 @@
-<view class="record paper-card"><view class="record-top"><view class="record-title">{{record.title}}</view><text class="status {{record.status}} paper-label">{{record.statusLabel}}</text></view><view wx:if="{{record.locationLabel}}" class="location">{{record.locationLabel}}</view><view wx:if="{{record.discoveryLabel}}" class="record-time">{{record.discoveryLabel}}</view><view wx:if="{{record.description}}" class="description">{{record.description}}</view><view wx:if="{{record.reviewNote}}" class="review-note">审核说明：{{record.reviewNote}}</view><submission-location wx:if="{{record.discoveredPoint}}" readonly="{{true}}" value="{{record.discoveredPoint}}" /><view class="record-footer"><text class="submitted-time">{{record.recordType === 'reviews' ? '处理于' : '提交于'}} {{record.createdLabel}}</text><button wx:if="{{record.hasImage}}" class="photo-link" bindtap="preview">查看我的照片 ›</button></view><view wx:if="{{record.nextStep}}" class="private-note">{{record.nextStep}}</view><button wx:if="{{record.resultCatId}}" class="ui-pressable result-link" bindtap="openResult" hover-class="ui-pressed">{{record.resultLabel}} <text aria-hidden="true">›</text></button><button wx:if="{{allowRetry && record.canRetry}}" class="retry-submission" bindtap="retry">修改后重新投稿</button></view>
+<view class="record">
+  <view class="record-top">
+    <view class="record-title">{{record.title}}</view>
+    <text class="status {{record.status}}">{{record.statusLabel}}</text>
+  </view>
+  <view wx:if="{{record.locationLabel}}" class="location">{{record.locationLabel}}</view>
+  <view wx:if="{{record.discoveryLabel}}" class="record-time">{{record.discoveryLabel}}</view>
+  <view wx:if="{{record.description}}" class="description">{{record.description}}</view>
+  <view wx:if="{{record.reviewNote}}" class="review-note">审核说明：{{record.reviewNote}}</view>
+  <submission-location wx:if="{{record.discoveredPoint}}" readonly="{{true}}" value="{{record.discoveredPoint}}" />
+  <view class="record-footer">
+    <text class="submitted-time">{{record.recordType === 'reviews' ? '处理于' : '提交于'}} {{record.createdLabel}}</text>
+    <button wx:if="{{record.hasImage}}" class="photo-link" bindtap="preview">查看我的照片</button>
+  </view>
+  <view wx:if="{{record.nextStep}}" class="private-note">{{record.nextStep}}</view>
+  <button wx:if="{{record.resultCatId}}" class="ui-pressable result-link" bindtap="openResult" hover-class="ui-pressed">{{record.resultLabel}}</button>
+  <button wx:if="{{allowRetry && record.canRetry}}" class="retry-submission" bindtap="retry">修改后重新投稿</button>
+</view>

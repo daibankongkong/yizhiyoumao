@@ -4,10 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
+const campus = require('../miniprogram/config/campus-map');
 function harness(getCampusMap, enabled = true, getLocations = async () => [{ _id: 'location', mapId: 'confirmed-map', catId: 'cat', cat: { name: '猫咪' } }]) {
   let page, locationReads = 0;
-  const draft = { id: 'draft-map', version: 3, imageUrl: '/assets/maps/campus-confirmed.jpg', widthPx: 900, heightPx: 900 };
-  const deps = { '../../config/env': { mode: 'cloud' }, '../../utils/public-photo':require('../miniprogram/utils/public-photo'),'../../config/campus-map': { draftEnabled: enabled, draft },
+  const draft = { ...campus.draft };
+  const deps = { '../../config/env': { mode: 'cloud' }, '../../utils/public-photo':require('../miniprogram/utils/public-photo'),'../../config/campus-map': { ...campus, draftEnabled: enabled, draft },
+    '../../utils/campus-area': require('../miniprogram/utils/campus-area'), '../../utils/dates': require('../miniprogram/utils/dates'),
     '../../services/catalog': { getCampusMap, listLocations() { locationReads++; return getLocations(); } },
     '../../config/routes': {}, '../../utils/navigation': { navigate() {} }, '../../utils/public-view': require('../miniprogram/utils/public-view'), '../../utils/submission-draft': { errorText(error) { return error.message; } } };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'miniprogram/pages/map/index.js'), 'utf8'), { Page(value) { page = value; }, require(name) { if (!(name in deps)) throw new Error(name); return deps[name]; }, wx: { stopPullDownRefresh() {} }, setTimeout:()=>1, clearTimeout(){}, Object, Array, encodeURIComponent });
@@ -16,7 +18,7 @@ function harness(getCampusMap, enabled = true, getLocations = async () => [{ _id
 }
 test('无正式底图时不展示猫咪点位；只展示与正式底图匹配的点位', async () => {
   const h = harness(async () => null); await h.page.onLoad();
-  assert.equal(h.page.data.draftMap, true); assert.equal(h.page.data.map.id, 'draft-map'); assert.equal(h.reads(), 1); assert.equal(h.page.data.markers.length, 0);
+  assert.equal(h.page.data.draftMap, true); assert.equal(h.page.data.map.id, campus.draft.id); assert.equal(h.reads(), 1); assert.equal(h.page.data.markers.length, 0);
   h.page.data.markers = [{ _id: 'fake', cat: {} }]; h.page.selectMarker({ detail: { id: 'fake' } }); assert.equal(h.page.data.selected, null);
   const live = harness(async () => ({ id: 'confirmed-map' })); await live.page.onLoad(); assert.equal(live.page.data.draftMap, false); assert.equal(live.page.data.map.id, 'confirmed-map'); assert.equal(live.reads(), 1); assert.equal(live.page.data.markers.length, 1);
   const replaced = harness(async () => ({ id: 'new-map' })); await replaced.page.onLoad(); assert.equal(replaced.page.data.markers.length, 0);
@@ -171,4 +173,43 @@ test('隐藏停止更新，恢复后重新读取；最新标记属性替换旧�
  h.component.pageLifetimes.hide.call(h.board);assert.equal(h.timers.size,0);h.board.change();assert.equal(h.timers.size,0);
  h.component.pageLifetimes.show.call(h.board);assert.equal(h.timers.size,1);readGeometry(h,{left:-50,top:0,width:1200,height:1200});assert.equal(h.board.data.overlayMarkers[0].left,480);
  for(const factor of [NaN,Infinity,0,6])h.board.scale({detail:{scale:factor}});assert.equal(h.timers.size,0);assert.equal(h.board.data.point.xRatio,.2);
+});
+
+test('同场浏览地图切片过期后合并换签，不改变取景、选点或本地底图', async () => {
+  const map = { ...campus.draft, widthPx: 1254, heightPx: 1254, imageUrl: 'https://map.test/a.jpg', tileUrls: { a: 'https://map.test/old' } };
+  let calls = 0, finish;
+  const { page } = harness(() => ++calls === 1 ? Promise.resolve(map) : new Promise(resolve => { finish = resolve; }));
+  await page.onLoad();
+  await page.renewTileLinks();
+  assert.equal(calls, 1);
+  const selected = { _id: 'selected' };
+  Object.assign(page.data, { selected, focusId: 'lake' });
+  page._tileRefreshAfter = Date.now() - 1;
+  const first = page.renewTileLinks();
+  const second = page.renewTileLinks();
+  assert.equal(calls, 2);
+  finish({ ...map, tileUrls: { a: 'https://map.test/new' } });
+  await Promise.all([first, second]);
+  assert.equal(page.data.map.tileUrls.a, 'https://map.test/new');
+  assert.equal(page.data.map.imageUrl, '/assets/maps/campus-confirmed.jpg');
+  assert.equal(page.data.selected, selected);
+  assert.equal(page.data.focusId, 'lake');
+  assert.equal(page.data.loading, false);
+  await page.renewTileLinks();
+  assert.equal(calls, 2);
+});
+
+test('地图换签拒绝不同版本与尺寸，页面离开后不接收迟到的新链接', async () => {
+  const map = { ...campus.draft, widthPx: 1254, heightPx: 1254, tileUrls: { a: 'old' } };
+  for (const patch of [{ version: 4 }, { widthPx: 1300 }, { id: 'new-map' }, null]) {
+    let finish, calls = 0;
+    const { page } = harness(() => ++calls === 1 ? Promise.resolve(map) : new Promise(resolve => { finish = resolve; }));
+    await page.onLoad();
+    page._tileRefreshAfter = 0;
+    const request = page.renewTileLinks();
+    if (!patch) page.onHide();
+    finish({ ...map, ...patch, tileUrls: { a: 'new' } });
+    await request;
+    assert.equal(page.data.map.tileUrls.a, 'old');
+  }
 });

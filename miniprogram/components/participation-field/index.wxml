@@ -1,6 +1,6 @@
 <view class="field">
   <view class="label">{{label}}<text wx:if="{{optional}}" class="optional">选填</text></view>
-  <textarea wx:if="{{multiline}}" class="textarea {{focused ? 'field-focused' : ''}} paper-control" value="{{value}}" maxlength="{{maxlength}}" placeholder="{{placeholder}}" placeholder-class="ui-placeholder" aria-label="{{label}}" cursor-spacing="24" disabled="{{disabled}}" bindinput="input" bindfocus="focus" bindblur="blur" auto-height />
-  <input wx:else class="input {{focused ? 'field-focused' : ''}} paper-control" value="{{value}}" maxlength="{{maxlength}}" placeholder="{{placeholder}}" placeholder-class="ui-placeholder" aria-label="{{label}}" cursor-spacing="24" disabled="{{disabled}}" bindinput="input" bindfocus="focus" bindblur="blur" />
+  <textarea wx:if="{{multiline}}" class="textarea {{focused ? 'field-focused' : ''}}" value="{{value}}" maxlength="{{maxlength}}" placeholder="{{placeholder}}" placeholder-class="ui-placeholder" aria-label="{{label}}" cursor-spacing="24" disabled="{{disabled}}" bindinput="input" bindfocus="focus" bindblur="blur" auto-height />
+  <input wx:else class="input {{focused ? 'field-focused' : ''}}" value="{{value}}" maxlength="{{maxlength}}" placeholder="{{placeholder}}" placeholder-class="ui-placeholder" aria-label="{{label}}" cursor-spacing="24" disabled="{{disabled}}" bindinput="input" bindfocus="focus" bindblur="blur" />
   <view wx:if="{{multiline}}" class="counter">{{value.length}} / {{maxlength}}</view>
 </view>

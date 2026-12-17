@@ -1,5 +1,8 @@
-.subtitle{margin-bottom:28rpx}.tabs{display:flex;gap:16rpx;margin:24rpx 0}.tabs button{flex:1;font-size:28rpx;background: var(--color-primary-soft);color: var(--color-secondary);border-radius:20rpx}.tabs .selected{background: var(--color-primary-soft);color: var(--color-danger)}.card{margin-bottom:22rpx;padding:30rpx}.detail-heading{display:flex;gap:20rpx;justify-content:space-between;align-items:flex-start}.detail-heading .section-title{flex:1}.link{padding:0;background:transparent;font-size:25rpx;color: var(--color-danger);line-height:1.6;margin:0}.link::after{border:0}.body{display:block;white-space:pre-wrap;line-height:1.9;margin:28rpx 0}.withdraw-panel{border-top:1rpx solid #eee4d7;margin-top:30rpx;padding-top:28rpx}.confirm{display:flex;font-size:25rpx;line-height:1.8;margin:22rpx 0}.danger{background: var(--color-primary-soft);color: var(--color-danger);font-size:28rpx}.history-title{margin:36rpx 0 18rpx}.history{border-top:1rpx solid #eee4d7;padding:22rpx 0;font-size:27rpx}.reason{margin:10rpx 0;line-height:1.6}.history-body{display:block;white-space:pre-wrap;font-size:24rpx;line-height:1.7;color: var(--color-secondary);margin-top:14rpx}.notice,.success{padding:20rpx;border-radius:18rpx;background: var(--color-success-soft);color: var(--color-secondary);font-size:25rpx;margin:18rpx 0}.open-label{text-align:right;color: var(--color-danger);font-size:24rpx;margin-top:18rpx}.list-item .muted{margin-top:12rpx}
-
-@import "../../styles/handdrawn-pages.wxss";
-
-@import "../../styles/handdrawn-surfaces.wxss";
+@import "../../styles/maintenance.wxss";
+.withdraw-panel { border-top: 1rpx solid var(--color-line); margin-top: 36rpx; padding-top: 28rpx; }
+.history-title { margin: 36rpx 0 18rpx; }
+.history { border-top: 1rpx solid var(--color-line); padding: 24rpx 0; font-size: var(--font-field); overflow-wrap: anywhere; }
+.reason { margin: 10rpx 0; line-height: 1.6; }
+.history-body { display: block; white-space: pre-wrap; font-size: var(--font-caption); line-height: 1.7; color: var(--color-secondary); margin-top: 14rpx; }
+.list-item .open-label { margin: 0 0 0 auto; padding-right: 0; }
+.list-item { padding-bottom: 8rpx; }

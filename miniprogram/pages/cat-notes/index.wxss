@@ -1,25 +1,28 @@
-.wall-heading{padding:12rpx 0 28rpx;border-bottom:1px solid var(--color-text)}.wall-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16rpx;margin:24rpx 0}.write-note{width:auto;margin:0;min-height:var(--touch-target);font-size:26rpx;padding:16rpx 22rpx}.composer{padding:28rpx 0;border-bottom:1px solid var(--color-text);margin-bottom:40rpx}.composer-title{font-size:32rpx;font-weight:700;margin-bottom:20rpx}.note-input{box-sizing:border-box;width:100%;min-height:220rpx;padding:24rpx;border:var(--border-ink);border-radius:20rpx;background:var(--color-input);font-size:28rpx;line-height:1.8}.note-count{text-align:right;font-size:24rpx;color:var(--color-caption);margin-top:8rpx}.name-consent{display:flex;align-items:center;gap:8rpx;min-height:88rpx;font-size:26rpx}.composer>.primary{margin-top:24rpx}.receipt{background:var(--color-success-soft);padding:24rpx;border-radius:20rpx;font-size:27rpx;line-height:1.8;margin-top:24rpx}.note-wall{padding:12rpx 4rpx 36rpx}.sticky-note{position:relative;padding:44rpx 30rpx 24rpx;margin:28rpx 0 48rpx;background:#F8E8A9;border:1px solid #857447;border-radius:4rpx 4rpx 18rpx 18rpx}.note-green{background:#E3EBD0;border-color:#68805E}.note-cream{background:#FFFEF2;border-color:#8A8873}.note-tape{position:absolute;top:-16rpx;left:44rpx;width:100rpx;height:34rpx;background:#D5C398;border:1px solid #8A7857;transform:rotate(-6deg)}.note-green .note-tape{left:auto;right:42rpx;background:#BDCCA8;transform:rotate(5deg)}.note-author{font-size:25rpx;font-weight:700;color:#34452C}.note-body{font-size:30rpx;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;padding:16rpx 0 24rpx}.note-time{font-size:23rpx;color:#4C5A42;text-align:right}.notes-page{padding-bottom:80rpx}
-.wall-toolbar .write-note{width:auto;box-sizing:border-box;flex-shrink:0;margin:0;padding:16rpx 22rpx}
-.wall-count{flex:1;min-width:0;font-size:24rpx;line-height:1.7;color:var(--color-secondary)}
-.note-input{transition:background-color var(--motion-state) ease-out,border-color var(--motion-state) ease-out}
-.note-input.is-focused{border-color:var(--color-primary-ink);background:var(--color-surface)}
-.note-meta{display:flex;justify-content:space-between;gap:16rpx;font-size:24rpx;color:var(--color-caption);margin-top:12rpx;line-height:1.6}
-.note-count{margin-top:0;white-space:nowrap}
-.note-count.near-limit{color:var(--color-primary-ink);font-weight:600}
-.composer .ui-disabled{background:var(--color-disabled);color:var(--color-caption);border-color:var(--color-line)}
-
-@import "../../styles/handdrawn-surfaces.wxss";
-
-/* 2026-10-27：统一手绘纸卡 */
-
-.notes-page .wall-heading { display:flex;align-items:center;gap:16rpx; }
-.notes-page .wall-heading .paper-portrait { width:140rpx;height:140rpx; }
-.notes-page .sticky-note { padding-top:40rpx; }
-
-
-.note-photos { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 16rpx; }
-.note-photo { width: 120rpx; height: 120rpx; border-radius: 8rpx; }
-
-.notes-page .wall-toolbar { flex-wrap: wrap; gap: 12rpx; }
-.wall-toolbar .wall-count { flex: 1 1 200rpx; }
-.notes-page .wall-toolbar .manual-refresh { margin: 0; }
+.wall-heading, .wall-toolbar, .note-signature, .note-meta { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.wall-copy { flex: 1; min-width: 0; }
+.wall-portrait { flex: none; display: block; width: 150rpx; height: 142rpx; }
+.wall-toolbar { margin: 18rpx 0 30rpx; border-top: 1px solid var(--color-line); padding-top: 20rpx; flex-wrap: wrap; }
+.wall-count { flex: 1; font-size: var(--font-field); line-height: 1.6; color: var(--color-secondary); }
+.wall-toolbar .manual-refresh { margin: 0; }
+.wall-toolbar .write-note { display: flex; align-items: center; justify-content: center; flex: none; width: auto; margin: 0; min-height: 44px; line-height: 1.45; font-size: 27rpx; background: var(--color-selected); color: var(--color-on-selected); padding: 14rpx 28rpx; }
+.wall-toolbar .collapse-note { background: var(--color-surface-soft); color: var(--color-primary-ink); }
+.wall-toolbar .write-note[disabled] { background: var(--color-disabled); color: var(--color-caption); }
+.notes-page .link { min-height: 44px; padding: 12rpx 0; line-height: 1.55; background: transparent; margin: 12rpx 0 0; width: 100%; text-align: left; color: var(--color-primary-ink); }
+.composer { padding-bottom: 34rpx; border-bottom: 1px solid var(--color-line); margin-bottom: 32rpx; }
+.composer-title { font-size: 32rpx; font-weight: 650; overflow-wrap: anywhere; }
+.note-input { width: 100%; margin-top: 18rpx; min-height: 240rpx; padding: 24rpx; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); font-size: 30rpx; line-height: 1.7; transition: border-color var(--motion-state) ease-out; }
+.note-input.is-focused { border-color: var(--color-selected); }
+.note-meta { font-size: var(--font-caption); color: var(--color-caption); margin-top: 12rpx; }
+.note-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note-count.near-limit { color: var(--color-primary-ink); font-weight: 700; }
+.name-consent { display: flex; align-items: center; gap: 10rpx; margin: 12rpx 0 4rpx; min-height: 44px; font-size: var(--font-field); }
+.receipt { background: var(--color-success-soft); padding: 24rpx 24rpx 12rpx; border-radius: var(--radius-control); font-size: 27rpx; line-height: 1.8; margin: 24rpx 0; }
+.sticky-note { padding: 30rpx; margin-bottom: 22rpx; border-radius: var(--radius-card); background: var(--color-primary-soft); overflow-wrap: anywhere; }
+.note-green { background: var(--color-success-soft); }
+.note-cream { background: var(--color-surface); }
+.note-body { font-size: 31rpx; line-height: 1.8; white-space: pre-wrap; }
+.note-photos { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 18rpx; }
+.note-photo { width: 136rpx; height: 136rpx; border-radius: 14rpx; }
+.note-signature { align-items: baseline; margin-top: 28rpx; flex-wrap: wrap; }
+.note-author { font-size: var(--font-field); font-weight: 650; color: var(--color-primary-ink); }
+.note-time { font-size: var(--font-caption); color: var(--color-secondary); }

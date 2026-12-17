@@ -2,49 +2,92 @@
   <view class="title">档案维护</view>
   <view class="subtitle">让每一份校园猫咪资料，慢慢变得完整。</view>
   <view wx:if="{{loading}}" class="muted">正在读取档案与参与权限…</view>
-  <view wx:elif="{{!allowed}}"><empty-state title="需要档案维护权限" description="{{error || '请由超级志愿者分配档案维护权限。'}}" /><button class="secondary paper-control" bindtap="refresh">重新读取</button></view>
+  <view wx:elif="{{!allowed}}">
+    <empty-state title="需要档案维护权限" description="{{error || '请由超级志愿者分配档案维护权限。'}}" />
+    <button class="secondary" bindtap="refresh">重新读取</button>
+  </view>
   <block wx:else>
-    <view wx:if="{{success}}" class="success">{{success}}<button class="link" bindtap="viewSaved">查看猫咪档案 ↗</button></view>
+    <view wx:if="{{success}}" class="success">{{success}}<button class="link" bindtap="viewSaved">查看猫咪档案</button></view>
     <view wx:if="{{error}}" class="error">{{error}}</view>
     <view wx:if="{{loadingDetail}}" class="muted">正在读取详细资料…</view>
     <view wx:if="{{!detail && !loadingDetail}}">
       <maintenance-cat-list cats="{{cats}}" query="{{catQuery}}" action-label="编辑资料" has-more="{{!!nextCursor}}" loading-more="{{loadingMore}}" disabled="{{submitting}}" bind:open="open" bind:querychange="searchCats" bind:more="more" bind:refresh="refresh" />
     </view>
-    <view wx:if="{{detail}}" class="form-card paper-card">
-      <view class="form-head"><text class="form-heading">编辑 · {{detail.name}}</text><button class="link" disabled="{{submitting}}" bindtap="close">返回列表</button></view>
-<view wx:if="{{!success && !demo}}" class="draft-tools"><view wx:if="{{draftNotice}}" class="draft-note">{{draftNotice}}</view><view class="draft-actions"><button wx:if="{{draftAvailable}}" class="draft-resume paper-control" bindtap="resumeLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">继续填写草稿</button><button wx:else class="draft-save" bindtap="saveLocalDraft" loading="{{savingDraft}}" disabled="{{submitting || uploading || choosingPhoto || savingDraft}}">保存草稿</button><button wx:if="{{draftAvailable || draftSaved}}" class="draft-discard" bindtap="discardLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">删除本机草稿</button></view><text wx:if="{{draftReference}}" class="draft-reference" selectable>{{draftReference}}</text></view>
+    <view wx:if="{{detail}}" class="form-card">
+      <view class="form-head">
+        <text class="form-heading">编辑 · {{detail.name}}</text>
+        <button class="link" disabled="{{submitting}}" bindtap="close">返回列表</button>
+      </view>
+      <view wx:if="{{!success && !demo}}" class="draft-tools">
+        <view wx:if="{{draftNotice}}" class="draft-note">{{draftNotice}}</view>
+        <view class="draft-actions">
+          <button wx:if="{{draftAvailable}}" class="draft-resume" bindtap="resumeLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">继续填写草稿</button>
+          <button wx:else class="draft-save" bindtap="saveLocalDraft" loading="{{savingDraft}}" disabled="{{submitting || uploading || choosingPhoto || savingDraft}}">保存草稿</button>
+          <button wx:if="{{draftAvailable || draftSaved}}" class="draft-discard" bindtap="discardLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">删除本机草稿</button>
+        </view>
+        <text wx:if="{{draftReference}}" class="draft-reference" user-select="{{true}}">{{draftReference}}</text>
+      </view>
       <view class="notice">请依据观察填写。不确定的性别、体型和绝育情况选择“未知”。地点是常出没区域。</view>
       <view class="form-section-title">基本资料</view>
       <participation-field field="name" label="名字" value="{{form.name}}" maxlength="30" disabled="{{submitting}}" bind:change="field" />
-      <view class="label">性别</view><picker range="{{options.sex}}" range-key="label" data-field="sex" disabled="{{submitting}}" bindchange="choose"><view class="picker paper-control">{{labels.sex}}<text>⌄</text></view></picker>
+      <view class="label">性别</view>
+      <picker range="{{options.sex}}" range-key="label" data-field="sex" disabled="{{submitting}}" bindchange="choose">
+        <view class="picker">{{labels.sex}}<view class="picker-arrow" aria-hidden="true"></view></view>
+      </picker>
       <participation-field field="ageEstimate" label="年龄估计" value="{{form.ageEstimate}}" maxlength="60" optional placeholder="例如：约 2 岁，或待观察" disabled="{{submitting}}" bind:change="field" />
       <participation-field field="aliasesText" label="别名 / 昵称" value="{{form.aliasesText}}" maxlength="167" optional placeholder="用顿号分隔，最多 8 个" disabled="{{submitting}}" bind:change="field" />
       <participation-field field="birthMonth" label="估计出生月份" value="{{form.birthMonth}}" maxlength="7" optional placeholder="例如：2025-05；不确定请留空" disabled="{{submitting}}" bind:change="field" />
       <view class="form-section-title">外观与性格</view>
       <participation-field field="coatColor" label="毛色" value="{{form.coatColor}}" maxlength="30" disabled="{{submitting}}" bind:change="field" />
       <participation-field field="breed" label="品种" value="{{form.breed}}" maxlength="30" placeholder="不确定可填写未知" disabled="{{submitting}}" bind:change="field" />
-      <view class="label">体型</view><picker range="{{options.bodySize}}" range-key="label" data-field="bodySize" disabled="{{submitting}}" bindchange="choose"><view class="picker paper-control">{{labels.bodySize}}<text>⌄</text></view></picker>
-      <view class="label">绝育情况</view><picker range="{{options.neuterStatus}}" range-key="label" data-field="neuterStatus" disabled="{{submitting}}" bindchange="choose"><view class="picker paper-control">{{labels.neuterStatus}}<text>⌄</text></view></picker>
+      <view class="label">体型</view>
+      <picker range="{{options.bodySize}}" range-key="label" data-field="bodySize" disabled="{{submitting}}" bindchange="choose">
+        <view class="picker">{{labels.bodySize}}<view class="picker-arrow" aria-hidden="true"></view></view>
+      </picker>
+      <view class="label">绝育情况</view>
+      <picker range="{{options.neuterStatus}}" range-key="label" data-field="neuterStatus" disabled="{{submitting}}" bindchange="choose">
+        <view class="picker">{{labels.neuterStatus}}<view class="picker-arrow" aria-hidden="true"></view></view>
+      </picker>
       <participation-field field="tagsText" label="性格标签" value="{{form.tagsText}}" maxlength="83" optional placeholder="用顿号分隔，例如：亲人、安静" disabled="{{submitting}}" bind:change="field" />
       <view class="form-section-title">活动与状态</view>
       <participation-field field="frequentLocationName" label="常出没地点" value="{{form.frequentLocationName}}" maxlength="100" disabled="{{submitting}}" bind:change="field" />
       <participation-field field="intro" label="简介" value="{{form.intro}}" maxlength="500" multiline optional disabled="{{submitting}}" bind:change="field" />
-      <view class="label">状态</view><picker range="{{options.status}}" range-key="label" data-field="status" disabled="{{submitting}}" bindchange="choose"><view class="picker paper-control">{{labels.status}}<text>⌄</text></view></picker>
+      <view class="label">状态</view>
+      <picker range="{{options.status}}" range-key="label" data-field="status" disabled="{{submitting}}" bindchange="choose">
+        <view class="picker">{{labels.status}}<view class="picker-arrow" aria-hidden="true"></view></view>
+      </picker>
       <view wx:if="{{adoptionMismatch}}" class="notice">“状态”和“领养情况”的已领养信息不一致，请核对后再保存。</view>
       <view class="form-section-title">相处与领养信息</view>
       <participation-field field="interactionGuide" label="相处指南" value="{{form.interactionGuide}}" maxlength="500" multiline optional placeholder="依据实际观察填写，说明适合的相处方式" disabled="{{submitting}}" bind:change="field" />
-      <view class="label">领养情况</view><picker range="{{options.adoptionStatus}}" range-key="label" data-field="adoptionStatus" disabled="{{submitting}}" bindchange="choose"><view class="picker paper-control">{{labels.adoptionStatus}}<text>⌄</text></view></picker>
-      <view class="form-section-title">封面照片</view><view class="muted">仅从这只猫咪已审核通过的相册照片中选择。</view>
-      <button class="secondary paper-control" data-id="keep" disabled="{{submitting}}" bindtap="chooseCover">{{form.coverPhotoId ? '恢复现有封面' : '已选择保留现有封面'}}</button>
-      <view class="cover-grid"><button wx:for="{{photos}}" wx:key="_id" class="cover-option {{form.coverPhotoId === item._id ? 'selected' : ''}} paper-control" data-id="{{item._id}}" disabled="{{submitting}}" bindtap="chooseCover" aria-label="{{form.coverPhotoId === item._id ? '已选作封面' : '选择这张已审核照片作为封面'}}"><image class="cover-image" src="{{item.imageUrl}}" mode="aspectFit" /><text class="cover-caption">{{form.coverPhotoId === item._id ? '已选作封面' : '选择照片'}}</text></button></view>
-      <view wx:if="{{loadingPhotos}}" class="muted">正在读取已审核照片…</view><view wx:if="{{photoError}}" class="error">{{photoError}}<button class="link" disabled="{{submitting}}" bindtap="retryPhotos">重新读取照片</button></view>
+      <view class="label">领养情况</view>
+      <picker range="{{options.adoptionStatus}}" range-key="label" data-field="adoptionStatus" disabled="{{submitting}}" bindchange="choose">
+        <view class="picker">{{labels.adoptionStatus}}<view class="picker-arrow" aria-hidden="true"></view></view>
+      </picker>
+      <view class="form-section-title">封面照片</view>
+      <view class="muted">仅从这只猫咪已审核通过的相册照片中选择。</view>
+      <button class="secondary" data-id="keep" disabled="{{submitting}}" bindtap="chooseCover">{{form.coverPhotoId ? '恢复现有封面' : '已选择保留现有封面'}}</button>
+      <view class="cover-grid">
+        <button wx:for="{{photos}}" wx:key="_id" class="cover-option {{form.coverPhotoId === item._id ? 'selected' : ''}}" data-id="{{item._id}}" disabled="{{submitting}}" bindtap="chooseCover" aria-label="{{form.coverPhotoId === item._id ? '已选作封面' : '选择这张已审核照片作为封面'}}">
+          <image class="cover-image" src="{{item.imageUrl}}" mode="aspectFit" />
+          <text class="cover-caption">{{form.coverPhotoId === item._id ? '已选作封面' : '选择照片'}}</text>
+        </button>
+      </view>
+      <view wx:if="{{loadingPhotos}}" class="muted">正在读取已审核照片…</view>
+      <view wx:if="{{photoError}}" class="error">{{photoError}}<button class="link" disabled="{{submitting}}" bindtap="retryPhotos">重新读取照片</button></view>
       <view wx:if="{{!photos.length && !loadingPhotos && !photoError}}" class="muted">暂时没有可选照片，保存时保留现有封面。</view>
-      <button wx:if="{{photoCursor}}" class="secondary paper-control" disabled="{{submitting || loadingPhotos}}" loading="{{loadingPhotos}}" bindtap="morePhotos">更多已审核照片</button>
+      <button wx:if="{{photoCursor}}" class="secondary" disabled="{{submitting || loadingPhotos}}" loading="{{loadingPhotos}}" bindtap="morePhotos">更多已审核照片</button>
       <view class="form-section-title">本次变更</view>
       <participation-field field="reason" label="变更说明" value="{{form.reason}}" maxlength="500" multiline placeholder="例如：近期观察确认常出没地点有变化" disabled="{{submitting}}" bind:change="field" />
       <view wx:if="{{conflict}}" class="notice">资料已被其他人修改。本次草稿仍保留，请核对后重新读取，再填写需要的修改。</view>
-      <view wx:if="{{changePreview.length}}" class="change-preview"><view class="form-title">本次修改预览</view><view wx:for="{{changePreview}}" wx:key="key" class="change-row"><view class="change-label">{{item.label}}</view><view class="change-before">原来：{{item.before}}</view><view class="change-after">改为：{{item.after}}</view></view></view>
-      <button class="primary save paper-control" disabled="{{submitting || conflict}}" loading="{{submitting}}" bindtap="save">保存公开档案</button>
+      <view wx:if="{{changePreview.length}}" class="change-preview">
+        <view class="form-title">本次修改预览</view>
+        <view wx:for="{{changePreview}}" wx:key="key" class="change-row">
+          <view class="change-label">{{item.label}}</view>
+          <view class="change-before">原来：{{item.before}}</view>
+          <view class="change-after">改为：{{item.after}}</view>
+        </view>
+      </view>
+      <button class="primary save" disabled="{{submitting || conflict}}" loading="{{submitting}}" bindtap="save">保存公开档案</button>
       <button class="link" disabled="{{submitting}}" bindtap="reloadDetail">重新读取最新资料</button>
       <view class="muted">修改常出没地点的文字不会移动地图标记。“归档记录”仍公开展示，内容撤下将另设流程。</view>
     </view>

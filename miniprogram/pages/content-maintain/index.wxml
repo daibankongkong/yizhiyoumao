@@ -1,40 +1,78 @@
-<view class="page">
-  <view class="title">公开内容维护</view><view class="subtitle">核对已经通过的记录，按投稿时间从新到旧排列。</view>
+<view class="page maintain-page">
+  <view class="title">公开内容维护</view>
+  <view class="subtitle">核对已经通过的记录，按投稿时间从新到旧排列。</view>
   <view wx:if="{{loading}}" class="muted">正在确认权限与读取记录…</view>
-  <view wx:elif="{{!allowed}}"><empty-state title="需要对应志愿者权限" description="{{error}}" /><button class="secondary paper-control" bindtap="refresh">重新确认权限</button></view>
+  <view wx:elif="{{!allowed}}">
+    <empty-state title="需要对应志愿者权限" description="{{error}}" />
+    <button class="secondary" bindtap="refresh">重新确认权限</button>
+  </view>
   <block wx:else>
-    <view wx:if="{{success}}" class="success">{{success}}</view><view wx:if="{{result}}" class="receipt muted">记录编号：<text selectable>{{result.id}}</text><view>已核验第 {{result.reviewVersion}} 版</view></view>
+    <view wx:if="{{success}}" class="success">{{success}}</view>
+    <view wx:if="{{result}}" class="receipt muted">记录编号：<text user-select="{{true}}">{{result.id}}</text><view>已核验第 {{result.reviewVersion}} 版</view></view>
     <view wx:if="{{error}}" class="error">{{error}}</view>
-    <view wx:if="{{pending}}" class="card paper-card"><view>处理结果等待核对，请留在本页。</view><button class="primary paper-control" loading="{{busy}}" disabled="{{busy}}" bindtap="verify">核对处理结果</button></view>
+    <view wx:if="{{pending}}" class="card">
+      <view>处理结果等待核对，请留在本页。</view>
+      <button class="primary" loading="{{busy}}" disabled="{{busy}}" bindtap="verify">核对处理结果</button>
+    </view>
     <section-tabs wx:if="{{!detailRoute}}" items="{{tabs}}" active="{{type}}" bind:change="changeType" />
-    <view wx:if="{{!detailRoute}}" class="status-tabs"><button class="status-button {{status === 'approved' ? 'selected' : ''}}" data-status="approved" disabled="{{busy || pending}}" bindtap="changeStatus">已通过</button><button class="status-button {{status === 'withdrawn' ? 'selected' : ''}}" data-status="withdrawn" disabled="{{busy || pending}}" bindtap="changeStatus">已撤回</button></view>
-    <view wx:if="{{detail}}" class="card paper-card">
-      <view class="detail-heading"><text class="section-title">{{detail.originLabel}}</text><button class="link" disabled="{{busy || pending}}" bindtap="close">返回列表</button></view>
-      <view class="muted">{{detail.timeLabel}} · {{detail.location}} · 第 {{detail.reviewVersion}} 版</view><text class="body" selectable>{{detail.description || '暂无文字描述'}}</text>
+    <view wx:if="{{!detailRoute}}" class="tabs status-tabs">
+      <button class="status-button {{status === 'approved' ? 'selected' : ''}}" data-status="approved" disabled="{{busy || pending}}" bindtap="changeStatus">已通过</button>
+      <button class="status-button {{status === 'withdrawn' ? 'selected' : ''}}" data-status="withdrawn" disabled="{{busy || pending}}" bindtap="changeStatus">已撤回</button>
+    </view>
+    <view wx:if="{{detail}}" class="card">
+      <view class="detail-heading">
+        <text class="section-title">{{detail.originLabel}}</text>
+        <button class="link" disabled="{{busy || pending}}" bindtap="close">返回列表</button>
+      </view>
+      <view class="muted">{{detail.timeLabel}} · {{detail.location}} · 第 {{detail.reviewVersion}} 版</view>
+      <text class="body" user-select="{{true}}">{{detail.description || '暂无文字描述'}}</text>
       <view class="photo-comparison">
         <view wx:if="{{detail.catId}}" class="comparison-column"><cat-reference cat-id="{{detail.catId}}" title="当前归属 · 档案封面" /></view>
-        <view wx:if="{{detail.imageIndexes.length}}" class="comparison-column"><review-photos record-id="{{detail.newCatReportId || detail.id}}" type="{{detail.newCatReportId ? 'newCats' : detail.type}}" count="{{detail.imageIndexes.length}}" version="{{detail.reviewVersion}}" disabled="{{busy || pending}}" bind:preview="inlinePreview" bind:failure="inlineFailure" /></view>
+        <view wx:if="{{detail.imageIndexes.length}}" class="comparison-column">
+          <review-photos record-id="{{detail.newCatReportId || detail.id}}" type="{{detail.newCatReportId ? 'newCats' : detail.type}}" count="{{detail.imageIndexes.length}}" version="{{detail.reviewVersion}}" disabled="{{busy || pending}}" bind:preview="inlinePreview" bind:failure="inlineFailure" />
+        </view>
       </view>
       <view wx:if="{{detail.status === 'withdrawn'}}" class="notice">已撤回 · {{detail.withdrawnLabel}}<view>{{detail.withdrawalReason}}</view></view>
-      <view wx:if="{{detail.photoCleanupPending}}" class="notice">公开照片副本待清理。<button class="secondary paper-control" disabled="{{busy || pending}}" bindtap="cleanup">重试照片清理</button></view>
+      <view wx:if="{{detail.photoCleanupPending}}" class="notice">公开照片副本待清理。<button class="secondary" disabled="{{busy || pending}}" bindtap="cleanup">重试照片清理</button></view>
       <block wx:if="{{detail.status === 'approved'}}">
-        <view wx:if="{{detail.type === 'photos'}}" class="operation-tabs"><button class="operation {{operation === 'move' ? 'is-selected' : ''}}" data-operation="move" disabled="{{busy || pending}}" bindtap="changeOperation">移到另一只猫</button><button class="operation {{operation === 'withdraw' ? 'is-selected' : ''}}" data-operation="withdraw" disabled="{{busy || pending}}" bindtap="changeOperation">从公开相册移除</button></view>
+        <view wx:if="{{detail.type === 'photos'}}" class="tabs operation-tabs">
+          <button class="operation {{operation === 'move' ? 'selected' : ''}}" data-operation="move" disabled="{{busy || pending}}" bindtap="changeOperation">移到另一只猫</button>
+          <button class="operation {{operation === 'withdraw' ? 'selected' : ''}}" data-operation="withdraw" disabled="{{busy || pending}}" bindtap="changeOperation">从公开相册移除</button>
+        </view>
         <block wx:if="{{operation === 'move'}}">
           <view class="notice">核对花纹后选择正确猫咪。移动保留原上传者及有效贡献，不会重复计数。</view>
           <view wx:if="{{catsLoading}}" class="muted">正在读取目标猫咪…</view>
-          <picker wx:elif="{{targetCats.length}}" range="{{targetOptions}}" range-key="name" value="{{targetIndex}}" disabled="{{busy || pending}}" bindchange="chooseTarget"><view class="target-picker paper-control">{{targetCatName || '选择正确的猫咪档案'}}<text>⌄</text></view></picker>
+          <picker wx:elif="{{targetCats.length}}" range="{{targetOptions}}" range-key="name" value="{{targetIndex}}" disabled="{{busy || pending}}" bindchange="chooseTarget">
+            <view class="target-picker">{{targetCatName || '选择正确的猫咪档案'}}<view class="picker-arrow" aria-hidden="true"></view></view>
+          </picker>
           <view wx:else class="notice">暂无其他可选档案。可先撤回错误照片，待正确档案建立后重新上传审核。</view>
           <view wx:if="{{targetCatId}}" class="target-reference"><cat-reference cat-id="{{targetCatId}}" title="目标猫咪 · 档案封面" /></view>
         </block>
         <view wx:else class="notice">撤回后公开入口隐藏；照片贡献取消，若为封面则清空。正式档案与审核历史保留。本版不支持恢复。</view>
         <participation-field field="reason" label="{{operation === 'move' ? '调整原因' : '撤回原因'}}" value="{{reason}}" maxlength="500" multiline disabled="{{busy || pending}}" bind:change="reasonChanged" />
-        <checkbox-group bindchange="confirmSafety"><label class="confirm"><checkbox value="withdraw" checked="{{confirmed}}" disabled="{{busy || pending}}" color="#A8542F" />{{operation === 'move' ? '我已核对照片与目标猫咪，确认调整归属。' : '我已核对，确认撤回这条公开记录。'}}</label></checkbox-group>
-        <button wx:if="{{operation === 'move'}}" class="primary paper-control" disabled="{{busy || pending || !targetCatId}}" loading="{{busy}}" bindtap="move">移到这只猫的相册</button>
-        <button wx:else class="danger paper-control" disabled="{{busy || pending}}" loading="{{busy}}" bindtap="withdraw">{{detail.type === 'photos' ? '从公开相册移除' : '撤回这条便利贴'}}</button>
+        <checkbox-group bindchange="confirmSafety">
+          <label class="confirm"><checkbox value="withdraw" checked="{{confirmed}}" disabled="{{busy || pending}}" color="#A0342D" />{{operation === 'move' ? '我已核对照片与目标猫咪，确认调整归属。' : '我已核对，确认撤回这条公开记录。'}}</label>
+        </checkbox-group>
+        <button wx:if="{{operation === 'move'}}" class="primary" disabled="{{busy || pending || !targetCatId}}" loading="{{busy}}" bindtap="move">移到这只猫的相册</button>
+        <button wx:else class="danger" disabled="{{busy || pending}}" loading="{{busy}}" bindtap="withdraw">{{detail.type === 'photos' ? '从公开相册移除' : '撤回这条便利贴'}}</button>
       </block>
     </view>
-    <view wx:elif="{{detailRoute}}" class="card paper-card"><view class="muted">{{busy ? '正在读取这条记录…' : '这条记录暂时无法打开，请重试。'}}</view><button wx:if="{{!busy && !pending}}" class="secondary paper-control" bindtap="refresh">重新读取</button><button class="link" disabled="{{busy || pending}}" bindtap="close">返回列表</button></view>
-    <block wx:else><view wx:for="{{items}}" wx:key="id" class="card list-item paper-card"><view class="section-title">{{item.originLabel}}</view><view class="muted">{{item.timeLabel}} · {{item.location}}</view><view class="body">{{item.description || '暂无文字描述'}}</view><view wx:if="{{item.photoCleanupPending}}" class="notice">公开副本待清理</view><button class="link" data-id="{{item.id}}" disabled="{{busy || pending}}" bindtap="open">查看与维护 ↗</button></view><empty-state wx:if="{{!items.length && !busy}}" title="{{status === 'approved' ? '还没有可维护的已通过记录' : '还没有已撤回记录'}}" description="{{status === 'approved' ? '待审核内容不会出现在这里。真实记录通过审核后才能维护。' : '撤回后的审核历史会保留。'}}" /><button wx:if="{{cursor}}" class="secondary paper-control" disabled="{{busy || pending || restoring}}" loading="{{restoring}}" bindtap="more">{{restoring ? '正在恢复浏览位置…' : '加载更多'}}</button></block>
+    <view wx:elif="{{detailRoute}}" class="card">
+      <view class="muted">{{busy ? '正在读取这条记录…' : '这条记录暂时无法打开，请重试。'}}</view>
+      <button wx:if="{{!busy && !pending}}" class="secondary" bindtap="refresh">重新读取</button>
+      <button class="link" disabled="{{busy || pending}}" bindtap="close">返回列表</button>
+    </view>
+    <block wx:else>
+      <view wx:for="{{items}}" wx:key="id" class="card list-item">
+        <view class="section-title">{{item.originLabel}}</view>
+        <view class="muted">{{item.timeLabel}} · {{item.location}}</view>
+        <view class="body">{{item.description || '暂无文字描述'}}</view>
+        <view wx:if="{{item.photoCleanupPending}}" class="notice">公开副本待清理</view>
+        <button class="link" data-id="{{item.id}}" disabled="{{busy || pending}}" bindtap="open">查看与维护</button>
+      </view>
+      <empty-state wx:if="{{!items.length && !busy}}" title="{{status === 'approved' ? '还没有可维护的已通过记录' : '还没有已撤回记录'}}" description="{{status === 'approved' ? '待审核内容不会出现在这里。真实记录通过审核后才能维护。' : '撤回后的审核历史会保留。'}}" />
+      <button wx:if="{{cursor}}" class="secondary" disabled="{{busy || pending || restoring}}" loading="{{restoring}}" bindtap="more">{{restoring ? '正在恢复浏览位置…' : '加载更多'}}</button>
+    </block>
     <view class="muted footnote">页面返回前台或刷新时重新读取。已下载或缓存的图片无法远程清除。</view>
   </block>
 </view>

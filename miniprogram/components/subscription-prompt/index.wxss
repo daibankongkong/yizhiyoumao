@@ -1,16 +1,11 @@
 @import "../../styles/controls.wxss";
-.prompt { margin: var(--space-3) 0; padding: var(--space-3); border: 1rpx solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface-soft); text-align: left; }
+.prompt { margin: var(--space-3) 0; padding: var(--space-3); border-radius: var(--radius-control); background: var(--color-surface); text-align: left; }
 .heading { color: var(--color-text); font-size: var(--font-body); font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .badge { font-size: var(--font-caption); font-weight: 400; color: var(--color-success); }
 .note { margin-top: var(--space-1); color: var(--color-secondary); font-size: var(--font-caption); line-height: 1.7; }
 .error { margin-top: var(--space-2); color: var(--color-danger); font-size: var(--font-caption); line-height: 1.7; }
-.prompt .subscribe { box-sizing: border-box; width: 100%; min-height: var(--touch-target); margin: var(--space-3) 0 0; padding: 16rpx 20rpx; background: var(--color-primary-soft); color: var(--color-primary-ink); border-radius: var(--radius-control); font-size: var(--font-field); font-weight: 600; line-height: 1.6; white-space: normal; }
+.prompt .subscribe { box-sizing: border-box; width: 100%; min-height: var(--touch-target); margin: var(--space-3) 0 0; padding: 16rpx 20rpx; background: var(--color-success-soft); color: var(--color-primary-ink); border-radius: var(--radius-control); font-size: var(--font-field); font-weight: 600; line-height: 1.6; white-space: normal; }
 .prompt .subscribe.is-disabled { opacity: .6; }
-
-/* 漫画手绘公共部件 */
-.prompt{border:1px solid var(--color-text);background:var(--color-success-soft)}
-
-@import "../../styles/handdrawn-surfaces.wxss";
 
 :host { display:block; width:100%; }
 .queue-prompt { width:100%; box-sizing:border-box; margin:24rpx 0; padding:20rpx 0; border-top:1rpx solid var(--color-line); border-bottom:1rpx solid var(--color-line); }
@@ -19,3 +14,6 @@
 .queue-status { color:var(--color-primary-ink); font-size:var(--font-caption); line-height:1.7; margin-top:4rpx; }
 .queue-switch { flex:none; min-height:var(--touch-target); padding:8rpx 0 8rpx 16rpx; }
 .queue-prompt .note { margin-top:12rpx; }
+
+.subscribe::after { border: 0; }
+.queue-copy { display: flex; align-items: center; flex-wrap: wrap; gap: 8rpx 16rpx; }

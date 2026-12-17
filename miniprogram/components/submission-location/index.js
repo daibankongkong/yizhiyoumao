@@ -36,7 +36,7 @@ Component({
         const saved = this.data.value, hasSaved = validPoint(saved);
         const sameMap = hasSaved && saved.mapId === map.id && saved.mapVersion === map.version;
         if (this.data.readonly && !sameMap) throw new Error('这条标记对应的校园底图已更新，暂时无法查看原位置。请参考文字地点。');
-        this.setData({ map, places: map.id === campusMap.draft.id ? campusMap.places : [],
+        this.setData({ map, places: campusMap.matchesAtlas(map) ? campusMap.places : [],
           pendingPoint: sameMap ? Object.assign({}, saved) : null,
           notice: hasSaved && !sameMap ? '校园底图已更新，请重新点选本次发现位置。' : '' });
       } catch (error) {

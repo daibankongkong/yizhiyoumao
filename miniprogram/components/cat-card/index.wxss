@@ -1,129 +1,68 @@
 @import "../../styles/controls.wxss";
-.cat-card { border-radius: var(--radius-card); background: var(--color-surface); overflow: hidden; margin-bottom: var(--space-3); }
-.card-heading { display: flex; align-items: center; gap: var(--space-2); padding: 16rpx 24rpx; }
-.card-heading .identity, .cat-card .info { display: block; box-sizing: border-box; text-align: left; background: transparent; color: var(--color-text); padding: 0; margin: 0; border-radius: 0; line-height: 1.5; }
-.card-heading .identity { flex: 1; min-width: 0; min-height: var(--touch-target); }
-.identity::after, .info::after, .album-retry::after, .photo-retry::after { border: 0; }
-.name-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4rpx 16rpx; }
-.name { font-size: var(--font-name); font-weight: 600; color: var(--color-text); overflow-wrap: anywhere; }
-.sex { font-size: var(--font-caption); color: var(--color-caption); font-weight: 400; flex: none; }
-.place { font-size: var(--font-caption); color: var(--color-success); margin-top: var(--space-1); overflow-wrap: anywhere; }
-
-
-.photo { height: 0; padding-top: 100%; background: var(--color-surface-soft); position: relative; }
-.photo-swiper { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-.cover { display: block; width: 100%; height: 100%; }
-.photo-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--color-caption); font-size: var(--font-caption); }
-.empty-ip { width: 96rpx; height: 96rpx; border-radius: 50%; }
-.photo-hint { margin-top: var(--space-2); }
-.photo-count { position: absolute; right: 16rpx; bottom: 16rpx; padding: 8rpx 16rpx; border-radius: var(--radius-tag); background: var(--color-surface); color: var(--color-secondary); font-size: var(--font-caption); pointer-events: none; }
-.photo-toolbar { padding: 0 24rpx; }
-.album-retry, .photo-retry { box-sizing: border-box; min-height: var(--touch-target); margin: 0; line-height: 1.6; padding: 16rpx 0; font-size: var(--font-caption); color: var(--color-primary-ink); background: transparent; border-radius: var(--radius-tag); text-align: left; }
-.photo-toolbar .album-retry { width: 100%; }
-.photo-retry { margin-top: var(--space-2); padding: 16rpx 24rpx; background: var(--color-primary-soft); }
-.cat-card .info { width: 100%; padding: 20rpx 24rpx 24rpx; }
-.info-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
-.traits { color: var(--color-secondary); font-size: var(--font-field); }
-.swipe-hint { color: var(--color-caption); font-size: var(--font-caption); font-weight: 400; }
-.tags { margin-top: var(--space-2); display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.tag { display: inline-block; font-size: var(--font-caption); padding: 6rpx 14rpx; border-radius: var(--radius-tag); background: var(--color-surface-soft); color: var(--color-secondary); }
-/* 双列图鉴，保留相册 swiper、滑动与点按面板的事件边界。 */
-:host{display:block;min-width:0}.cat-card{border:var(--border-ink);border-radius:24rpx;margin-bottom:0;background:var(--color-surface)}.photo{border-bottom:var(--border-ink)}.card-heading{padding:14rpx 14rpx 4rpx;gap:4rpx;align-items:flex-start}.card-heading .identity{min-height:var(--touch-target);width:auto;flex:1}.name-row{gap:3rpx 8rpx}.name{font-size:36rpx;font-weight:800;line-height:1.3}.sex{font-size:24rpx}.place{font-size:24rpx;line-height:1.6;margin-top:8rpx;color:var(--color-secondary)}.cat-card .info{padding:8rpx 14rpx 18rpx}.info-line{gap:8rpx;display:block}.traits{font-size:24rpx;line-height:1.6}.swipe-hint{display:block;font-size:24rpx;margin-top:4rpx}.tags{gap:6rpx}.tag{font-size:24rpx;padding:4rpx 8rpx;background:var(--color-success-soft)}.photo-count{right:8rpx;bottom:8rpx;border:1px solid var(--color-text);padding:4rpx 8rpx;font-size:24rpx}.photo-empty{font-size:24rpx;padding:8rpx;line-height:1.6;text-align:center}.empty-ip{width:72rpx;height:72rpx}.photo-toolbar{padding:0 14rpx}.photo-retry{padding:8rpx;font-size:24rpx}
-
-.new-photo-label{position:absolute;top:14rpx;left:14rpx;padding:8rpx 14rpx;z-index:1;font-size:23rpx;font-weight:650;color:var(--color-text);background:var(--color-primary);border:1px solid var(--color-text);border-radius:10rpx;pointer-events:none}
-.cat-card{position:relative}
-
-@import "../../styles/handdrawn-surfaces.wxss";
-
-/* 2026-10-27：统一手绘纸卡 */
-
-.cat-card.cat-card { padding:12rpx 12rpx 0; overflow:visible; background:var(--color-surface); }
-.cat-card .photo { border:1px solid #6B725E; border-radius:12rpx 7rpx 14rpx 8rpx; overflow:hidden; background:var(--color-surface-soft); }
-.cat-card .card-heading { padding:12rpx 4rpx 4rpx; }
-.cat-card .info { padding:8rpx 4rpx 18rpx; }
-.cat-card .photo-count { background:var(--color-surface);color:var(--color-text); }
-.cat-card .new-photo-label { top:5rpx;left:22rpx;transform:rotate(-3deg); }
-.cat-card .tag { background:var(--color-success-soft); }
-.cat-card { transition:transform 180ms ease-out, box-shadow 180ms ease-out; transform-origin:center top; }
-.cat-card.is-expanded { z-index:2; }
-.cat-card.is-expanded .photo { height: min(70vw, 34vh); padding-top:0; }
-.card-stars { display:flex; gap:4rpx; margin-top:8rpx; }
-.card-star { width:26rpx; height:26rpx; }
-.card-actions { border-top:1px solid var(--color-line); padding:6rpx 4rpx 12rpx; }
-.card-actions .card-action { width:100%; min-height:var(--touch-target); margin:0; padding:10rpx 8rpx; display:flex; align-items:center; justify-content:space-between; background:transparent; color:var(--color-primary-ink); font-size:25rpx; line-height:1.5; text-align:left; }
-.card-actions .card-action::after { content:'›'; position:static; border:0; font-size:30rpx; }
-.is-expanded .card-actions { display:flex; gap:12rpx; padding:20rpx 8rpx 24rpx; border-top:0; }
-.is-expanded .card-actions .card-action { width:0; flex:1; justify-content:center; padding:16rpx 2rpx; white-space:nowrap; border:1px solid var(--color-text); background:var(--color-success-soft); border-radius:16rpx 12rpx 18rpx 10rpx; font-size:25rpx; font-weight:700; }
-.is-expanded .card-actions .card-action-upload { background:var(--color-primary); color:var(--color-text); }
-.is-expanded .card-actions .card-action::after { content:none; }
-.cat-card.is-expanded { padding:18rpx 18rpx 0; border-radius:28rpx 20rpx 26rpx 18rpx; }
-.is-expanded .card-heading { padding:22rpx 10rpx 0; }
-.is-expanded .name-row { gap:8rpx 14rpx; align-items:center; }
-.is-expanded .name { font-size:46rpx; line-height:1.3; }
-.is-expanded .sex { padding:4rpx 12rpx; background:var(--color-surface-soft); border-radius:8rpx; font-size:23rpx; }
-.is-expanded .card-stars { gap:8rpx; margin-top:12rpx; }
-.is-expanded .card-star { width:30rpx; height:30rpx; }
-.is-expanded .place { margin-top:16rpx; font-size:26rpx; font-weight:500; }
-.cat-card.is-expanded .info { padding:10rpx 10rpx 0; }
-.is-expanded .traits { font-size:24rpx; font-weight:400; }
-.is-expanded .swipe-hint { margin-top:18rpx; padding:14rpx 0; border-top:1px solid #BEC5AE; color:var(--color-primary-ink); font-size:25rpx; font-weight:600; text-align:right; }
-.is-expanded .tags { margin-top:12rpx; }
-.is-expanded .photo-count { right:12rpx; bottom:12rpx; padding:6rpx 12rpx; }
-.is-expanded .new-photo-label { top:10rpx; left:28rpx; padding:8rpx 16rpx; }
-@media (prefers-reduced-motion:reduce) { .cat-card { transition:none; } }
-
-
-.cat-card.is-expanded.hint-visible .photo { height:min(62vw,25vh); }
-
-/* 柔焦只在照片首次就绪时发生；签名更新和后台核验沿用已挂载照片。 */
-.focus-photo-wait { position:absolute; inset:0; overflow:hidden; background:#E8EDD9; pointer-events:none; opacity:1; }
-.focus-photo-haze { position:absolute; inset:-12rpx; filter:blur(18rpx); opacity:.72; }
-.focus-photo-green,.focus-photo-yellow,.focus-photo-cream { position:absolute; border-radius:50%; }
-.focus-photo-green { width:92%; height:80%; top:-12%; left:-20%; background:#BBCCA5; }
-.focus-photo-yellow { width:76%; height:72%; bottom:-14%; right:-16%; background:#EADB9C; }
-.focus-photo-cream { width:66%; height:72%; top:22%; left:27%; background:#F7F4DC; }
-.focus-photo-ready { opacity:0; }
-.focus-reveal-card.focus-motion-enabled .focus-image { position:relative; opacity:.35; filter:blur(10rpx); }
-.focus-reveal-card.focus-motion-enabled .focus-image.is-focused { opacity:1; filter:blur(0); }
-.focus-motion-enabled .focus-image { transition:filter .3s cubic-bezier(.16,1,.3,1),opacity .3s ease-out; }
-.focus-motion-enabled .focus-photo-wait { transition:opacity .3s ease-out; }
-.focus-photo-breathe .focus-photo-haze { animation:focus-photo-breathe 2.2s ease-in-out infinite; }
-@keyframes focus-photo-breathe { 0%,100% { opacity:.48; } 50% { opacity:.86; } }
-.focus-reveal-card .focus-image { filter:none; opacity:1; }
-@media (prefers-reduced-motion:reduce) { .focus-photo-breathe .focus-photo-haze { animation:none; } .focus-motion-enabled .focus-image,.focus-motion-enabled .focus-photo-wait { transition:none; } .focus-reveal-card.focus-motion-enabled .focus-image { filter:none; opacity:1; } }
-
-.cat-card.catalog-tile { padding: 8rpx 8rpx 0; overflow: hidden; background: var(--color-surface); border: 1px solid #E6DEC8; border-radius: 20rpx; }
-.catalog-tile .photo.paper-control { border: 0; border-radius: 14rpx; }
-.catalog-tile .card-heading { padding: 0; }
-.catalog-tile .card-heading .identity { display: block; width: 100%; padding: 12rpx 10rpx 16rpx; }
-.catalog-tile .name-row { display: block; flex: 0 1 auto; max-width: 100%; min-width: 0; }
-.catalog-tile .name, .catalog-tile .place { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.catalog-tile .name { font-size: 32rpx; font-weight: 750; }
-.catalog-tile .place { flex: 1; min-width: 0; margin: 4rpx 0 0; color: var(--color-caption); font-size: var(--font-caption); }
-.catalog-tile .photo-count { border-color: #E6DEC8; border-radius: 12rpx; padding: 3rpx 9rpx; }
-.catalog-tile .new-photo-label { top: 18rpx; left: 18rpx; transform: none; }
-
-.cat-card.catalog-tile { overflow:visible; padding:12rpx 12rpx 2rpx; border:var(--border-ink); border-radius:var(--journal-corners); box-shadow:var(--journal-shadow); }
-.catalog-tile .photo.paper-control { border:var(--border-ink); border-radius:22rpx 16rpx 19rpx 14rpx; }
-.catalog-tile .name-row { display:flex; align-items:baseline; justify-content:space-between; gap:8rpx; }
-.catalog-tile .name { min-width:0; font-family:var(--journal-title-font); font-size:36rpx; }
-.catalog-tile .coat { flex:none; max-width:42%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:22rpx; font-weight:400; color:var(--color-secondary); }
-.catalog-tile .photo-count { left:8rpx; right:auto; border:1px solid var(--color-line); border-radius:12rpx; }
-.place-pin { display:inline-block; width:22rpx; height:22rpx; vertical-align:middle; margin-right:5rpx; }
-
-.catalog-tile .last-seen { margin-top:4rpx; font-size:22rpx; color:var(--color-primary-ink); line-height:1.5; }
-
-.photo .tile-heart { position:absolute; right:0; top:0; z-index:2; display:flex; align-items:flex-start; justify-content:flex-end; width:44px; height:44px; margin:0; padding:8rpx; background:transparent; }
-.tile-heart image { box-sizing:border-box; width:55rpx; height:55rpx; border:var(--border-ink); border-radius:50%; padding:9rpx; background:#FFFEFA; }
-.tile-heart::after { border:0; }
-.catalog-tile .name-row { flex-wrap:nowrap; }
-.catalog-tile .last-seen { font-weight:400; }
-
-.catalog-tile .photo-count { z-index:1; pointer-events:none; }
-
-/* 手绘手账：贴纸卡片，顶部一条胶带 */
-.cat-card.catalog-tile { border: 2px solid var(--color-text); border-radius: var(--radius-note); box-shadow: var(--shadow-hard-sm); padding: 12rpx 12rpx 0; background: var(--color-surface); }
-.catalog-tile .photo.paper-control { border: 1.5px solid var(--color-text); border-radius: var(--radius-note-sm); }
-.cat-card.catalog-tile::before { content: ''; position: absolute; top: 4rpx; left: 50%; margin-left: -36rpx; width: 72rpx; height: 24rpx; background: var(--color-tape); border: 1px solid var(--color-text); transform: rotate(-3deg); z-index: 2; pointer-events: none; }
-.catalog-tile .name { font-family: var(--journal-title-font); font-weight: 800; }
-.catalog-tile .photo-count { border-radius: var(--radius-note-sm); }
+:host { display: block; min-width: 0; }
+.cat-card { min-width: 0; color: var(--color-text); }
+.photo {
+  position: relative; overflow: hidden; padding-bottom: 108%;
+  background: var(--color-surface-soft); border-radius: var(--radius-card);
+}
+.full-photo .photo { padding-bottom: 90%; }
+.photo-swiper, .photo-empty, .focus-photo-wait, .cover {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  display: block; width: 100%; height: 100%;
+}
+.photo-empty {
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  font-size: var(--font-caption); line-height: 1.5; color: var(--color-caption);
+}
+.cat-card .tile-heart {
+  display: flex; align-items: center; justify-content: center;
+  position: absolute; top: 0; right: 0;
+  margin: 0; width: max(88rpx,44px); height: max(88rpx,44px);
+  padding: 0; background: transparent; line-height: 1; color: var(--color-selected);
+}
+.heart-image { width: 36rpx; height: 36rpx; padding: 11rpx; border-radius: 50%; background: rgba(255,255,255,.94); }
+.tile-heart::after, .identity::after, .card-action::after, .album-retry::after, .photo-retry::after { border: 0; }
+.new-photo-label, .photo-count {
+  position: absolute; left: 16rpx; padding: 5rpx 13rpx; border-radius: 12rpx;
+  font-size: max(11px,21rpx); line-height: 1.35; font-weight: 600; pointer-events: none;
+}
+.new-photo-label { top: 18rpx; background: var(--color-primary); color: var(--color-on-primary); }
+.photo-count { top: auto; bottom: 16rpx; background: rgba(14,26,22,.61); color: white; font-variant-numeric: tabular-nums; }
+.card-heading .identity {
+  display: block; box-sizing: border-box; margin: 0; padding: 16rpx 3rpx 0;
+  width: 100%; min-height: 44px; background: transparent;
+  color: var(--color-text); font-size: var(--font-field); font-weight: 400;
+  text-align: left; line-height: 1.4; border-radius: 0;
+}
+.name-row, .place, .archive-link, .card-actions { display: flex; align-items: center; }
+.name-row { justify-content: space-between; gap: 12rpx; }
+.name { min-width: 0; font-size: 34rpx; font-weight: 700; }
+.name, .coat, .place-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coat { flex: none; max-width: 42%; font-size: var(--font-caption); color: var(--color-secondary); }
+.place, .last-seen { color: var(--color-caption); font-size: var(--font-caption); line-height: 1.5; margin-top: 5rpx; }
+.place-pin { flex: none; width: 25rpx; height: 25rpx; margin-right: 7rpx; }
+.last-seen { font-size: max(11px,22rpx); margin-top: 3rpx; font-variant-numeric: tabular-nums; }
+.full-photo .name { font-size: var(--font-name); }
+.full-photo .place, .is-expanded .place { font-size: var(--font-field); }
+.full-photo .place-name, .is-expanded .place-name, .full-photo .name, .is-expanded .name { white-space: normal; overflow-wrap: anywhere; }
+.is-expanded { padding: 0 32rpx 36rpx; }
+.is-expanded .photo { height: min(54vh,820rpx); padding: 0; }
+.is-expanded .identity { position: relative; padding-top: 24rpx; }
+.is-expanded .name { font-size: 42rpx; }
+.archive-link { flex: none; gap: 8rpx; color: var(--color-primary-ink); font-weight: 650; }
+.card-actions { margin-top: 26rpx; gap: 14rpx; }
+.card-actions .card-action, .photo-empty .photo-retry, .photo-toolbar .album-retry {
+  flex: 1; margin: 0; width: auto; min-height: var(--touch-target); padding: 20rpx 10rpx;
+  border-radius: var(--radius-control); line-height: 1.65; color: var(--color-primary-ink);
+  background: var(--color-surface-soft); font-size: var(--font-field); font-weight: 600;
+}
+.card-actions .card-action-upload { flex: 1; background: var(--color-selected); color: white; }
+.photo-toolbar .album-retry, .photo-empty .photo-retry { flex: none; padding: 12rpx; font-size: var(--font-caption); }
+.focus-motion-enabled .focus-photo-breathe { animation: exposure 1.5s ease-in-out infinite alternate; }
+.focus-motion-enabled .focus-image { filter: blur(10rpx); opacity: .36; transition: filter 260ms ease-out, opacity 240ms ease-out; }
+.focus-motion-enabled .is-focused { filter: none; opacity: 1; }
+@keyframes exposure { from { background: var(--color-surface-soft); } to { background: var(--color-primary-soft); } }
+@media (prefers-reduced-motion: reduce) {
+  .focus-motion-enabled .focus-photo-breathe { animation: none; }
+  .focus-motion-enabled .focus-image { transition: none; filter: none; opacity: 1; }
+}

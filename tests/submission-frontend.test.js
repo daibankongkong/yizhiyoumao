@@ -9,7 +9,8 @@ const root = path.resolve(__dirname, '..');
 function pageHarness(name, submissions, overrides = {}) {
   let page;
   const urls = [];
-  const deps = { '../../utils/submission-availability': { watchSubmissionAvailability: page => page }, '../../utils/form-validation': require('../miniprogram/utils/form-validation'),
+  const deps = {
+    ...require('./helpers/catalog-modules'), '../../utils/submission-availability': { watchSubmissionAvailability: page => page }, '../../utils/form-validation': require('../miniprogram/utils/form-validation'),
     '../../config/env': { mode: 'cloud' }, '../../services/submissions': submissions,
     '../../services/catalog': { async listCats() { return [{ _id: 'cat-1', name: '橘子' }]; } },
     '../../services/ai': { async recognize() { throw Object.assign(new Error('reserved'), { code: 'AI_NOT_CONFIGURED' }); } },

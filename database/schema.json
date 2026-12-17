@@ -893,6 +893,36 @@
           "type": "string",
           "required": false,
           "description": "最后一次审核结果通知任务 ID；与审核日志及版本绑定，仅云函数写入。旧记录可缺省。"
+        },
+        {
+          "name": "contributionSource",
+          "type": "string",
+          "required": false,
+          "description": "本人初审通过的照片来源，photos 为照片投稿，newCats 为新猫线索附图"
+        },
+        {
+          "name": "contributionReviewStatus",
+          "type": "string",
+          "required": false,
+          "description": "计榜复核状态 pending / approved / rejected / revoked。未使用复核流程的记录可缺省"
+        },
+        {
+          "name": "contributionReviewerUserId",
+          "type": "string",
+          "required": false,
+          "description": "复核决定人，与原投稿人不同，需拥有对应来源的审核权限"
+        },
+        {
+          "name": "contributionReviewedAt",
+          "type": "Date",
+          "required": false,
+          "description": "复核决定的服务端时间。计榜所属时段仍按首次公开时间计算"
+        },
+        {
+          "name": "contributionReviewLogId",
+          "type": "string",
+          "required": false,
+          "description": "计榜复核日志 ID"
         }
       ],
       "indexes": [
@@ -3067,7 +3097,7 @@
           "name": "targetType",
           "type": "string",
           "required": true,
-          "description": "photo / new_cat_report / observation / application / cat / location / timeline / announcement / user / feedback；storage_cleanup使用upload_session"
+          "description": "photo / new_cat_report / observation / application / cat / location / timeline / announcement / user / feedback / contribution；storage_cleanup使用upload_session"
         },
         {
           "name": "targetId",
@@ -3086,7 +3116,7 @@
           "name": "action",
           "type": "string",
           "required": true,
-          "description": "approve / reject / edit / publish / withdraw / assign_role / assign_permission / revoke_contribution / process_feedback / edit_cat（档案维护） / edit_location / create_timeline / edit_timeline；公告发布为 publish_announcement，targetType=announcement，ownerUserId=null"
+          "description": "approve / reject / edit / publish / withdraw / assign_role / assign_permission / confirm_contribution / decline_contribution / revoke_contribution / process_feedback / edit_cat（档案维护） / edit_location / create_timeline / edit_timeline；公告发布为 publish_announcement，targetType=announcement，ownerUserId=null"
         },
         {
           "name": "fromStatus",
@@ -3213,6 +3243,12 @@
           "type": "string",
           "required": false,
           "description": "reassign_photo 调整后猫咪编号"
+        },
+        {
+          "name": "originalReviewLogId",
+          "type": "string",
+          "required": false,
+          "description": "计榜复核所对应的原照片或新猫线索审核日志 ID"
         }
       ],
       "indexes": [
@@ -3348,6 +3384,36 @@
           "type": "string|null",
           "required": false,
           "description": "照片撤回时的同事务审计；保留原哈希凭据防止重复刷榜"
+        },
+        {
+          "name": "contributionSource",
+          "type": "string",
+          "required": false,
+          "description": "本人初审通过的照片来源，photos 为照片投稿，newCats 为新猫线索附图"
+        },
+        {
+          "name": "contributionReviewStatus",
+          "type": "string",
+          "required": false,
+          "description": "计榜复核状态 pending / approved / rejected / revoked。未使用复核流程的记录可缺省"
+        },
+        {
+          "name": "contributionReviewerUserId",
+          "type": "string",
+          "required": false,
+          "description": "复核决定人，与原投稿人不同，需拥有对应来源的审核权限"
+        },
+        {
+          "name": "contributionReviewedAt",
+          "type": "Date",
+          "required": false,
+          "description": "复核决定的服务端时间。计榜所属时段仍按首次公开时间计算"
+        },
+        {
+          "name": "contributionReviewLogId",
+          "type": "string",
+          "required": false,
+          "description": "计榜复核日志 ID"
         }
       ],
       "indexes": [

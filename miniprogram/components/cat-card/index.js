@@ -2,14 +2,23 @@ const albums = require('../../services/public-albums');
 const { createManualView } = require('../../utils/public-view');
 const { thumbnailUrl } = require('../../utils/public-photo');
 const imageKey = url => String(url || '').split('?')[0];
-const sameStars = (left, right) => left.length === right.length && left.every((value, index) => value === right[index]);
 const sameSlides = (left, right) => left.length === right.length && left.every((slide, index) => {
   const other = right[index];
   return slide.id === other.id && slide.kind === other.kind && slide.url === other.url && slide.src === other.src && slide.failed === other.failed && slide.ready === other.ready;
 });
 Component({
-  properties: { favorite: { type: Boolean, value: false }, catalogTile: { type: Boolean, value: false }, focusReveal: { type: Boolean, value: false }, motionEnabled: { type: Boolean, value: true }, cat: { type: Object, value: {}, observer(cat) { if (this._alive) this.syncCat(cat); } }, expanded: { type: Boolean, value: false }, hintVisible: { type: Boolean, value: false }, initialPhoto: { type: Object, value: null }, submissionPaused: { type: Boolean, value: false } },
-  data: { ratingStars: [false, false, false, false, false], ratingLabel: '猫友尚未评分', newPhotos: false, slides: [], current: 0, inView: false, retainPhotos: false, albumLoading: false, albumLoaded: false, albumError: '', retryingImage: '', nextCursor: null, unavailable: false },
+  properties: {
+    latestFirst: {
+      type: Boolean, value: false,
+      observer(value, oldValue) {
+        if (!this._alive || value === oldValue) return;
+        // 两个栏目可能复用同一张卡片。切换时复用相册，但回到新栏目的首图。
+        this._initialPhotoId = null;
+        this.syncSlides({ current: 0 }, { reset: true });
+      }
+    },
+    fullPhoto: { type: Boolean, value: false }, favoriting: { type: Boolean, value: false }, favorite: { type: Boolean, value: false }, catalogTile: { type: Boolean, value: false }, focusReveal: { type: Boolean, value: false }, motionEnabled: { type: Boolean, value: true }, cat: { type: Object, value: {}, observer(cat) { if (this._alive) this.syncCat(cat); } }, expanded: { type: Boolean, value: false }, initialPhoto: { type: Object, value: null }, submissionPaused: { type: Boolean, value: false } },
+  data: { newPhotos: false, slides: [], current: 0, inView: false, retainPhotos: false, albumLoading: false, albumLoaded: false, albumError: '', retryingImage: '', nextCursor: null, unavailable: false },
   lifetimes: {
     attached() {
       this._alive = true; this._pageVisible = true; this._serial = 0; this._rows = []; this._loadedPages = 0;
@@ -28,13 +37,8 @@ Component({
   methods: {
     toggleFavorite() { this.triggerEvent('favorite', { catId: this.data.cat._id }); },
     syncCat(cat) {
-      const overall = cat && cat.community && cat.community.overall;
-      const rated = typeof overall === 'number' && Number.isFinite(overall) && overall >= 0 && overall <= 5;
-      const count = rated ? Math.round(overall) : 0;
       const patch = {
-        newPhotos: !!(cat && cat.latestPhotoApprovedAt && require('../../utils/new-photos').hasNew(cat)),
-        ratingStars: [1, 2, 3, 4, 5].map(n => n <= count),
-        ratingLabel: rated ? '猫友评分 ' + overall + ' 星' : '猫友尚未评分'
+        newPhotos: !!(cat && cat.latestPhotoApprovedAt && require('../../utils/new-photos').hasNew(cat))
       };
       const id = cat && cat._id || '';
       if (id !== this._catId) {
@@ -48,7 +52,15 @@ Component({
     },
     syncSlides(patch = {}, options = {}) {
       const state = Object.assign({}, this.data, patch);
-      const selected = state.slides[state.current] || state.initialPhoto, cover = state.cat && state.cat.coverFileId;
+      const cover = state.cat && state.cat.coverFileId;
+      // cat 和 latestFirst 可能同时更新，且猫咪资料的观察器可能先触发。
+      // 首次发现换栏就对齐首图，避免先跳到旧照的新下标、马上又滑回第 0 页。
+      const switched = this._latestFirst !== undefined && this._latestFirst !== state.latestFirst;
+      this._latestFirst = state.latestFirst;
+      if (switched) this._initialPhotoId = null;
+      // 停留在首图时刷新跟随最新照片。翻页后和放大查看时，保留用户选中的那张。
+      const followFirst = switched || options.reset || (state.latestFirst && !state.expanded && state.current === 0);
+      const selected = followFirst ? null : state.slides[state.current] || state.initialPhoto;
       const slides = [], urls = new Set();
       const previous = new Map(this.data.slides.map(slide => [slide.id, slide]));
       const latest = new Map();
@@ -62,10 +74,13 @@ Component({
           && this.imageMounted(row.id, old.url) && imageKey(old.url) === imageKey(row.url);
         const url = preserve ? old.url : row.url;
         const src = state.catalogTile && !state.expanded ? thumbnailUrl(url) : url;
-        slides.push(Object.assign({}, row, { url, src, ready: !retry && !!(state.focusReveal && this._loadedImages.get(row.id) === url), failed: !retry && !!(old && old.url === url && old.failed) }));
+        // 切换栏目时封面和新照会交换位置。让原生 swiper 的页框保持原位，
+        // 仅替换页内照片，避免移动 swiper-item 后残留两张图之间的偏移。
+        slides.push(Object.assign({}, row, { slot: slides.length, url, src, ready: !retry && !!(state.focusReveal && this._loadedImages.get(row.id) === url), failed: !retry && !!(old && old.url === url && old.failed) }));
       };
       if (!state.unavailable) {
-        if (cover) add({ id: 'cover', kind: 'cover', url: cover });
+        // 公开相册已按审核通过时间倒序。最近更新中封面只在它原本的位置出现。
+        if (!state.latestFirst && cover) add({ id: 'cover', kind: 'cover', url: cover });
         this._rows.forEach(row => add({ id: row._id, kind: 'album', url: row.imageUrl }));
       }
       this._latestUrls = latest;
@@ -73,12 +88,11 @@ Component({
       if (found >= 0) this._initialPhotoId = null;
       else found = selected ? slides.findIndex(row => row.id === selected.id) : -1;
       patch.slides = slides;
-      patch.current = found >= 0 ? found : Math.min(state.current, Math.max(0, slides.length - 1));
+      patch.current = followFirst ? 0 : found >= 0 ? found : Math.min(state.current, Math.max(0, slides.length - 1));
       // 父页刷新时，内容相同便不重新跨桥发送整本相册。
       const changes = {};
       Object.keys(patch).forEach(key => {
         const same = key === 'slides' ? sameSlides(this.data.slides, patch.slides)
-          : key === 'ratingStars' ? sameStars(this.data.ratingStars, patch.ratingStars)
           : this.data[key] === patch[key];
         if (!same) changes[key] = patch[key];
       });
@@ -136,6 +150,9 @@ Component({
       if (!this.canLoad() || this._pending || (append && !this.data.nextCursor)) return;
       const serial = ++this._serial, catId = this._catId;
       const pagesToRefresh = Math.max(1, this._loadedPages);
+      // 放大后只查到之前浏览过的页。先核对照片是否仍然公开，不直接沿用旧链接。
+      const initial = this.data.latestFirst && this._initialPhotoId && this.data.initialPhoto;
+      const pageLimit = Math.max(pagesToRefresh, initial && initial.loadedPages || 1);
 
       this._pending = true; this.setData({ albumLoading: true, albumError: '' });
       try {
@@ -144,8 +161,8 @@ Component({
         if (!this._alive || !this._pageVisible || serial !== this._serial || !response) return;
         let result = response.result, refreshedPages = 1;
         let freshRows = result.items || [];
-        // 刷新已翻过的分页，避免定时核对时把用户从后面的照片拉回第一页。
-        while (!append && result.catAvailable !== false && result.nextCursor && refreshedPages < pagesToRefresh) {
+        while (!append && result.catAvailable !== false && result.nextCursor && refreshedPages < pageLimit) {
+          if (refreshedPages >= pagesToRefresh && freshRows.some(row => row && row._id === initial.id)) break;
           const next = await albums.loadPage(catId, result.nextCursor,
             () => this.canLoad() && this._serial === serial && this._catId === catId);
           if (!this._alive || !this._pageVisible || serial !== this._serial || !next) return;
@@ -236,13 +253,19 @@ Component({
     hold() {},
     quickAction(event) {
       const action = event.currentTarget.dataset.action;
-      if (!this._alive || !this._pageVisible || this.data.unavailable || !this._catId || !this.data.expanded || !['upload', 'notes', 'album'].includes(action)) return;
+      if (!this._alive || !this._pageVisible || this.data.unavailable || !this._catId || !this.data.expanded || !['upload', 'album'].includes(action)) return;
       this.triggerEvent('quickaction', { catId: this._catId, action });
+    },
+    openArchive() {
+      if (this._alive && this._pageVisible && !this.data.unavailable && this._catId) {
+        this.triggerEvent('archive', { catId: this._catId });
+      }
     },
     open() {
       if (!this._alive || !this._pageVisible || this.data.unavailable || !this._catId || Date.now() - (this._swipedAt || 0) < 250) return;
       const slide = this.data.slides[this.data.current];
       const photo = slide && !slide.failed ? { id: slide.id, kind: slide.kind, url: slide.url } : null;
+      if (photo && this.data.latestFirst && this._loadedPages > 1) photo.loadedPages = this._loadedPages;
       this.triggerEvent('open', { catId: this._catId, photo });
     },
     imageLoad(event) {

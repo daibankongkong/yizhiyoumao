@@ -6,6 +6,7 @@ const path = require('node:path');
 function harness() {
   let page;
   const deps = {
+    ...require('./helpers/catalog-modules'),
     '../../utils/submission-availability': { watchSubmissionAvailability: page => page }, '../../config/env': { mode: 'cloud' }, '../../config/routes': {},
     '../../services/catalog': {}, '../../utils/navigation': {},
     '../../utils/public-view': { REFRESH_AFTER: 25000 },
@@ -13,7 +14,7 @@ function harness() {
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../miniprogram/pages/home/index.js'), 'utf8'), {
     Page(value) { page = value; }, require(name) { return deps[name]; },
-    wx: {},
+    wx: { getStorageSync(key) { return key !== 'yzym-album-motion'; } },
     setTimeout() { return 1; }, clearTimeout() {}
   });
   page.data = { ...page.data };
@@ -41,7 +42,7 @@ test('首页隐藏时暂停照片占位动画，同时清除搜索焦点并保�
   page.onShow();
   page.focusSearch();
   assert.equal(page.data.searchFocused, true);
-  page.togglePhotoMotion();
+  assert.equal(page.data.photoMotionEnabled, false);
   page.onHide();
   assert.equal(page.data.searchFocused, false);
   assert.equal(page.data.pageVisible, false);

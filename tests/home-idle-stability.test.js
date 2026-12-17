@@ -25,6 +25,7 @@ function harness(t, loader = () => Promise.resolve(structuredClone(records))) {
   }
   const clock = { now: () => now, schedule, cancel: id => timers.delete(id) };
   const deps = {
+    ...require('./helpers/catalog-modules'),
     '../../utils/submission-availability': { watchSubmissionAvailability: page => page }, '../../config/env': { mode: 'cloud' },
     '../../config/routes': { cat_detail: '/pages/cat-detail/index' },
     '../../utils/navigation': { navigate() {} },
@@ -113,10 +114,10 @@ test('手动刷新确认档案撤回或空列表时立即更新', async t => {
   assert.equal(ids(h).includes(removed), false); assert.equal(h.page.data.expandedCat, null);
   await h.page.refreshCatalog(); assert.equal(ids(h).length, 0);
 });
-test('下拉刷新主动请求并换序，完成后结束刷新反馈', async t => {
+test('下拉刷新主动请求但维持顺序，完成后结束刷新反馈', async t => {
   const h = harness(t); await start(h); const order = ids(h);
   await h.page.onPullDownRefresh();
-  assert.equal(h.calls.length, 2); assert.notDeepEqual(ids(h), order);
+  assert.equal(h.calls.length, 2); assert.deepEqual(ids(h), order);
   assert.equal(h.stoppedPullDown(), 1); assert.equal(h.page.data.refreshing, false);
 });
 test('首次失败提供手动重试，不安排后台重试', async t => {

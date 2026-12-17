@@ -1,8 +1,6 @@
 @import "../../styles/submission.wxss";
-
-@import "../../styles/handdrawn-pages.wxss";
-
-@import "../../styles/handdrawn-surfaces.wxss";
-
-/* 2026-10-27：统一手绘纸卡 */
-.page .form-card.paper-card { padding:24rpx;background:var(--color-surface);margin-top:28rpx; }
+.appearance-fields { display: flex; gap: 20rpx; align-items: flex-start; }
+.appearance-field { min-width: 0; flex: 1; }
+.appearance-field .select-value { font-size: var(--font-field); padding: 18rpx 20rpx; }
+.submission-page .form-card + .form-card { margin-top: 36rpx; }
+@media (max-width: 350px) { .appearance-fields { display: block; } }

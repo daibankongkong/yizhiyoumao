@@ -1,4 +1,12 @@
-const { Command, matchesQuery } = require('./helpers/cloud-query');
+const { Command, matchesQuery: matchesCloudQuery } = require('./helpers/cloud-query');
+const { QuerySerializer } = require('../cloudfunctions/yzym_submissions/node_modules/@cloudbase/database/dist/commonjs/serializer/query');
+function matchesQuery(record, filter) {
+  if (filter.ownerUserId && filter.ownerUserId.operator === 'neq') {
+    const { ownerUserId, ...rest } = filter;
+    return record.ownerUserId !== QuerySerializer.encode({ownerUserId}).ownerUserId.$ne && matchesCloudQuery(record, rest);
+  }
+  return matchesCloudQuery(record, filter);
+}
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
@@ -446,7 +454,7 @@ test('待办统计按真实权限、投稿来源和当前状态统计全量，�
  const h=harness({records:{cat_photos:[...Array.from({length:35},(_,i)=>photo('p'+i)),photo('linked',owner,{newCatReportId:'report'}),photo('done',owner,{status:'approved'})],feedback:[{_id:'a',status:'pending',deletedAt:null},{_id:'b',status:'processing',deletedAt:null},{_id:'c',status:'closed',deletedAt:null}],volunteer_applications:[{_id:'app',status:'pending',isCurrent:true,deletedAt:null},{_id:'old',status:'pending',isCurrent:false,deletedAt:null}]}});
  const result=await h.call({action:'queueCounts'});assert.equal(result.ok,true);assert.equal(result.data.counts.photos,35);assert.equal(result.data.counts.feedback,2);assert.equal(result.data.counts.applications,1);assert.equal(result.data.counts.newCats,0);assert.ok(!('volunteers' in result.data.counts));
  const limited=user('limited','volunteer',['photo.review']);h.state.users.push(limited);
- const own=await h.call({action:'queueCounts'},authFor(limited));assert.deepEqual(Object.keys(own.data.counts),['photos']);
+ const own=await h.call({action:'queueCounts'},authFor(limited));assert.deepEqual(Object.keys(own.data.counts),['photos','contributions']);assert.equal(own.data.counts.contributions,0);
  const regular=await h.call({action:'queueCounts'},authFor(owner));assert.equal(regular.ok,false);
  const failure=harness({failCount:'cat_photos'});assert.equal((await failure.call({action:'queueCounts'})).data.counts.photos,null);
 });
@@ -466,4 +474,136 @@ test('投稿人未设置昵称、账号注销或不属于本小程序时使用�
  const sender=h.state.users.find(u=>u._id===owner._id);sender.nickname='不可展示';sender.deletedAt=new Date();assert.equal((await h.call({action:'listQueue',type:'photos'})).data.items[0].authorName,'校园观察者');
  sender.deletedAt=null;sender.appId='other-app';assert.equal((await h.call({action:'listQueue',type:'photos'})).data.items[0].authorName,'校园观察者');
  sender.appId=owner.appId;assert.equal((await h.call({action:'listQueue',type:'photos'},authFor(owner))).code,'FORBIDDEN');
+});
+
+async function selfApproved(source = 'photos', requested = true) {
+  const sender = user('sender', 'volunteer', ['photo.review', 'newCat.review']);
+  const photoOnly = user('photo-only', 'volunteer', ['photo.review']);
+  const reportOnly = user('report-only', 'volunteer', ['newCat.review']);
+  const records = source === 'photos' ? { cat_photos: [photo('photo-one', sender)] } : newCatRecords(sender);
+  records.users = [reviewer, sender, photoOnly, reportOnly, owner];
+  const h = harness({ records }), submitter = authFor(sender);
+  const approve = source === 'photos' ? reviewPhoto : reviewNew;
+  const approval = await h.call(approve({ isValidContribution: requested, reviewerUserId: reviewer._id, eligible: true }), submitter);
+  assert.equal(approval.ok, true, approval.message);
+  const id = h.state.cat_photos[0]._id;
+  const authorized = authFor(source === 'photos' ? photoOnly : reportOnly);
+  const unauthorized = authFor(source === 'photos' ? reportOnly : photoOnly);
+  const read = (action, actor = authorized) => h.call({action, type:'contributions', id}, actor);
+  async function decision(actor = authorized) {
+    const preview = await read('reviewImage', actor);
+    assert.equal(preview.ok, true, preview.message);
+    assert.ok(preview.data.previewToken);
+    return { action:'reviewContribution', id, expectedVersion:1, decision:'approved', reason:'', safetyConfirmed:true,
+      requestKey:'verify-contribution', previewToken:preview.data.previewToken };
+  }
+  return { ...h, id, submitter, authorized, unauthorized, read, decision, approval:approval.data };
+}
+
+test('本人照片与新猫初始照片先公开，复核按来源验权，计榜沿用原时间且不重复公开', async () => {
+  for (const source of ['photos', 'newCats']) {
+    const h = await selfApproved(source), photo = clone(h.state.cat_photos[0]), claim = clone(h.state.contribution_events[0]);
+    assert.equal(h.approval.contributionReviewStatus, 'pending');
+    assert.equal(photo.status, 'approved'); assert.ok(photo.publicFileId);
+    assert.equal(photo.isValidContribution, false); assert.equal(claim.eligible, false);
+    assert.equal(claim.contributionReviewStatus, 'pending');
+    const timeline = clone(h.state.cat_timeline), cats = clone(h.state.cats);
+    for (const actor of [h.submitter, h.unauthorized, h.authorized]) {
+      const count = actor === h.authorized ? 1 : 0;
+      assert.equal((await h.read('queueCounts', actor)).data.counts.contributions, count);
+      assert.equal((await h.read('listQueue', actor)).data.items.length, count);
+    }
+    for (const action of ['getReview','reviewImage']) {
+      assert.equal((await h.read(action, h.submitter)).code, 'SELF_REVIEW_FORBIDDEN');
+      assert.equal((await h.read(action, h.unauthorized)).code, 'FORBIDDEN');
+      assert.equal((await h.read(action, authFor(owner))).code, 'FORBIDDEN');
+    }
+    const detail = (await h.read('getReview')).data;
+    assert.equal(detail.hasPhoto, true); assert.equal(detail.id, h.id);
+    assert.equal(detail.contributionReviewStatus,'pending');
+    assert.ok(!JSON.stringify(detail).includes('cloud://'));
+    const event = await h.decision();
+    const [first, retry] = await Promise.all([h.call(event,h.authorized), h.call(event,h.authorized)]);
+    assert.equal(first.ok, true, first.message); assert.deepEqual(first, retry);
+    assert.equal((await h.call({...event, decision:'rejected', reason:'改判'},h.authorized)).code,'REQUEST_KEY_REUSED');
+    assert.equal((await h.call({...event, requestKey:'another-request'},h.authorized)).code,'CONTRIBUTION_UNAVAILABLE');
+    const after = h.state.cat_photos[0], counted = h.state.contribution_events[0], log = h.state.review_logs[1];
+    assert.equal(after.isValidContribution, true); assert.equal(after.status,'approved'); assert.equal(counted.eligible, true);
+    assert.equal(after.reviewerUserId,h.submitter.user._id); assert.equal(counted.contributionReviewerUserId,h.authorized.user._id);
+    assert.equal(after.contributionReviewLogId,log._id); assert.equal(log.originalReviewLogId,claim.reviewLogId);
+    assert.equal(log.action,'confirm_contribution'); assert.equal(log.targetType,'contribution');
+    assert.equal(after.publicFileId,photo.publicFileId); assert.deepEqual(after.approvedAt,photo.approvedAt);
+    assert.deepEqual(counted.approvedAt,claim.approvedAt); assert.equal(counted._id,claim._id);
+    assert.equal(h.state.contribution_events.length,1); assert.equal(h.state.review_logs.length,2);
+    assert.deepEqual(h.state.cat_timeline,timeline); assert.deepEqual(h.state.cats,cats); assert.equal(h.uploaded.length,1);
+    assert.equal((await h.read('listQueue')).data.items.length,0);
+  }
+});
+
+test('禁止本人、无权限、盲复核和跨账号复用照片凭据，事务失败保留复核待办', async () => {
+  const h = await selfApproved(), event = await h.decision();
+  assert.equal((await h.call(event,h.submitter)).code,'SELF_REVIEW_FORBIDDEN');
+  assert.equal((await h.call(event,h.unauthorized)).code,'FORBIDDEN');
+  assert.equal((await h.call(event)).code,'IMAGE_CHANGED');
+  for (const [patch, code] of [[{previewToken:''},'INVALID_ARGUMENT'], [{previewToken:'a'.repeat(64)},'IMAGE_CHANGED'],
+    [{safetyConfirmed:false},'SAFETY_CONFIRMATION_REQUIRED'], [{expectedVersion:2},'REVIEW_CONFLICT'], [{decision:'rejected'},'INVALID_ARGUMENT']]) {
+    assert.equal((await h.call({...event,...patch},h.authorized)).code,code);
+  }
+  h.failCommit();
+  assert.equal((await h.call(event,h.authorized)).ok,false);
+  h.state.users.find(row=>row._id===h.authorized.user._id).permissions=[];
+  assert.equal((await h.call(event,h.authorized)).code,'FORBIDDEN');
+  assert.equal(h.state.review_logs.length,1); assert.equal(h.state.cat_photos[0].contributionReviewStatus,'pending');
+  assert.equal(h.state.contribution_events[0].eligible,false);
+  const fresh = await h.decision(reviewerAuth);
+  h.state.cat_photos[0].description='已变化';
+  assert.equal((await h.call(fresh)).code,'IMAGE_CHANGED');
+});
+
+test('不计榜须留理由，首次未选有效照片、重复图、凭据失效或历史记录均无法追加计榜', async () => {
+  const h = await selfApproved();
+  const decline = { ...await h.decision(), decision:'rejected', reason:'同一场景的重复照片', eligible:true };
+  assert.equal((await h.call(decline,h.authorized)).ok,true);
+  assert.equal(h.state.cat_photos[0].status,'approved'); assert.ok(h.state.cat_photos[0].publicFileId);
+  assert.equal(h.state.contribution_events[0].eligible,false); assert.equal(h.state.review_logs[1].reason,decline.reason);
+  assert.equal(h.state.review_logs[1].action,'decline_contribution');
+  assert.equal((await h.read('listQueue')).data.items.length,0);
+  const excluded = await selfApproved('photos',false);
+  assert.equal((await excluded.read('getReview')).code,'CONTRIBUTION_UNAVAILABLE');
+  const duplicate = await selfApproved();
+  const repeated = photo('photo-two',owner); duplicate.state.cat_photos.push(repeated); duplicate.objects.set(repeated.privateFileId,imageBytes());
+  const second = await duplicate.call(reviewPhoto({id:'photo-two',requestKey:'second-photo-key'}));
+  assert.equal(second.data.duplicateOfPhotoId,duplicate.id); assert.equal(second.data.isValidContribution,false);
+  assert.equal(duplicate.state.contribution_events.length,1); assert.equal(duplicate.state.contribution_events[0].eligible,false);
+  assert.equal((await duplicate.call({action:'reviewImage',type:'contributions',id:'photo-two'},duplicate.authorized)).code,'CONTRIBUTION_UNAVAILABLE');
+  for (const mutate of [
+    state=>{ state.contribution_events[0].revokedAt=new Date(); },
+    state=>{ state.contribution_events[0].photoId='other-id'; },
+    state=>{ delete state.cat_photos[0].contributionReviewStatus; },
+    state=>{ state.cat_photos[0].duplicateOfPhotoId='duplicate'; },
+    state=>{ state.review_logs[0].operatorUserId=reviewer._id; },
+    state=>{ state.new_cat_reports[0].initialPhotoId='wrong-id'; }
+  ]) {
+    const unsafe=await selfApproved('newCats'), attempt=await unsafe.decision();
+    mutate(unsafe.state);
+    assert.equal((await unsafe.call(attempt,unsafe.authorized)).ok,false);
+    assert.equal(unsafe.state.contribution_events[0].eligible,false);
+    assert.equal(unsafe.state.review_logs.length,1);
+  }
+});
+
+test('计榜前后撤回均从待办及榜单移除，旧复核请求无法重新计入', async () => {
+  const { createContentWithdrawals } = require('../cloudfunctions/yzym_volunteerGateway/lib/content-withdrawals');
+  for (const confirmed of [true,false]) {
+    const h=await selfApproved(), event=await h.decision();
+    if (confirmed) assert.equal((await h.call(event,h.authorized)).ok,true);
+    const withdrawals=createContentWithdrawals(h.runtime);
+    await withdrawals.handle({action:'withdrawPublishedContent',type:'photos',id:h.id,expectedVersion:h.state.cat_photos[0].reviewVersion,
+      requestKey:'withdraw-contribution',safetyConfirmed:true,reason:'撤回照片'},reviewerAuth);
+    assert.equal((await h.read('listQueue')).data.items.length,0);
+    assert.equal((await h.call({...event,requestKey:'retry-verify'},h.authorized)).code,'CONTRIBUTION_UNAVAILABLE');
+    assert.equal(h.state.cat_photos[0].status,'withdrawn');
+    assert.equal(h.state.contribution_events[0].eligible,false); assert.ok(h.state.contribution_events[0].revokedAt);
+    assert.equal(h.state.contribution_events[0].contributionReviewStatus,'revoked');
+  }
 });

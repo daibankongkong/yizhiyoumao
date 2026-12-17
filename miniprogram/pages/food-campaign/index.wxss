@@ -1,64 +1,57 @@
-@import "../../styles/handdrawn-pages.wxss";
-@import "../../styles/handdrawn-surfaces.wxss";
-
 .food-campaign-page { padding: 24rpx 32rpx calc(240rpx + env(safe-area-inset-bottom)); }
-.campaign-hero { background: var(--color-primary); padding: 28rpx 28rpx 0; overflow: hidden; }
-.hero-top { display: flex; align-items: center; justify-content: flex-end; }
-.phase-label { padding: 6rpx 12rpx; background: var(--color-bg); font-size: 24rpx; line-height: 1.5; flex-shrink: 0; }
-.campaign-title { margin-top: 32rpx; font-size: 58rpx; line-height: 1.35; letter-spacing: -1rpx; font-weight: 850; }
-.title-highlight { color: var(--color-primary-ink); }
-.campaign-intro { font-size: 25rpx; line-height: 1.7; margin-top: 18rpx; }
-.hero-scene { display: flex; align-items: center; margin-top: 18rpx; min-height: 210rpx; }
-.reward-copy { flex: 1; min-width: 0; padding: 12rpx 0; }
-.reward-name { font-size: 34rpx; font-weight: 800; line-height: 1.5; }
-.reward-spec { font-size: 24rpx; margin-top: 6rpx; line-height: 1.6; }
-.reward-note { max-width: 300rpx; font-size: 24rpx; line-height: 1.7; margin-top: 18rpx; color: var(--color-primary-ink); }
-.campaign-ip { display: block; flex: none; width: 248rpx; height: 228rpx; margin-right: -12rpx; }
-.campaign-period { border-top: 1px solid var(--color-text); margin-top: 8rpx; padding: 18rpx 0 20rpx; font-size: 24rpx; line-height: 1.6; }
-.stock-strip { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 30rpx 4rpx; border-bottom: 1px solid #C2C8AD; }
-.stock-title { font-size: 28rpx; font-weight: 750; line-height: 1.5; }
+.food-campaign-page { overflow-wrap: anywhere; }
+.hero-scene { display: flex; align-items: center; gap: 20rpx; }
+.campaign-copy { flex: 1; min-width: 0; }
+.campaign-title { font-size: var(--font-title); line-height: 1.35; letter-spacing: -1rpx; font-weight: 700; }
+.phase-label { display: inline-block; margin-top: 18rpx; padding: 6rpx 16rpx; background: var(--color-primary-soft); color: var(--color-text); font-size: 25rpx; line-height: 1.5; border-radius: 14rpx; }
+.campaign-ip { display: block; flex: none; width: 230rpx; height: 204rpx; }
+.campaign-period { margin: 14rpx 0 24rpx; font-size: var(--font-field); color: var(--color-secondary); }
+.reward-copy { padding: 24rpx 26rpx; background: var(--color-surface); border-radius: var(--radius-card); }
+.reward-name { font-size: var(--font-section); font-weight: 650; }
+.reward-spec { font-size: 26rpx; margin-top: 6rpx; line-height: 1.7; color: var(--color-secondary); white-space: pre-wrap; }
+.progress-card, .reward-ticket, .preview-states { border-radius: var(--radius-card); }
+.stock-strip { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 30rpx 4rpx; border-bottom: 1px solid var(--color-line); }
+.stock-title { font-size: 28rpx; font-weight: 650; line-height: 1.5; }
 .stock-note { color: var(--color-caption); font-size: 24rpx; line-height: 1.7; margin-top: 6rpx; }
 .stock-value,.stock-pending { flex: none; color: var(--color-primary-ink); }
 .stock-pending { font-size: 28rpx; font-weight: 700; }
-.stock-number { font-size: 48rpx; line-height: 1.2; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stock-number { font-size: 48rpx; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stock-unit { font-size: 24rpx; }
 .section-heading { margin-top: 36rpx; }
 .food-campaign-page .section-title { margin: 0; font-size: 32rpx; line-height: 1.5; }
 .participation-steps { display: flex; margin: 24rpx 0 36rpx; }
 .participation-step { flex: 1; min-width: 0; }
 .step-top { display: flex; align-items: center; height: 46rpx; margin-bottom: 16rpx; }
-.step-number { flex: none; display: flex; align-items: center; justify-content: center; width: 44rpx; height: 44rpx; border: 1.5px solid var(--color-text); border-radius: 50%; background: var(--color-surface); font-size: 24rpx; font-weight: 700; }
-.step-line { flex: 1; border-top: 1px dashed #8A927C; margin: 0 16rpx; }
+.step-number { flex: none; display: flex; align-items: center; justify-content: center; width: 44rpx; height: 44rpx; border-radius: 50%; background: var(--color-surface); font-size: 24rpx; font-weight: 700; }
+.step-line { flex: 1; border-top: 1px solid var(--color-line); margin: 0 16rpx; }
 .step-current .step-number { background: var(--color-primary); }
 .step-done .step-number { background: var(--color-selected); color: var(--color-on-selected); }
-.step-title { font-size: 27rpx; line-height: 1.5; font-weight: 750; }
+.step-title { font-size: 27rpx; line-height: 1.5; font-weight: 650; }
 .step-note { font-size: 24rpx; line-height: 1.6; color: var(--color-caption); margin-top: 6rpx; padding-right: 8rpx; }
 .progress-card { padding: 24rpx 28rpx 28rpx; background: var(--color-success-soft); }
 .progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
 .food-campaign-page .text-action { width: auto; min-height: var(--touch-target); margin: 0 -8rpx 0 0; padding: 10rpx 8rpx; font-size: 24rpx; background: transparent; color: var(--color-primary-ink); line-height: 1.7; white-space: nowrap; }
-.text-action text { margin-left: 10rpx; }
-.progress-title { margin-top: 12rpx; font-size: 30rpx; font-weight: 750; line-height: 1.6; }
+.progress-title { margin-top: 12rpx; font-size: 30rpx; font-weight: 650; line-height: 1.6; }
 .progress-note { margin-top: 10rpx; font-size: 26rpx; line-height: 1.8; color: var(--color-primary-ink); }
-.progress-footnote { border-top: 1px solid #B9C5A3; margin-top: 20rpx; padding-top: 18rpx; font-size: 24rpx; line-height: 1.8; color: var(--color-primary-ink); }
+.progress-footnote { border-top: 1px solid rgba(18,88,71,.16); margin-top: 20rpx; padding-top: 18rpx; font-size: 24rpx; line-height: 1.8; color: var(--color-primary-ink); }
 .pickup-information { margin-top:36rpx; }
-.pickup-information .muted { margin-top:12rpx; white-space:pre-wrap; }
+.pickup-information .muted { margin-top:12rpx; white-space:pre-wrap; font-size: 28rpx; color: var(--color-secondary); }
 .progress-warning { background: var(--color-danger-soft); }
 .progress-warning .progress-note { color: var(--color-danger); }
 .reward-ticket { margin-top: 28rpx; padding: 28rpx; background: var(--color-surface); }
 .ticket-heading { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
-.ticket-title { font-size: 32rpx; font-weight: 800; }
+.ticket-title { font-size: 32rpx; font-weight: 700; }
 .ticket-status { font-size: 24rpx; padding: 6rpx 12rpx; color: var(--color-success); background: var(--color-success-soft); }
 .ticket-reward { margin-top: 24rpx; font-size: 28rpx; font-weight: 650; }
 .ticket-code-caption { margin-top: 28rpx; font-size: 24rpx; color: var(--color-caption); text-align: center; }
-.ticket-code { margin: 8rpx 0 24rpx; text-align: center; font-size: 50rpx; font-weight: 800; letter-spacing: 4rpx; line-height: 1.5; color: var(--color-primary-ink); }
-.ticket-divider { border-top: 1px dashed var(--color-text); margin: 24rpx 0; }
+.ticket-code { margin: 8rpx 0 24rpx; text-align: center; font-size: 50rpx; font-weight: 700; letter-spacing: 4rpx; line-height: 1.5; color: var(--color-primary-ink); }
+.ticket-divider { border-top: 1px dashed var(--color-line); margin: 24rpx 0; }
 .ticket-detail { display: flex; gap: 20rpx; font-size: 26rpx; line-height: 1.8; }
 .ticket-detail text:first-child { flex: none; color: var(--color-caption); }
 .ticket-note { font-size: 24rpx; line-height: 1.8; color: var(--color-caption); margin-top: 18rpx; }
-.rules-section { margin-top: 36rpx; border-bottom: 1px solid #C2C8AD; padding-bottom: 24rpx; }
-.food-campaign-page .rules-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; width: 100%; margin: 0; padding: 10rpx 0; min-height: var(--touch-target); background: transparent; color: var(--color-text); text-align: left; font-size: 32rpx; font-weight: 750; line-height: 1.5; }
+.rules-section { margin-top: 36rpx; border-bottom: 1px solid var(--color-line); padding-bottom: 24rpx; }
+.food-campaign-page .rules-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; width: 100%; margin: 0; padding: 10rpx 0; min-height: var(--touch-target); background: transparent; color: var(--color-text); text-align: left; font-size: 32rpx; font-weight: 650; line-height: 1.5; }
 .rules-toggle-note { font-size: 24rpx; font-weight: 500; color: var(--color-primary-ink); white-space: nowrap; }
-.rules-chevron { display: inline-block; margin-left: 14rpx; font-size: 32rpx; min-width: 28rpx; text-align: center; }
 .rules-summary { font-size: 24rpx; line-height: 1.8; color: var(--color-caption); margin-top: 6rpx; }
 .rule-item { margin-top: 26rpx; }
 .rule-title { font-size: 28rpx; font-weight: 700; line-height: 1.6; }
@@ -66,16 +59,14 @@
 .pickup-rule { margin-top: 24rpx; }
 .campaign-footer { margin-top: 28rpx; color: var(--color-caption); font-size: 24rpx; line-height: 1.8; text-align: center; }
 .food-campaign-page .daily-upload-link { width: auto; min-height: var(--touch-target); margin: 8rpx auto 0; padding: 10rpx 24rpx; background: transparent; color: var(--color-primary-ink); font-size: 26rpx; line-height: 1.8; }
-.daily-upload-link text { margin-left: 12rpx; }
-.campaign-bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14rpx 32rpx calc(20rpx + env(safe-area-inset-bottom)); border-top: 1px solid #C2C8AD; background: var(--color-bg); z-index: 10; }
+.campaign-bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14rpx 32rpx calc(20rpx + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-line); background: var(--color-surface); z-index: 10; }
 .bottom-content { width: 100%; }
 .bottom-note { font-size: 24rpx; line-height: 1.6; color: var(--color-caption); text-align: center; margin-bottom: 12rpx; }
-.food-campaign-page .campaign-primary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: max(96rpx, var(--touch-target)); margin: 0; padding: 20rpx 24rpx; background: var(--color-primary); color: var(--color-text); font-size: 30rpx; line-height: 1.6; font-weight: 750; }
+.food-campaign-page .campaign-primary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: max(96rpx, var(--touch-target)); margin: 0; padding: 20rpx 24rpx; background: var(--color-selected); color: var(--color-on-selected); font-size: 30rpx; line-height: 1.6; font-weight: 650; }
 .food-campaign-page .campaign-primary.is-disabled { background: var(--color-disabled); color: var(--color-caption); }
-.primary-arrow { font-size: 36rpx; margin-left: 20rpx; }
 .preview-states { background: var(--color-surface); margin-top: 28rpx; padding: 24rpx; }
 .preview-states-title { font-size: 26rpx; font-weight: 700; margin-bottom: 12rpx; }
 .preview-state-options { display: flex; flex-wrap: wrap; gap: 12rpx; }
-.food-campaign-page .preview-state { width: auto; min-height: var(--touch-target); margin: 0; padding: 12rpx 18rpx; border: 1px solid var(--color-text); background: var(--color-bg); color: var(--color-text); font-size: 24rpx; line-height: 1.8; }
+.food-campaign-page .preview-state { width: auto; min-height: var(--touch-target); margin: 0; padding: 12rpx 18rpx; background: var(--color-bg); color: var(--color-text); font-size: 24rpx; line-height: 1.8; }
 .food-campaign-page .preview-state-selected { background: var(--color-selected); color: var(--color-on-selected); }
 @media (min-width: 600px) { .food-campaign-page { max-width: 820rpx; margin: 0 auto; } .bottom-content { max-width: 756rpx; margin: 0 auto; } }

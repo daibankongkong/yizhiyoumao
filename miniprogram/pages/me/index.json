@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "我的",
-  "navigationBarBackgroundColor": "#FFF9E9",
+  "navigationBarBackgroundColor": "#FFE194",
   "navigationBarTextStyle": "black",
   "usingComponents": {
     "profile-editor": "/components/profile-editor/index"

@@ -1,20 +1,20 @@
 <view class="location-option">
   <block wx:if="{{!readonly}}">
-    <checkbox-group bindchange="toggle"><label class="option-label"><checkbox class="option-checkbox" value="map" checked="{{enabled}}" disabled="{{disabled}}" color="#407659" /><text>在校园地图上标记<text class="optional">选填</text></text></label></checkbox-group>
+    <checkbox-group bindchange="toggle"><label class="option-label"><checkbox class="option-checkbox" value="map" checked="{{enabled}}" disabled="{{disabled}}" color="#125847" /><text>在校园地图上标记<text class="optional">选填</text></text></label></checkbox-group>
     <view class="option-note">手动点选本次发现位置，供志愿者审核参考。</view>
-    <view wx:if="{{value}}" class="saved-row"><text class="saved-text">已标记发现位置</text><button class="ui-pressable map-action paper-control" disabled="{{disabled}}" bindtap="openMap" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">重新标记</button></view>
+    <view wx:if="{{value}}" class="saved-row"><text class="saved-text">已标记发现位置</text><button class="ui-pressable map-action" disabled="{{disabled}}" bindtap="openMap" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">重新标记</button></view>
   </block>
-  <button wx:elif="{{value}}" class="ui-pressable map-action view-action paper-control" disabled="{{disabled}}" bindtap="openMap" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">查看投稿的地图标记</button>
+  <button wx:elif="{{value}}" class="ui-pressable map-action view-action" disabled="{{disabled}}" bindtap="openMap" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">查看投稿的地图标记</button>
 </view>
 <view wx:if="{{open}}" class="overlay" catchtouchmove="stay">
-  <view class="panel ui-panel-enter paper-panel" role="dialog" aria-label="{{readonly ? '投稿地图标记' : '标记发现位置'}}">
-    <view class="panel-header"><view class="panel-title">{{readonly ? '投稿地图标记' : '标记发现位置'}}</view><button class="ui-pressable map-action close paper-control" bindtap="cancel" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{readonly ? '关闭' : '取消'}}</button></view>
+  <view class="panel ui-panel-enter" role="dialog" aria-label="{{readonly ? '投稿地图标记' : '标记发现位置'}}">
+    <view class="panel-header"><view class="panel-title">{{readonly ? '投稿地图标记' : '标记发现位置'}}</view><button class="ui-pressable map-action close" bindtap="cancel" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{readonly ? '关闭' : '取消'}}</button></view>
     <view class="panel-note">{{readonly ? '用户提供的位置仅供审核参考。' : '点一下发现猫咪的位置，可拖动和双指缩放地图。'}}</view>
     <view wx:if="{{loading}}" class="map-state">正在读取校园地图…</view>
-    <view wx:elif="{{error}}" class="map-state"><view class="map-error">{{error}}</view><button class="ui-pressable map-action paper-control" bindtap="loadMap" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">重新读取地图</button></view>
+    <view wx:elif="{{error}}" class="map-state"><view class="map-error">{{error}}</view><button class="ui-pressable map-action" bindtap="loadMap" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">重新读取地图</button></view>
     <view wx:elif="{{map}}" class="map-area"><campus-map-board id="discovery-board" map="{{map}}" places="{{places}}" point="{{pendingPoint}}" picker="{{true}}" hide-reset="{{true}}" point-label="发现位置" disabled="{{readonly || disabled}}" bind:point="point" bind:imageerror="imageError" /></view>
     <view wx:if="{{notice}}" class="selection-note">{{notice}}</view>
-    <view wx:elif="{{map && !error && !loading}}" class="selection-row"><text class="selection-note">{{pendingPoint ? '已选中发现位置' : '请在地图上点选一个位置'}}</text><button class="ui-pressable map-action paper-control" bindtap="reset" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">复位地图</button></view>
-    <button wx:if="{{!readonly}}" class="ui-pressable confirm-button {{loading || error || !pendingPoint ? 'is-disabled' : ''}} paper-control" disabled="{{disabled || loading || !!error || !pendingPoint}}" bindtap="confirm" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">确认这个位置</button>
+    <view wx:elif="{{map && !error && !loading}}" class="selection-row"><text class="selection-note">{{pendingPoint ? '已选中发现位置' : '请在地图上点选一个位置'}}</text><button class="ui-pressable map-action" bindtap="reset" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">复位地图</button></view>
+    <button wx:if="{{!readonly}}" class="ui-pressable confirm-button {{loading || error || !pendingPoint ? 'is-disabled' : ''}}" disabled="{{disabled || loading || !!error || !pendingPoint}}" bindtap="confirm" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">确认这个位置</button>
   </view>
 </view>

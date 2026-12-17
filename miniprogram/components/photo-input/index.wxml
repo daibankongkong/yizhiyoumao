@@ -1,19 +1,34 @@
 <view class="photo-block">
-  <image wx:if="{{path}}" class="selected-photo paper-control" src="{{path}}" mode="aspectFit" bindtap="preview" aria-label="已选择的照片，点击查看完整图片" />
-  <button wx:else class="ui-pressable choose-photo {{busy ? 'is-disabled' : ''}} paper-control" loading="{{busy}}" disabled="{{busy}}" bindtap="choose" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">
-    <image class="photo-ip" src="{{journal ? '/assets/journal/camera.png' : '/assets/ip/photo-v1.png'}}" mode="aspectFit" aria-hidden="true" />
-    <view>{{busy ? statusText : (optional ? '添加一张照片（选填）' : '选择一张猫咪照片')}}</view>
-    <view class="photo-note">相册或拍摄 · 一次一张</view>
+  <image wx:if="{{path}}" class="selected-photo" src="{{path}}" mode="aspectFit" bindtap="preview" aria-label="已选择的照片，点击查看完整图片" />
+  <button wx:else class="ui-pressable choose-photo {{busy ? 'is-disabled' : ''}}" loading="{{busy}}" disabled="{{busy}}" bindtap="choose" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">
+    <view class="photo-invite">
+      <view class="photo-title">{{busy ? statusText : (optional ? '添加一张照片（选填）' : '选择一张猫咪照片')}}</view>
+      <view class="photo-note">从相册选择，或拍一张</view>
+      <view wx:if="{{!busy}}" class="choose-label" aria-hidden="true">选照片<view class="choose-arrow"></view></view>
+    </view>
+    <image class="photo-ip" src="/assets/ip/photo-v1.png" mode="aspectFit" aria-hidden="true" />
   </button>
   <view wx:if="{{path && !error && (busy || uploaded)}}" class="upload-steps" aria-label="{{statusText}}">
     <view class="upload-step {{uploadStep > 0 ? 'step-done' : 'step-current'}}"><view class="step-dot"></view><text>准备照片</text></view>
     <view class="step-connector {{uploadStep > 0 ? 'connector-done' : ''}}"></view>
-    <view class="upload-step {{uploadStep > 1 ? 'step-done' : (uploadStep === 1 ? 'step-current' : '')}}"><view class="step-dot"></view><text>传输照片</text></view>
+    <view class="upload-step {{uploadStep > 1 ? 'step-done' : (uploadStep === 1 ? 'step-current' : '')}}">
+      <view class="step-dot"></view>
+      <text>传输照片</text>
+    </view>
     <view class="step-connector {{uploadStep > 1 ? 'connector-done' : ''}}"></view>
-    <view class="upload-step {{uploadStep === 3 ? 'step-done' : (uploadStep === 2 ? 'step-current' : '')}}"><view class="step-dot"></view><text>{{uploadStep === 3 ? '上传完成' : '确认上传'}}</text></view>
+    <view class="upload-step {{uploadStep === 3 ? 'step-done' : (uploadStep === 2 ? 'step-current' : '')}}">
+      <view class="step-dot"></view>
+      <text>{{uploadStep === 3 ? '上传完成' : '确认上传'}}</text>
+    </view>
   </view>
   <view wx:if="{{path && busy && !uploaded && !error}}" class="upload-help">上传期间也可以继续填写资料。</view>
-  <view wx:if="{{path && busy && stage === 'uploading'}}" class="upload-progress"><progress percent="{{progress}}" stroke-width="4" border-radius="4" activeColor="#407659" backgroundColor="#E3EBD0" aria-label="照片传输进度 {{progress}}%" /></view>
-  <view wx:if="{{path}}" class="photo-actions"><text class="upload-state {{error ? 'has-error' : ''}}" aria-live="polite">{{statusText}}</text><button class="ui-pressable change paper-control" disabled="{{busy}}" bindtap="choose" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{error ? '重新选择' : '更换'}}</button><button wx:if="{{optional}}" class="ui-pressable remove paper-control" disabled="{{busy}}" bindtap="remove" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">移除</button></view>
+  <view wx:if="{{path && busy && stage === 'uploading'}}" class="upload-progress">
+    <progress percent="{{progress}}" stroke-width="4" border-radius="4" activeColor="#125847" backgroundColor="#E1F1E9" aria-label="照片传输进度 {{progress}}%" />
+  </view>
+  <view wx:if="{{path}}" class="photo-actions">
+    <text class="upload-state {{error ? 'has-error' : ''}}" aria-live="polite">{{statusText}}</text>
+    <button class="ui-pressable change" disabled="{{busy}}" bindtap="choose" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{error ? '重新选择' : '更换'}}</button>
+    <button wx:if="{{optional}}" class="ui-pressable remove" disabled="{{busy}}" bindtap="remove" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">移除</button>
+  </view>
   <view wx:if="{{error}}" class="photo-error">{{error}}</view>
 </view>

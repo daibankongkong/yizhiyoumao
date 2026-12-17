@@ -21,6 +21,6 @@
     <button wx:if="{{nextCursor}}" class="more" loading="{{loadingMore}}" disabled="{{loadingMore}}" bindtap="more">{{loadingMore ? '正在加载…' : '加载更多'}}</button>
     <view wx:elif="{{!recordId && records.length}}" class="end-note">已显示目前可查看的全部记录</view>
   </block>
-  <button wx:if="{{recordId}}" class="ui-pressable secondary paper-control records-back" bindtap="showAllUploads" hover-class="ui-pressed">查看我的记录</button>
+  <button wx:if="{{recordId}}" class="ui-pressable secondary records-back" bindtap="showAllUploads" hover-class="ui-pressed">查看我的记录</button>
 </view>
 <private-photo-viewer src="{{privatePreviewPath}}" bind:close="closePrivatePreview" />

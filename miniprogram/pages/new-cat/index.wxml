@@ -1,2 +1,77 @@
-<view class="page submission-page"><view wx:if="{{demo}}" class="preview-note">演示模式无法上传或提交。</view><view wx:if="{{success}}" class="success-card paper-card"><view class="success-mark" aria-hidden="true"><view class="success-check"></view></view><view class="success-title">新猫线索已记下</view><view class="success-note">等待志愿者核对，确认后建档或归入已有猫咪。</view><subscription-prompt wx:if="{{submittedRecordId}}" record-type="newCats" record-id="{{submittedRecordId}}" /><button class="ui-pressable primary paper-control" bindtap="myUploads" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{submittedRecordId ? '查看这条投稿' : '查看我的记录'}}</button><button class="ui-pressable secondary paper-control" bindtap="returnAfterSubmit" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">返回浏览</button></view><block wx:elif="{{(!submissionStatusReady || submissionPaused) && !submissionUncertain}}"><submission-status paused="{{submissionPaused}}" loading="{{submissionStatusLoading}}" error="{{submissionStatusError}}" bind:retry="refreshSubmissionAvailability" /></block>
-  <block wx:else><view class="title">新猫线索投稿</view><view class="subtitle">图鉴里还没有它？记下照片、特征和地点。</view><view class="privacy-note">志愿者会核对是否已有档案，再决定建档或归入已有猫咪。</view><view wx:if="{{!success && !demo && draftAvailable}}" class="draft-tools"><view wx:if="{{draftNotice}}" class="draft-note">{{draftNotice}}</view><view class="draft-actions"><button wx:if="{{draftAvailable}}" class="draft-resume paper-control" bindtap="resumeLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">继续上次的新猫线索</button><button wx:if="{{draftAvailable || draftSaved}}" class="draft-discard" bindtap="discardLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">删除本机草稿</button></view><text wx:if="{{draftReference}}" class="draft-reference" selectable>{{draftReference}}</text></view><view wx:if="{{loadingRetry}}" class="privacy-note">正在读取原投稿，请稍候…</view><view wx:if="{{retrySourceId}}" class="retry-source paper-card"><view class="retry-title">修改后重新投稿</view><view class="draft-note">原审核说明：{{retryReason || '请重新核对投稿内容。'}}</view><view class="draft-note">文字已带入。可以换一张清晰照片，或主动沿用原投稿照片；提交后会产生新的待审核记录。</view><button wx:if="{{retryHasPhoto}}" class="secondary paper-control" bindtap="reuseOriginalPhoto" disabled="{{uploading || submitting || choosingPhoto}}">沿用原投稿照片</button></view><view wx:if="{{submissionUncertain}}" class="retry-source paper-card"><view class="retry-title">上次提交结果待确认</view><view class="draft-note">网络可能在提交后中断。先核对原请求，再继续编辑，可避免重复投稿。</view><button class="secondary paper-control" bindtap="checkSubmissionAttempt" loading="{{submitting}}" disabled="{{submitting}}">核对上次提交</button></view><view id="validation-photo" class="form-card paper-card"><view class="step-title">猫咪照片</view><view wx:if="{{invalidField === 'photo'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view><photo-input path="{{photoPath}}" busy="{{choosingPhoto || uploading || submitting}}" stage="{{uploadStage}}" progress="{{uploadProgress}}" uploaded="{{!!uploadSessionId}}" error="{{photoError}}" bind:choose="choosePhoto" /><button wx:if="{{photoPath && (photoError || error) && !submissionUncertain}}" class="secondary paper-control" bindtap="retryPhotoUpload" disabled="{{uploading || submitting || choosingPhoto}}">重新上传这张照片</button></view><view class="form-card paper-card"><view class="step-title">你看到的特征</view><view id="validation-name" wx:if="{{invalidField === 'name'}}" class="field-validation">{{validationMessage}}</view><participation-field field="suggestedName" label="猫咪名字" value="{{suggestedName}}" maxlength="30" optional placeholder="可以取个名字，也可以留空" disabled="{{submitting || submissionUncertain}}" bind:change="changeField" /><view class="help">这是建议名字，正式名字由志愿者审核时确认。</view><view id="validation-color" class="field-label">毛色<text class="field-hint">必填</text></view><view wx:if="{{invalidField === 'color'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view><picker range="{{colors}}" value="{{colorIndex >= 0 ? colorIndex : 0}}" disabled="{{submitting || submissionUncertain}}" bindchange="selectColor"><view class="select-value paper-control">{{coatColor || '请选择大概毛色'}}<text class="field-arrow">⌄</text></view></picker><view class="field-label">大概性别<text class="field-hint">不确定也可以</text></view><picker range="{{sexes}}" range-key="label" value="{{sexIndex}}" disabled="{{submitting || submissionUncertain}}" bindchange="selectSex"><view class="select-value paper-control">{{sexes[sexIndex].label}}<text class="field-arrow">⌄</text></view></picker><submission-fields id="submission-fields" compact="{{true}}" map-enabled="{{true}}" discovered-point="{{discoveredPoint}}" location="{{location}}" date="{{date}}" time="{{time}}" today="{{today}}" description="{{description}}" description-required="{{true}}" disabled="{{submitting || submissionUncertain}}" bind:change="changeField" /></view><view wx:if="{{!success && !demo && !draftAvailable && (photoPath || location || description || draftSaved || suggestedName)}}" class="draft-tools"><view wx:if="{{draftNotice}}" class="draft-note">{{draftNotice}}</view><view class="draft-actions"><button class="draft-save" bindtap="saveLocalDraft" loading="{{savingDraft}}" disabled="{{submitting || uploading || choosingPhoto || savingDraft}}">保存草稿</button><button wx:if="{{draftAvailable || draftSaved}}" class="draft-discard" bindtap="discardLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">删除本机草稿</button></view><text wx:if="{{draftReference}}" class="draft-reference" selectable>{{draftReference}}</text></view><error-message message="{{error}}" details="{{errorDiagnostic}}" /><button class="ui-pressable primary submit-button paper-control" loading="{{submitting}}" disabled="{{loadingRetry || choosingPhoto || uploading || submitting || demo}}" bindtap="submit" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{submitting ? '正在提交…' : '提交新猫线索'}}</button><view class="bottom-note">请描述外观与现场情况，不做健康诊断。</view></block></view>
+<view class="page submission-page">
+  <view wx:if="{{demo}}" class="preview-note">演示模式无法上传或提交。</view>
+  <view wx:if="{{success}}" class="success-card">
+    <view class="success-mark" aria-hidden="true"><view class="success-check"></view></view>
+    <view class="success-title">新猫线索已记下</view>
+    <view class="success-note">等待志愿者核对，确认后建档或归入已有猫咪。</view>
+    <subscription-prompt wx:if="{{submittedRecordId}}" record-type="newCats" record-id="{{submittedRecordId}}" />
+    <button class="ui-pressable primary" bindtap="myUploads" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{submittedRecordId ? '查看这条投稿' : '查看我的记录'}}</button>
+    <button class="ui-pressable secondary" bindtap="returnAfterSubmit" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">返回浏览</button>
+  </view>
+  <block wx:elif="{{(!submissionStatusReady || submissionPaused) && !submissionUncertain}}">
+    <submission-status paused="{{submissionPaused}}" loading="{{submissionStatusLoading}}" error="{{submissionStatusError}}" bind:retry="refreshSubmissionAvailability" />
+  </block>
+  <block wx:else>
+    <view wx:if="{{!success && !demo && draftAvailable}}" class="draft-tools">
+      <view wx:if="{{draftNotice}}" class="draft-note">{{draftNotice}}</view>
+      <view class="draft-actions">
+        <button wx:if="{{draftAvailable}}" class="draft-resume" bindtap="resumeLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">继续上次的新猫线索</button>
+        <button wx:if="{{draftAvailable || draftSaved}}" class="draft-discard" bindtap="discardLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">删除本机草稿</button>
+      </view>
+      <text wx:if="{{draftReference}}" class="draft-reference" user-select="{{true}}">{{draftReference}}</text>
+    </view>
+    <view wx:if="{{loadingRetry}}" class="privacy-note">正在读取原投稿，请稍候…</view>
+    <view wx:if="{{retrySourceId}}" class="retry-source">
+      <view class="retry-title">修改后重新投稿</view>
+      <view class="draft-note">原审核说明：{{retryReason || '请重新核对投稿内容。'}}</view>
+      <view class="draft-note">文字已带入。可以换一张清晰照片，或主动沿用原投稿照片；提交后会产生新的待审核记录。</view>
+      <button wx:if="{{retryHasPhoto}}" class="secondary" bindtap="reuseOriginalPhoto" disabled="{{uploading || submitting || choosingPhoto}}">沿用原投稿照片</button>
+    </view>
+    <view wx:if="{{submissionUncertain && !submitting}}" class="retry-source">
+      <view class="retry-title">上次提交结果待确认</view>
+      <view class="draft-note">网络可能在提交后中断。先核对原请求，再继续编辑，可避免重复投稿。</view>
+      <button class="secondary" bindtap="checkSubmissionAttempt" loading="{{submitting}}" disabled="{{submitting}}">核对上次提交</button>
+    </view>
+    <view id="validation-photo" class="photo-section">
+      <view wx:if="{{invalidField === 'photo'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view>
+      <photo-input path="{{photoPath}}" busy="{{choosingPhoto || uploading || submitting}}" stage="{{uploadStage}}" progress="{{uploadProgress}}" uploaded="{{!!uploadSessionId}}" error="{{photoError}}" bind:choose="choosePhoto" />
+      <button wx:if="{{photoPath && (photoError || error) && !submissionUncertain}}" class="secondary" bindtap="retryPhotoUpload" disabled="{{uploading || submitting || choosingPhoto}}">重新上传这张照片</button>
+    </view>
+    <view class="form-card">
+      <view class="step-title">它长什么样？</view>
+      <view class="appearance-fields">
+        <view class="appearance-field">
+          <view id="validation-color" class="field-label">毛色<text class="field-hint">必填</text></view>
+          <view wx:if="{{invalidField === 'color'}}" class="field-validation" aria-live="polite">{{validationMessage}}</view>
+          <picker range="{{colors}}" value="{{colorIndex >= 0 ? colorIndex : 0}}" disabled="{{submitting || submissionUncertain}}" bindchange="selectColor">
+            <view class="select-value">{{coatColor || '选择毛色'}}<text class="field-arrow" aria-hidden="true"></text></view>
+          </picker>
+        </view>
+        <view class="appearance-field">
+          <view class="field-label">性别<text class="field-hint">可选不确定</text></view>
+          <picker range="{{sexes}}" range-key="label" value="{{sexIndex}}" disabled="{{submitting || submissionUncertain}}" bindchange="selectSex">
+            <view class="select-value">{{sexes[sexIndex].label}}<text class="field-arrow" aria-hidden="true"></text></view>
+          </picker>
+        </view>
+      </view>
+    </view>
+    <view class="form-card">
+      <view class="step-title">在哪里遇到的？</view>
+      <submission-fields id="submission-fields" compact="{{true}}" map-enabled="{{true}}" discovered-point="{{discoveredPoint}}" location="{{location}}" date="{{date}}" time="{{time}}" today="{{today}}" description="{{description}}" description-required="{{true}}" disabled="{{submitting || submissionUncertain}}" bind:change="changeField" />
+    </view>
+    <view id="validation-name" wx:if="{{invalidField === 'name'}}" class="field-validation">{{validationMessage}}</view>
+    <participation-field field="suggestedName" label="建议名字" value="{{suggestedName}}" maxlength="30" optional placeholder="可以给它起个名字" disabled="{{submitting || submissionUncertain}}" bind:change="changeField" />
+    <view class="help">正式名字由志愿者审核时确认。</view>
+    <view wx:if="{{!success && !demo && !draftAvailable && (photoPath || location || description || draftSaved || suggestedName)}}" class="draft-tools">
+      <view wx:if="{{draftNotice}}" class="draft-note">{{draftNotice}}</view>
+      <view class="draft-actions">
+        <button class="draft-save" bindtap="saveLocalDraft" loading="{{savingDraft}}" disabled="{{submitting || uploading || choosingPhoto || savingDraft}}">保存草稿</button>
+        <button wx:if="{{draftAvailable || draftSaved}}" class="draft-discard" bindtap="discardLocalDraft" disabled="{{submitting || uploading || choosingPhoto}}">删除本机草稿</button>
+      </view>
+      <text wx:if="{{draftReference}}" class="draft-reference" user-select="{{true}}">{{draftReference}}</text>
+    </view>
+    <error-message message="{{error}}" details="{{errorDiagnostic || ''}}" />
+    <button class="ui-pressable primary submit-button" loading="{{submitting}}" disabled="{{loadingRetry || choosingPhoto || uploading || submitting || demo}}" bindtap="submit" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="80">{{submitting ? '正在提交…' : submissionUncertain ? '核对上次提交' : '提交新猫线索'}}</button>
+    <view class="bottom-note">志愿者会核对线索，决定新建档案或归入已有猫咪。</view>
+  </block>
+</view>

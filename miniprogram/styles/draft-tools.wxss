@@ -1,10 +1,10 @@
-.draft-tools { margin:24rpx 0; padding:20rpx 0; border-top:1rpx solid var(--color-line); border-bottom:1rpx solid var(--color-line); }
-.draft-note { font-size:var(--font-caption); color:var(--color-secondary); line-height:1.8; }
-.draft-actions { display:flex; align-items:center; gap:16rpx; flex-wrap:wrap; }
-.draft-actions button { width:auto; margin:0; padding:12rpx 16rpx; min-height:var(--touch-target); line-height:1.8; font-size:var(--font-caption); color:var(--color-primary-ink); background:transparent; }
-.draft-actions .draft-resume { background:var(--color-primary-soft); }
-.draft-actions .draft-discard { color:var(--color-caption); }
-.draft-reference { display:block; margin-top:16rpx; white-space:pre-wrap; font-size:var(--font-caption); color:var(--color-secondary); line-height:1.8; }
-
-.retry-source { padding:24rpx; margin:24rpx 0; background:var(--color-success-soft); }
-.retry-title { font-size:var(--font-body); font-weight:600; margin-bottom:12rpx; }
+.draft-tools { padding: 14rpx 0; margin: 22rpx 0; border-top: 1rpx solid var(--color-line); }
+.draft-note { font-size: var(--font-caption); color: var(--color-secondary); line-height: 1.7; overflow-wrap: anywhere; }
+.draft-actions { display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
+.draft-actions button { display: flex; align-items: center; justify-content: center; width: auto; margin: 0; padding: 14rpx 20rpx; min-height: var(--touch-target); line-height: 1.6; font-size: var(--font-field); color: var(--color-primary-ink); background: var(--color-success-soft); }
+.draft-note + .draft-actions { margin-top: var(--space-2); }
+.draft-actions .draft-save { background: transparent; padding-left: 0; }
+.draft-actions .draft-discard { margin-left: auto; background: transparent; color: var(--color-danger); font-weight: 400; }
+.draft-reference { display: block; margin-top: 16rpx; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--font-caption); color: var(--color-secondary); line-height: 1.8; }
+.retry-source { padding: 24rpx; margin: 24rpx 0; background: var(--color-primary-soft); border-radius: var(--radius-card); }
+.retry-title { font-size: var(--font-body); font-weight: 600; margin-bottom: 12rpx; }

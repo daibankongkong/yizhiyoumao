@@ -110,6 +110,19 @@ Component({
         }
       }
     },
+    photoFailed(event) {
+      const { id } = event.currentTarget.dataset;
+      const index = this.data.items.findIndex(item => item._id === id && item.imageUrl === event.currentTarget.dataset.src);
+      if (index < 0) return;
+      const patch = { ['items[' + index + '].failed']: true };
+      if (this.data.active === 'timeline') {
+        this.data.monthGroups.forEach((month, group) => {
+          const position = month.photos.findIndex(photo => photo._id === id);
+          if (position >= 0) patch['monthGroups[' + group + '].photos[' + position + '].failed'] = true;
+        });
+      }
+      this.setData(patch);
+    },
     async preview(event) {
       if (this._previewing) return;
       const row = this.data.items.find(item => item._id === event.currentTarget.dataset.id);

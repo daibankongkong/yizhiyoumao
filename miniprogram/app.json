@@ -37,40 +37,40 @@
   ],
   "window": {
     "navigationBarTitleText": "一职有猫",
-    "navigationBarBackgroundColor": "#FFF9E9",
+    "navigationBarBackgroundColor": "#FAF9F5",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#FFF9E9",
+    "backgroundColor": "#FAF9F5",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#4C5A42",
-    "selectedColor": "#275340",
-    "backgroundColor": "#FFFEFA",
-    "borderStyle": "black",
+    "color": "#66776F",
+    "selectedColor": "#125847",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/home/index",
         "text": "首页",
-        "iconPath": "assets/journal/home.png",
-        "selectedIconPath": "assets/journal/home-selected.png"
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-selected.png"
       },
       {
         "pagePath": "pages/map/index",
         "text": "地图",
-        "iconPath": "assets/journal/map.png",
-        "selectedIconPath": "assets/journal/map-selected.png"
+        "iconPath": "assets/tabbar/map.png",
+        "selectedIconPath": "assets/tabbar/map-selected.png"
       },
       {
         "pagePath": "pages/announcements/index",
         "text": "公告",
-        "iconPath": "assets/journal/announcements.png",
-        "selectedIconPath": "assets/journal/announcements-selected.png"
+        "iconPath": "assets/tabbar/announcements.png",
+        "selectedIconPath": "assets/tabbar/announcements-selected.png"
       },
       {
         "pagePath": "pages/me/index",
         "text": "我的",
-        "iconPath": "assets/journal/me.png",
-        "selectedIconPath": "assets/journal/me-selected.png"
+        "iconPath": "assets/tabbar/me.png",
+        "selectedIconPath": "assets/tabbar/me-selected.png"
       }
     ]
   },

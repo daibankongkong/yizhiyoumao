@@ -1,9 +1,0 @@
-/* 手绘手账样式层：只改外观，不改结构、事件或权限。 */
-page { background-color: var(--color-bg); background-image: radial-gradient(var(--dot-color) 1.3px, transparent 1.4px); background-size: 18px 18px; }
-.page .card, .page .success-card, .page .result, .page .paper, .page .notice-paper { border-radius: var(--radius-note); box-shadow: var(--shadow-hard-sm); }
-.page .primary, .page .save, .page .publish, .page .secondary, .page .danger { border-radius: var(--radius-note-sm); box-shadow: var(--shadow-hard-sm); }
-.page .primary[disabled], .page .secondary[disabled], .page .save[disabled], .page .publish[disabled], .page .danger[disabled] { box-shadow: none; }
-.page .chip, .page .status { border-width: 1.5px; }
-.page .chip:nth-child(even) { transform: rotate(-1deg); }
-.page .chip:nth-child(odd) { transform: rotate(.8deg); }
-.page .preview-note { border: 1.5px dashed var(--color-text); }

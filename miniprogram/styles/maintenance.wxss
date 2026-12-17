@@ -1,17 +1,82 @@
-.maintain-page { padding-top: var(--space-4); }
-.maintain-page .subtitle { margin-top: var(--space-1); margin-bottom: var(--space-4); }
-.maintain-page .muted { font-size: var(--font-caption); color: var(--color-caption); line-height: 1.8; margin: var(--space-2) 0; }
-.form-card { background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-3); margin-top: var(--space-4); }
-.form-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--font-section); font-weight: 600; line-height: 1.6; }
-.form-heading { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.maintain-page .link { width: auto; min-height: var(--touch-target); background: transparent; color: var(--color-primary-ink); font-size: var(--font-caption); line-height: 1.8; padding: 12rpx 8rpx; margin: var(--space-1) auto; font-weight: 400; }
-.form-head .link { flex: none; margin: 0; }
-.notice { background: var(--color-success-soft); border-radius: var(--radius-control); color: var(--color-success); padding: var(--space-3); font-size: var(--font-caption); line-height: 1.8; margin: var(--space-2) 0; }
-.form-section-title { color: var(--color-text); font-size: var(--font-section); font-weight: 600; line-height: 1.6; border-top: 1rpx solid var(--color-line); padding-top: var(--space-4); margin: var(--space-6) 0 var(--space-2); }
-.label { color: var(--color-secondary); font-size: var(--font-field); font-weight: 600; margin: var(--space-4) 0 var(--space-2); }
-.picker { display: flex; justify-content: space-between; align-items: center; min-height: max(var(--control-height),var(--touch-target)); background: var(--color-input); border-radius: var(--radius-control); padding: 20rpx var(--space-3); color: var(--color-text); font-size: var(--font-field); line-height: 1.8; }
-.maintain-page .save { width: 100%; min-height: max(var(--control-height),var(--touch-target)); margin-top: var(--space-4); border-radius: var(--radius-control); font-size: var(--font-body); line-height: 1.8; }
-.success { background: var(--color-success-soft); padding: var(--space-3); border-radius: var(--radius-control); color: var(--color-success); font-size: var(--font-field); line-height: 1.8; margin: var(--space-3) 0; }
-.time-row { display: flex; gap: var(--space-2); }
+/* 档案、地图、时间线与内容管理的共用表单。 */
+.maintain-page { padding-top: var(--space-3); }
+.maintain-page .subtitle { margin-bottom: 36rpx; }
+.maintain-page .muted { margin: 10rpx 0; overflow-wrap: anywhere; }
+.form-card { margin: 36rpx 0; }
+.form-head, .detail-heading, .toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  font-size: var(--font-section);
+  line-height: 1.5;
+  font-weight: 650;
+}
+.form-heading, .detail-heading .section-title { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.maintain-page .link {
+  width: auto;
+  min-height: var(--touch-target);
+  margin: 8rpx auto;
+  padding: 14rpx 10rpx;
+  font-size: var(--font-field);
+  line-height: 1.7;
+  font-weight: 500;
+  color: var(--color-primary-ink);
+  background: transparent;
+}
+.form-head .link, .detail-heading .link, .toolbar .link { flex: none; margin: 0; }
+.maintain-page .notice, .maintain-page .success {
+  margin: 20rpx 0;
+  padding: 22rpx 24rpx;
+  border-radius: var(--radius-control);
+  color: var(--color-secondary);
+  background: var(--color-surface-soft);
+  font-size: var(--font-caption);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.maintain-page .success { font-size: var(--font-field); background: var(--color-success-soft); color: var(--color-success); }
+.form-section-title { margin: 44rpx 0 12rpx; padding-top: 30rpx; border-top: 1rpx solid var(--color-line); color: var(--color-text); font-size: var(--font-section); font-weight: 650; line-height: 1.5; }
+.form-title { font-weight: 650; font-size: var(--font-body); }
+.label { margin: 24rpx 0 12rpx; font-weight: 600; font-size: var(--font-field); }
+.picker, .target-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  min-height: max(var(--control-height), var(--touch-target));
+  padding: 18rpx 24rpx;
+  border: 1rpx solid var(--color-line);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font-size: var(--font-body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.picker-arrow { flex: none; width: 14rpx; height: 14rpx; margin: 0 6rpx 6rpx; border-bottom: 3rpx solid var(--color-caption); border-right: 3rpx solid var(--color-caption); transform: rotate(45deg); }
+.time-row { display: flex; gap: 16rpx; }
 .time-row > picker { flex: 1; min-width: 0; }
-.time-row .picker { justify-content: center; padding-left: var(--space-1); padding-right: var(--space-1); }
+.time-row .picker { justify-content: center; padding-left: 8rpx; padding-right: 8rpx; }
+.maintain-page .save, .maintain-page .danger {
+  width: 100%;
+  min-height: max(var(--control-height), var(--touch-target));
+  margin-top: 32rpx;
+  padding: 22rpx 24rpx;
+  border-radius: var(--radius-control);
+  font-size: var(--font-body);
+  line-height: 1.7;
+  color: var(--color-on-selected);
+  background: var(--color-selected);
+}
+.maintain-page .danger { background: var(--color-danger-soft); color: var(--color-danger); }
+.maintain-page .save[disabled], .maintain-page .danger[disabled] { background: var(--color-disabled); color: var(--color-secondary); }
+.confirm, .save-confirm { display: flex; align-items: flex-start; gap: 12rpx; min-height: var(--touch-target); margin: 28rpx 0 12rpx; font-size: var(--font-field); line-height: 1.75; color: var(--color-secondary); }
+.confirm checkbox, .save-confirm checkbox { flex: none; }
+.maintain-page .tabs { display: flex; gap: 8rpx; margin: 24rpx 0; padding: 8rpx; background: var(--color-surface-soft); border-radius: 24rpx; }
+.maintain-page .tabs button { width: auto; min-width: 0; flex: 1; margin: 0; min-height: var(--touch-target); padding: 16rpx 12rpx; font-size: var(--font-field); line-height: 1.6; background: transparent; color: var(--color-secondary); font-weight: 500; white-space: normal; }
+.maintain-page .tabs .selected { color: var(--color-primary-ink); background: var(--color-surface); font-weight: 650; }
+.maintain-page .body { display: block; margin: 24rpx 0; white-space: pre-wrap; line-height: 1.8; overflow-wrap: anywhere; }
+.maintain-page .receipt { margin: 20rpx 0; font-size: var(--font-caption); line-height: 1.7; overflow-wrap: anywhere; }
+.maintain-page .footnote { margin-top: 24rpx; text-align: center; }
+.maintain-page .card .section-title:first-child { margin-top: 0; }

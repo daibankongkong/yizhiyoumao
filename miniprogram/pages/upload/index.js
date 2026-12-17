@@ -1,3 +1,4 @@
+const { catMatcher } = require('../../utils/cat-search');
 const validation = require('../../utils/form-validation');
 const { enhancePage } = require('../../utils/page-experience');
 const config = require('../../config/env');
@@ -10,11 +11,23 @@ const draft = require('../../utils/submission-draft');
 const submitAttempt = (page, method, payload) => draft.submitAttempt(page, method, payload, submissions);
 const { watchSubmissionAvailability } = require('../../utils/submission-availability');
 
+function canResumeClue(page) {
+  const data = page.data;
+  if (data.demo || data.success || data.submissionUncertain || data.retrySourceId || page._draftRouteId ||
+      page._preferredCatId || data.photoPath || data.uploadSessionId || data.location || data.description) return false;
+  try {
+    const local = require('../../utils/local-drafts');
+    const owner = local.owner();
+    return !!(owner && wx.getStorageSync && wx.setStorageSync && local.createStore(wx, owner).read('new-cat'));
+  } catch (_) { return false; }
+}
+
 Page(watchSubmissionAvailability(enhancePage('upload', {
-  data: { invalidField: '', validationMessage: '', errorDiagnostic: '', submittedRecordId: '', notificationRecordType: 'photos', demo: config.mode === 'demo', cats: [], catOptions: [], catIndex: -1, selectedCatName: '', selectedCatId: '', loading: true, choosingPhoto: false, uploading: false, uploadStage: '', uploadProgress: 0, submitting: false, photoPath: '', uploadSessionId: '', photoError: '', error: '', confirmed: false, location: '', discoveredPoint: null, description: '', date: '', time: '', today: '', aiFeatureEnabled: config.aiEnabled === true, aiLoading: false, aiProgressVisible: false, aiProgress: 0, aiWaitText: '', aiCandidates: [], aiFeatures: '', aiNote: 'AI 辅助识别暂未启用，请由你核对并确认猫咪。', success: false },
+  data: { invalidField: '', validationMessage: '', errorDiagnostic: '', submittedRecordId: '', notificationRecordType: 'photos', demo: config.mode === 'demo', cats: [], catOptions: [], searchingCats: false, catMatches: [], catQuery: '', catIndex: -1, selectedCatName: '', selectedCatId: '', loading: true, choosingPhoto: false, uploading: false, uploadStage: '', uploadProgress: 0, submitting: false, photoPath: '', uploadSessionId: '', photoError: '', error: '', confirmed: false, location: '', discoveredPoint: null, description: '', date: '', time: '', today: '', aiFeatureEnabled: config.aiEnabled === true, aiLoading: false, aiProgressVisible: false, aiProgress: 0, aiWaitText: '', aiCandidates: [], aiFeatures: '', aiNote: 'AI 辅助识别暂未启用，请由你核对并确认猫咪。', success: false },
   onLoad(options) { this._alive = true; this._visible = true; this._aiGeneration = 0; this._preferredCatId = options.catId || ''; this._requestKey = draft.requestKey(); const current = draft.currentDiscovery(); this.setData({ date: current.date, time: current.time, today: current.date }); return this.loadCats(); },
   onShow() {
     this._visible = true;
+    this.setData({ newCatDraftAvailable: canResumeClue(this) });
     if (typeof wx.setNavigationBarTitle === 'function') wx.setNavigationBarTitle({ title: '猫咪照片投稿' });
     const shared = draft.getDraft(this._draftId);
     if (!shared) return;
@@ -26,7 +39,7 @@ Page(watchSubmissionAvailability(enhancePage('upload', {
   },
   onHide() { this.stopAiProgress(); this._visible = false; this._aiGeneration++; if (this._alive) this.setData(Object.assign({ aiLoading: false, aiProgressVisible: false }, this.data.aiLoading ? { aiNote: '已离开识别页面，可重新尝试或在下方手动核对。' } : {})); },
   onUnload() { this.stopAiProgress(); this._alive = false; this._aiGeneration++; draft.clearDraft(this._draftId); },
-  async loadCats() { this.setData({ loading: true, error: '' }); try { const selectedId = this._selectionLoaded ? this.data.selectedCatId : this._preferredCatId; const cats = await catalog.listCats(); if (!this._alive) return; const catIndex = cats.findIndex(cat => cat._id === selectedId); this._selectionLoaded = true; this.setData({ cats, catOptions: [{ name: '请选择猫咪' }].concat(cats), catIndex, selectedCatName: catIndex >= 0 ? cats[catIndex].name : '', selectedCatId: catIndex >= 0 ? cats[catIndex]._id : '', confirmed: false }); } catch (error) { if (this._alive) this.setData({ error: draft.errorText(error), errorDiagnostic: draft.errorDetails(error) }); } finally { if (this._alive) this.setData({ loading: false }); } },
+  async loadCats() { this.setData({ loading: true, error: '', searchingCats: false, catQuery: '', catMatches: [] }); try { const selectedId = this._selectionLoaded ? this.data.selectedCatId : this._preferredCatId; const cats = await catalog.listCats(); if (!this._alive) return; const catIndex = cats.findIndex(cat => cat._id === selectedId); this._selectionLoaded = true; this.setData({ cats, catOptions: [{ name: '请选择猫咪' }].concat(cats), catIndex, selectedCatName: catIndex >= 0 ? cats[catIndex].name : '', selectedCatId: catIndex >= 0 ? cats[catIndex]._id : '', confirmed: false }); } catch (error) { if (this._alive) this.setData({ error: draft.errorText(error), errorDiagnostic: draft.errorDetails(error) }); } finally { if (this._alive) this.setData({ loading: false }); } },
   async choosePhoto() {
     if (this.data.submissionPaused) return;
     if (this._choosingPhoto || this.data.uploading || this.data.submitting) return;
@@ -67,7 +80,7 @@ Page(watchSubmissionAvailability(enhancePage('upload', {
     this.setData({ aiLoading: true, aiProgressVisible: false, aiProgress: 0, aiCandidates: [], aiFeatures: '', aiNote: '正在准备辅助比对…' });
     try {
       if (this._aiConsentSession !== session) {
-        const answer = await wx.showModal({ title: '使用 AI 辅助识猫', content: '将本次照片和已公开的校园猫参考照片发送给千问进行比对。结果仅供参考，仍需你核对确认；不使用 AI 也能正常投稿。', confirmText: '同意识别', cancelText: '手动核对', confirmColor: '#275340' });
+        const answer = await wx.showModal({ title: '使用 AI 辅助识猫', content: '将本次照片和已公开的校园猫参考照片发送给千问进行比对。结果仅供参考，仍需你核对确认；不使用 AI 也能正常投稿。', confirmText: '同意识别', cancelText: '手动核对', confirmColor: '#125847' });
         if (!current()) return;
         if (!answer.confirm) { this.setData({ aiNote: '你可以在下方手动核对并选择猫咪。' }); return; }
         this._aiConsentSession = session;
@@ -91,10 +104,50 @@ Page(watchSubmissionAvailability(enhancePage('upload', {
     const candidate = this.data.aiCandidates[Number(event.currentTarget.dataset.index)];
     const index = candidate ? this.data.cats.findIndex(cat => cat._id === candidate.catId) : -1;
     if (index < 0) return;
-    this.setData({ catIndex: index, selectedCatId: this.data.cats[index]._id, selectedCatName: this.data.cats[index].name, confirmed: false });
-    if (wx.pageScrollTo) wx.pageScrollTo({ selector: '#cat-confirmation', duration: 200 });
+    this.selectCat({ detail: { value: index + 1 } });
+    if (wx.pageScrollTo) wx.pageScrollTo({ selector: '#validation-cat', duration: 200 });
   },
-  selectCat(event) { this.setData({ invalidField: '', validationMessage: '' }); if(this.data.submitting)return; const catIndex = Number(event.detail.value) - 1; const cat = this.data.cats[catIndex]; this.setData({ catIndex: cat ? catIndex : -1, selectedCatName: cat ? cat.name : '', selectedCatId: cat ? cat._id : '', confirmed: false }); },
+  resumeNewCat() {
+    if (!this.data.submissionStatusReady || this.data.submissionPaused || this.data.choosingPhoto ||
+        this.data.uploading || this.data.submitting || !this.data.newCatDraftAvailable) return;
+    if (!canResumeClue(this)) return this.setData({ newCatDraftAvailable: false });
+    return navigate(routes.new_cat + '?resumeDraft=1');
+  },
+  toggleCatSearch() {
+    if (this.data.submitting || this.data.submissionUncertain || this.data.loading) return;
+    this.setData({ searchingCats: !this.data.searchingCats, catMatches: [], catQuery: '' });
+  },
+  searchCats(event) {
+    if (!this.data.searchingCats) return;
+    const catQuery = event.detail.value;
+    const query = catQuery.trim().toLowerCase();
+    const catMatches = [];
+    const matches = catMatcher(query);
+    if (query) this.data.cats.forEach((cat, index) => {
+      if (matches(cat)) {
+        catMatches.push({ id: cat._id, name: cat.name, index, info: [cat.coatColor, cat.frequentLocationName].filter(Boolean).join(' · ') });
+      }
+    });
+    this.setData({ catQuery, catMatches });
+  },
+  chooseSearchResult(event) {
+    if (!this.data.searchingCats) return;
+    const { id, index } = event.currentTarget.dataset;
+    if (this.data.cats[index] && this.data.cats[index]._id === id && this.data.catMatches.some(item => item.id === id)) {
+      // 复用原生选择器的确认重置与草稿流程。第 0 项为“请选择猫咪”。
+      this.selectCat({ detail: { value: Number(index) + 1 } });
+    }
+  },
+  selectCat(event) {
+    if (this.data.submitting || this.data.submissionUncertain) return;
+    const catIndex = Number(event.detail.value) - 1;
+    const cat = this.data.cats[catIndex];
+    this.setData({
+      invalidField: '', validationMessage: '', catIndex: cat ? catIndex : -1,
+      selectedCatName: cat ? cat.name : '', selectedCatId: cat ? cat._id : '', confirmed: false,
+      searchingCats: false, catQuery: '', catMatches: []
+    });
+  },
   previewComparison() { if(this.data.photoPath)wx.previewImage({current:this.data.photoPath,urls:[this.data.photoPath]}); },
   confirmCat(event) { this.setData({ invalidField: '', validationMessage: '' }); this.setData({ confirmed: event.detail.value.indexOf('confirmed') >= 0 }); },
   changeField(event) { this.setData({ invalidField: '', validationMessage: '' }); if (!this.data.submitting && ['location', 'discoveredPoint', 'date', 'time', 'description'].indexOf(event.detail.field) >= 0) this.setData({ [event.detail.field]: event.detail.value }); },
@@ -111,7 +164,7 @@ Page(watchSubmissionAvailability(enhancePage('upload', {
   },
   async submit() {
     if (this.data.submissionPaused) return;
-    if (this.data.loadingRetry || this.data.choosingPhoto || this.data.submitting || this.data.uploading || this.data.success) return;
+    if (this.data.searchingCats || this.data.loadingRetry || this.data.choosingPhoto || this.data.submitting || this.data.uploading || this.data.success) return;
     this.setData({ error: '', invalidField: '', validationMessage: '' });
     try {
       const cat = this.data.cats[this.data.catIndex];

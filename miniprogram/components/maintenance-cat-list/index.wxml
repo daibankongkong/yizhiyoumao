@@ -1,5 +1,5 @@
 <view class="maintenance-list">
-  <view wx:if="{{cats.length || query}}" class="search-row paper-control">
+  <view wx:if="{{cats.length || query}}" class="search-row">
     <view class="search-icon" aria-hidden="true"></view>
     <input class="search-input" value="{{query}}" maxlength="60" placeholder="搜索已加载的猫咪名字" placeholder-class="search-placeholder" aria-label="搜索已加载的猫咪名字" confirm-type="search" disabled="{{disabled}}" bindinput="search" />
     <button wx:if="{{query}}" class="clear-search" disabled="{{disabled}}" bindtap="clearSearch" aria-label="清空名字搜索">清空</button>
@@ -7,7 +7,7 @@
   <view wx:if="{{cats.length}}" class="list-heading"><text class="list-title">选择猫咪</text><text class="list-count">{{query ? '找到 ' + rows.length + ' 只' : '已加载 ' + cats.length + ' 只'}}</text></view>
   <view wx:if="{{query && hasMore}}" class="search-note">当前只筛选已加载的 {{cats.length}} 只，更多档案可继续加载。</view>
   <view class="cat-list">
-    <button wx:for="{{rows}}" wx:key="id" class="cat-entry {{disabled || item.unavailable ? 'is-disabled' : ''}} paper-card" hover-class="cat-pressed" data-id="{{item.id}}" disabled="{{disabled || item.unavailable}}" bindtap="open" aria-label="{{item.name}}，{{item.statusLabel}}，{{item.location}}，{{item.unavailable ? '资料已变化，请刷新列表' : actionLabel}}">
+    <button wx:for="{{rows}}" wx:key="id" class="cat-entry {{disabled || item.unavailable ? 'is-disabled' : ''}}" hover-class="cat-pressed" data-id="{{item.id}}" disabled="{{disabled || item.unavailable}}" bindtap="open" aria-label="{{item.name}}，{{item.statusLabel}}，{{item.location}}，{{item.unavailable ? '资料已变化，请刷新列表' : actionLabel}}">
       <view class="cat-photo"><image wx:if="{{item.cover}}" class="cat-image" src="{{item.cover}}" mode="aspectFit" lazy-load data-id="{{item.id}}" binderror="failedImage" /><text wx:else class="photo-note">{{item.photoNote}}</text></view>
       <view class="cat-copy">
         <view class="cat-heading"><text class="cat-name">{{item.name}}</text><text class="cat-status">{{item.statusLabel}}</text></view>

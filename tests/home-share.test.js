@@ -11,6 +11,7 @@ function homeHarness() {
   const menus = [], timers = new Set();
   let nextTimer = 0;
   const deps = {
+    ...require('./helpers/catalog-modules'),
     '../../utils/submission-availability': { watchSubmissionAvailability: page => page }, '../../config/env': { mode: 'cloud' },
     '../../config/routes': routes,
     '../../utils/cat-order':require('../miniprogram/utils/cat-order'),'../../services/catalog': { async listCats() { return []; } },

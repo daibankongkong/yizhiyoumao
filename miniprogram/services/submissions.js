@@ -47,7 +47,9 @@ function recordNextStep(item, type) {
 function presentRecord(item, type) {
   const recordType = item.type || type;
   const names = { photos: '猫咪照片', newCats: '新猫线索', observations: '便利贴', reviews: '审核记录', cat_photo: '照片审核', new_cat: '新猫审核', observation: '便利贴处理' };
-  const targetNames = { photo: '照片审核', new_cat_report: '新猫线索审核', observation: '便利贴处理', application: '志愿者申请审核' };
+  const targetNames = { photo: '照片审核', new_cat_report: '新猫线索审核', observation: '便利贴处理', application: '志愿者申请审核', contribution: '计榜复核' };
+  const contributionLabel = recordType === 'reviews' && item.targetType === 'contribution'
+    && ({ approved: '已计榜', rejected: '未计榜' })[item.status];
   const title = recordType === 'observations' ? (item.entryKind === 'sticky_note' ? '便利贴留言' : '观察记录') : recordType === 'reviews' ? targetNames[item.targetType] || '审核记录' : (item.newCatReportId ? '新猫线索附图' : names[recordType] || '我的记录');
   const catId = recordType === 'newCats' ? item.resolvedCatId : item.catId;
   const resultCatId = item.status === 'approved' && ['photos', 'newCats', 'observations'].includes(recordType)
@@ -55,7 +57,7 @@ function presentRecord(item, type) {
   return Object.assign({}, item, {
     _id: item.id || item._id, recordType,
     title: item.catName ? item.catName + ' · ' + title : recordType === 'newCats' && item.suggestedName ? item.suggestedName + ' · ' + title : title,
-    statusLabel: recordType === 'reviews' && !item.status ? '已处理' : statusLabel(item.status),
+    statusLabel: contributionLabel || (recordType === 'reviews' && !item.status ? '已处理' : statusLabel(item.status)),
     locationLabel: item.discoveredLocation || item.locationName || '',
     discoveryLabel: item.discoveredAt || item.observedAt ? dateLabel(item.discoveredAt || item.observedAt, true) : '',
     createdLabel: dateLabel(item.submittedAt || item.createdAt, true),

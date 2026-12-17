@@ -1,13 +1,13 @@
 <view class="page">
   <view wx:if="{{loading}}" class="muted">正在打开校园公告…</view>
-  <view wx:elif="{{error}}" class="error">{{error}}<button class="secondary paper-control" bindtap="load">重试</button></view>
-  <view wx:elif="{{item}}" class="notice-paper paper-card">
-    <view class="notice-meta"><text class="chip paper-label">{{item.category}}</text><text wx:if="{{item.isPinned}}" class="chip paper-label">置顶</text></view>
+  <view wx:elif="{{error}}" class="error">{{error}}<button class="secondary" bindtap="load">重试</button></view>
+  <view wx:elif="{{item}}" class="notice-paper">
+    <view class="notice-meta"><text class="chip">{{item.category}}</text><text wx:if="{{item.isPinned}}" class="chip">置顶</text></view>
     <view class="notice-title">{{item.title}}</view>
     <view class="muted">{{item.publishedLabel}}</view>
-    <text class="notice-body" selectable>{{item.body}}</text>
+    <text class="notice-body" user-select="{{true}}">{{item.body}}</text>
     <image wx:for="{{item.images}}" wx:key="url" class="notice-image" src="{{item.url}}" mode="widthFix" data-index="{{index}}" bindtap="previewImage" binderror="imageFailed" />
-    <view wx:if="{{item.imagesUnavailable || imageError}}" class="muted">部分照片暂时无法显示。<button class="secondary paper-control" bindtap="load">重新读取照片</button></view>
+    <view wx:if="{{item.imagesUnavailable || imageError}}" class="muted">部分照片暂时无法显示。<button class="secondary" bindtap="load">重新读取照片</button></view>
     <view class="notice-footer">轻声观察，认真记录。感谢你关心校园里的猫。</view>
   </view>
   <empty-state wx:else title="公告暂未公开" description="这篇公告尚未发布，或已经撤回。返回公告页查看最新通知。" />

@@ -15,6 +15,7 @@ function harness(t, kind, catalog) {
   function schedule(fn, delay, repeat=0) { const id=++serial;timers.set(id,{fn,at:now+delay,repeat});return id; }
   const clock={now:()=>now,schedule,cancel:id=>timers.delete(id)};
   const deps={
+    ...require('./helpers/catalog-modules'),
     '../../utils/submission-availability': { watchSubmissionAvailability: page => page },
     '../../config/env':{mode:'cloud'},'../../config/routes':{},'../../config/campus-map':{},
     '../../services/catalog':catalog,'../../utils/navigation':{},'../../services/images':{previewPublicImage(){}},

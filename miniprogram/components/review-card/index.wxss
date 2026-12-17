@@ -1,16 +1,26 @@
-.review-list-item .review-card { width: 100%; box-sizing: border-box; text-align: left; font-weight: 400; line-height: 1.8; min-height: var(--touch-target); background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-3); margin: var(--space-2) 0 0; }
+:host { display: block; }
+.review-list-item .review-card {
+  width: 100%;
+  margin: 0 0 18rpx;
+  padding: 28rpx;
+  min-height: var(--touch-target);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-card);
+  text-align: left;
+  font-size: var(--font-field);
+  font-weight: 400;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  box-sizing: border-box;
+}
 .review-card::after { border: 0; }
-.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }
-.card-title { color: var(--color-text); font-size: var(--font-section); font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
-.status { flex: none; font-size: var(--font-caption); color: var(--color-primary-ink); background: var(--color-primary-soft); border-radius: var(--radius-tag); padding: 8rpx 16rpx; }
-.status.processing { color: var(--color-success); background: var(--color-success-soft); }
-.location { color: var(--color-secondary); margin-top: var(--space-2); font-size: var(--font-field); line-height: 1.6; }
-.description { color: var(--color-secondary); margin-top: var(--space-2); line-height: 1.8; font-size: var(--font-body); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.card-footer { margin-top: var(--space-2); font-size: var(--font-caption); color: var(--color-caption); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); line-height: 1.7; }
-.open { color: var(--color-primary-ink); flex: none; }
-.attachment-label { margin-top:var(--space-2); color:var(--color-primary-ink); font-size:var(--font-caption); line-height:1.7; }
-
-/* 漫画手绘公共部件 */
-.review-list-item .review-card{background:transparent;border-bottom:1px solid var(--color-text);border-radius:0;padding:26rpx 0;margin:0}.review-card .title{font-weight:750}.review-card .status{border:1px solid var(--color-text);border-radius:8rpx;background:var(--color-primary-soft);color:var(--color-text)}
-
-@import "../../styles/handdrawn-surfaces.wxss";
+.card-head, .card-footer, .byline { display: flex; gap: 12rpx 24rpx; flex-wrap: wrap; align-items: center; }
+.card-title { flex: 1; min-width: 180rpx; font-size: 32rpx; font-weight: 650; line-height: 1.5; }
+.status { flex: none; font-size: var(--font-caption); background: var(--color-primary-soft); border-radius: var(--radius-tag); padding: 4rpx 12rpx; }
+.status.processing, .status.active { color: var(--color-success); background: var(--color-success-soft); }
+.context, .byline, .attachment-label { color: var(--color-secondary); margin-top: 12rpx; font-size: var(--font-caption); }
+.description { margin-top: 12rpx; font-size: var(--font-body); white-space: pre-wrap; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card-footer { justify-content: space-between; margin-top: 18rpx; padding-top: 16rpx; border-top: 1rpx solid var(--color-line); font-size: var(--font-caption); color: var(--color-caption); }
+.open { color: var(--color-primary-ink); font-weight: 600; }

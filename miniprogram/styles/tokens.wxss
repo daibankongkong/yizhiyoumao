@@ -1,45 +1,33 @@
-/* 已确认的漫画手绘 UI；原生页面与隔离组件共用语义变量。 */
+/* 校园相册。page 上的自定义属性也传给样式隔离的原生组件。 */
 page {
-  /* 手绘手账：硬阴影、点阵、胶带、便利贴 */
-  --shadow-hard: 4rpx 6rpx 0 #3C5A47;
-  --shadow-hard-sm: 3rpx 4rpx 0 #3C5A47;
-  --dot-color: #EADFB8;
-  --color-tape: rgba(244,206,84,.82);
-  --color-sticky: #FFF3C4;
-  --radius-note: 22rpx 18rpx 24rpx 16rpx / 18rpx 24rpx 16rpx 22rpx;
-  --radius-note-sm: 16rpx 12rpx 18rpx 10rpx / 12rpx 18rpx 10rpx 16rpx;
-  --journal-title-font: "Songti SC", STSong, serif;
-  --journal-shadow: var(--shadow-hard-sm);
-  --journal-corners: var(--radius-note);
-  --journal-dots: radial-gradient(var(--dot-color) 1.3px, transparent 1.4px);
-  --journal-grid: 18px 18px;
-  --journal-tape: #F4CE54;
-  --color-bg: #FFF9E9;
-  --color-surface: #FFFEFA;
-  --color-surface-soft: #E8ECD9;
-  --color-input: #FFFEF4;
-  --color-text: #20251E;
-  --color-secondary: #4C5A42;
-  --color-caption: #526044;
-  --color-primary: #F4CE54;
-  --color-primary-ink: #275340;
-  --color-primary-pressed: #E4BD43;
-  --color-primary-soft: #F8D978;
-  --color-success: #275340;
-  --color-success-soft: #E3EBD0;
-  --color-danger: #7F3927;
-  --color-danger-soft: #F6DCCF;
-  --color-line: #20251E;
-  --color-disabled: #E3E3D3;
-  --color-on-primary: #20251E;
-  --color-selected: #407659;
-  --color-on-selected: #FFFDE9;
-  --font-title: 52rpx;
+  --color-bg: #FAF9F5;
+  --color-surface: #FFFFFF;
+  --color-surface-soft: #EFF2EC;
+  --color-input: #F1F3EE;
+  --color-text: #182E29;
+  --color-secondary: #455D55;
+  --color-caption: #5D7068;
+  --color-line: #DFE6E0;
+  --color-primary: #FFCF62;
+  --color-on-primary: #182E29;
+  --color-primary-pressed: #F5BD42;
+  --color-primary-soft: #FFF0CB;
+  --color-cover: #FFE194;
+  --color-primary-ink: #125847;
+  --color-selected: #125847;
+  --color-on-selected: #FFFFFF;
+  --color-success: #166247;
+  --color-success-soft: #E1F1E9;
+  --color-danger: #A0342D;
+  --color-danger-soft: #FCEBE6;
+  --color-disabled: #E6EAE6;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-title: 50rpx;
   --font-name: 38rpx;
   --font-section: 34rpx;
   --font-body: 28rpx;
   --font-field: 26rpx;
-  --font-caption: 24rpx;
+  --font-caption: max(12px, 24rpx);
   --space-1: 8rpx;
   --space-2: 16rpx;
   --space-3: 24rpx;
@@ -47,12 +35,13 @@ page {
   --space-6: 48rpx;
   --radius-tag: 10rpx;
   --radius-control: 20rpx;
-  --radius-card: 26rpx;
-  --radius-sheet: 36rpx;
-  --control-height: 92rpx;
+  --radius-card: 28rpx;
+  --radius-sheet: 40rpx;
+  --control-height: 94rpx;
   --touch-target: 44px;
-  --border-ink: 2px solid #20251E;
-  --shadow-overlay: 0 8rpx 24rpx rgba(32,37,30,.10);
+  --shadow-overlay: 0 8rpx 36rpx rgba(24,46,41,.13);
+  --motion-press: 120ms;
+  --motion-state: 180ms;
+  --motion-panel: 240ms;
+  --ease-arrive: cubic-bezier(.16,1,.3,1);
 }
-
-page { --motion-press: 120ms; --motion-state: 180ms; --motion-panel: 240ms; --ease-arrive: cubic-bezier(.16,1,.3,1); }

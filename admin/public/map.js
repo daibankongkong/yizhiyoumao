@@ -1,5 +1,5 @@
 'use strict';
-let mapData=null,mapSelected=null,mapDraft=null,mapDirty=false,mapPicking=false,mapImageReady=false,mapImageSource='',mapRequest=0,mapDetailRequest=0,mapSaveRequest=null,mapZoom=1,mapGroup=null,mapResizeObserver=null;
+let mapData=null,mapSelected=null,mapDraft=null,mapDirty=false,mapPicking=false,mapImageReady=false,mapRequest=0,mapDetailRequest=0,mapSaveRequest=null,mapZoom=1,mapGroup=null,mapResizeObserver=null;
 const previousMayNavigate=mayNavigate;
 mayNavigate=function(){if(mapDirty&&!busy&&!confirm('地图上有未保存的区域修改，确定放弃并离开吗？'))return false;const allowed=previousMayNavigate();if(allowed){mapDirty=false;mapSaveRequest=null;}return allowed;};
 const previousOpenEditor=openEditor;
@@ -7,7 +7,7 @@ openEditor=function(cat){previousOpenEditor(cat);if(current?.id!==cat.id)return;
 function mapPointText(point){return point?'横向 '+(point.xRatio*100).toFixed(1)+'% · 纵向 '+(point.yRatio*100).toFixed(1)+'%':'未标点';}
 async function mapPage(){
   mapResizeObserver?.disconnect();
-  const request=++mapRequest,epoch=featureEpoch;mapDetailRequest++;mapData=null;mapSelected=null;mapDraft=null;mapDirty=false;mapPicking=false;mapSaveRequest=null;mapImageReady=false;mapImageSource='';mapZoom=1;mapGroup=null;
+  const request=++mapRequest,epoch=featureEpoch;mapDetailRequest++;mapData=null;mapSelected=null;mapDraft=null;mapDirty=false;mapPicking=false;mapSaveRequest=null;mapImageReady=false;mapZoom=1;mapGroup=null;
   $('toolsView').innerHTML='<p class="loading" role="status">正在读取校园地图与区域记录…</p>';
   try{const result=await api('map');if(request!==mapRequest||epoch!==featureEpoch||feature!=='map')return;mapData=result;
     $('toolsView').innerHTML='<div class="section-intro map-intro"><p>查看猫咪的常出没区域，选择档案后可在底图上选点维护。位置来自人工观察记录。</p><button id="refreshMap">刷新地图</button></div>'+(result.referenceOnly?'<p class="notice">当前没有正式登记的底图。这里显示校园参考图，可浏览建筑和维护地点文字；正式底图登记后才能保存标点。</p>':'')+'<div class="map-workspace"><section class="map-board" aria-label="校园地图工作区"><div class="map-controls"><div><button id="mapZoomOut" aria-label="缩小地图">缩小</button><output id="mapScale">100%</output><button id="mapZoomIn" aria-label="放大地图">放大</button><button id="mapFit">适合窗口</button></div><label class="check-label"><input id="mapNames" type="checkbox">显示猫咪名字</label></div><div class="map-viewport" id="mapViewport"><div id="mapPlane" class="map-plane" tabindex="0" role="group" aria-label="校园底图；选点模式下按 Enter 在当前视野中心创建待保存点，再用方向键微调"><div id="mapImageState" role="status">'+(result.map?'正在读取校园底图…':'当前尚未配置校园底图。')+'</div><div id="mapPins"></div><div id="mapPlacePin" hidden></div><div id="mapDraftPin" class="map-draft-pin" hidden><span></span><strong>待保存位置</strong></div></div></div><p id="mapHint" class="map-hint" role="status" aria-live="polite">拖动或滚动查看地图，用上方按钮缩放。绿色标记表示已有区域，数字表示相邻猫咪数量。</p><div class="map-building"><label>建筑参考<select id="mapPlace"><option value="">选择校园地点</option>'+result.places.map(p=>'<option value="'+escape(p.id)+'">'+escape(p.name)+'</option>').join('')+'</select></label><p>猫咪标点代表常出没区域，不是实时定位。</p></div></section><aside class="map-inspector" aria-label="地图档案与区域维护"><section class="map-browser"><label>搜索猫咪或区域<input id="mapSearch" type="search" placeholder="名字、别名、毛色或地点"></label><div class="map-filters" role="group" aria-label="标点筛选"><button data-map-filter="all" aria-pressed="true">全部 '+result.items.length+'</button><button data-map-filter="mapped" aria-pressed="false">已标点 '+result.items.filter(c=>c.point).length+'</button><button data-map-filter="unmapped" aria-pressed="false">未标点 '+result.items.filter(c=>!c.point).length+'</button></div><p id="mapListHint" class="muted"></p><div id="mapCatList" class="map-cat-list"></div></section><section id="mapDetail" class="map-detail"><h2>选择一份档案</h2><p>点击地图标记或上方列表，在这里查看与维护常出没区域。</p></section></aside></div>';
@@ -23,9 +23,34 @@ async function mapPage(){
 }
 async function loadMapImage(request){
   try{const result=await api('map-image?id='+encodeURIComponent(mapData.map.id)+(mapData.referenceOnly?'&reference=1':''));if(request!==mapRequest||feature!=='map')return;
-    mapImageSource='data:'+result.mimeType+';base64,'+result.imageBase64;const image=document.createElement('img');image.alt=mapData.map.name;image.draggable=false;image.className='campus-map-image';image.src=mapImageSource;
-    image.onload=()=>{if(request!==mapRequest||!image.isConnected)return;mapImageReady=true;$('mapImageState').hidden=true;$('mapPlane').classList.add('map-loaded');if(mapSelected)renderMapDetail();};
-    image.onerror=()=>mapImageFailure(request,new Error('校园底图显示失败'));$('mapPlane').prepend(image);
+    // 列表与图像分两次读取，同一 ID 也可能在期间切换了版本或尺寸。
+    // 已在运行的旧后台可能只返回原图，让它在重启前继续正常显示。
+    if ((result.map || result.atlasBase64) && (result.referenceOnly !== mapData.referenceOnly ||
+        ['id','campusId','version','widthPx','heightPx'].some(key=>result.map?.[key]!==mapData.map[key]))) {
+      throw new Error('底图已更新，请刷新地图');
+    }
+    const image=document.createElement('img');
+    image.alt=mapData.map.name;
+    image.draggable=false;
+    image.className='campus-map-image';
+    const current=()=>request===mapRequest && feature==='map' && image.isConnected;
+    const original='data:'+result.mimeType+';base64,'+result.imageBase64;
+    let vector=!!result.atlasBase64;
+    image.onerror=()=>{
+      if(!current())return;
+      if(vector){vector=false;image.src=original;return;}
+      mapImageFailure(request,new Error('校园底图显示失败'));
+    };
+    image.onload=()=>{
+      if(!current())return;
+      if(vector && (!image.naturalWidth || image.naturalWidth!==image.naturalHeight)){image.onerror();return;}
+      mapImageReady=true;
+      $('mapImageState').hidden=true;
+      $('mapPlane').classList.add('map-loaded');
+      if(mapSelected)renderMapDetail();
+    };
+    $('mapPlane').prepend(image);
+    image.src=vector?'data:image/svg+xml;base64,'+result.atlasBase64:original;
   }catch(e){mapImageFailure(request,e);}
 }
 function mapImageFailure(request,error){if(request!==mapRequest||feature!=='map')return;mapImageReady=false;$('mapPlane').classList.remove('map-loaded');$('mapImageState').hidden=false;$('mapImageState').innerHTML='<p>'+escape(error.message)+'</p><button id="retryMapImage">重新读取底图</button>';$('retryMapImage').onclick=()=>{$('mapPlane').querySelector('img')?.remove();$('mapImageState').textContent='正在重新读取底图…';loadMapImage(request);};if(mapSelected)renderMapDetail();}

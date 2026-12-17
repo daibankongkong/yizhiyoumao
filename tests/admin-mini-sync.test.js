@@ -30,6 +30,23 @@ async function fixture(t) {
   return {config,r,service,update,add,observe,photo};
 }
 
+test('电脑版自审照片后返回小程序计榜复核状态，重试不重复计分',async t=>{
+  const {service,photo,r}=await fixture(t);
+  const {id}=await photo('desktop_self_credit');
+  const preview=await service.tools.review('image',{type:'photos',id});
+  const payload={type:'photos',id,expectedVersion:0,requestKey:'desktop_approve_credit',decision:'approved',
+    safetyConfirmed:true,isValidContribution:true,reason:'演示核验',previewTokens:[preview.previewToken]};
+  for(let i=0;i<2;i++){
+    const receipt=await service.tools.review('decide',payload);
+    assert.equal(receipt.status,'approved');
+    assert.equal(receipt.contributionReviewStatus,'pending');
+  }
+  const events=await r.collection('contribution_events').where({photoId:id}).get();
+  assert.equal(events.data.length,1);
+  assert.equal(events.data[0].eligible,false);
+  assert.equal(events.data[0].contributionReviewStatus,'pending');
+});
+
 test('桌面审核列表与详情补充实时猫名，名字变化、便利贴与无图记录保持一致',async t=>{
   const {service,update,observe}=await fixture(t);
   await observe('sync_observation');await observe('sync_note',{entryKind:'sticky_note',noteAuthorName:'匿名留言'});

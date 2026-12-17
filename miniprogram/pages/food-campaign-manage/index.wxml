@@ -2,19 +2,36 @@
   <view class="title">活动管理</view>
   <view class="subtitle">投稿领猫粮 · 志愿者和超级志愿者均可编辑</view>
   <view wx:if="{{loading}}" class="muted">正在读取活动并核对权限…</view>
-  <view wx:if="{{error}}" class="error">{{error}}<button class="ui-pressable secondary paper-control" bindtap="refresh" disabled="{{loading || saving}}" hover-class="ui-pressed">重新读取</button></view>
+  <view wx:if="{{error}}" class="error">{{error}}<button class="ui-pressable secondary" bindtap="refresh" disabled="{{loading || saving}}" hover-class="ui-pressed">重新读取</button></view>
   <block wx:if="{{allowed && loaded}}">
     <view wx:if="{{notice}}" class="notice">{{notice}}</view>
-    <view class="form-card paper-card">
+    <view class="form-card">
       <view class="form-head"><view class="form-heading">展示与状态</view><text class="version-note">版本 {{version}}</text></view>
-      <view class="entry-row"><view><view class="label">首页悬浮入口</view><view class="muted">关闭后，“我的”入口仍保留</view></view><switch checked="{{form.entryVisible}}" bindchange="entry" disabled="{{saving || loading || !ready}}" color="#407659" aria-label="首页悬浮入口" /></view>
-      <view class="label">活动状态</view><picker range="{{phases}}" range-key="label" value="{{phaseIndex}}" bindchange="phase" disabled="{{saving || loading || !ready}}"><view class="picker paper-control">{{phases[phaseIndex].label}}<text>⌄</text></view></picker>
+      <view class="entry-row">
+        <view><view class="label">首页悬浮入口</view><view class="muted">关闭后，“我的”入口仍保留</view></view>
+        <switch checked="{{form.entryVisible}}" bindchange="entry" disabled="{{saving || loading || !ready}}" color="#125847" aria-label="首页悬浮入口" />
+      </view>
+      <view class="label">活动状态</view>
+      <picker range="{{phases}}" range-key="label" value="{{phaseIndex}}" bindchange="phase" disabled="{{saving || loading || !ready}}">
+        <view class="picker">{{phases[phaseIndex].label}}<view class="picker-arrow" aria-hidden="true"></view></view>
+      </picker>
       <view class="muted">开启征集前，必须补全活动日期、品牌与规格、正整数计划份数、领取条件和领取安排。选择“征集中”后按北京时间的起止日期自动判断是否可参与；暂停与结束不删除原投稿。</view>
       <participation-field field="title" label="活动名称" value="{{form.title}}" maxlength="40" disabled="{{saving || loading || !ready}}" bind:change="field" />
-      <view class="label">活动日期</view><view class="time-row"><picker mode="date" value="{{form.startDate}}" data-field="startDate" bindchange="date" disabled="{{saving || loading || !ready}}"><view class="picker paper-control">{{form.startDate || '选择开始日期'}}</view></picker><picker mode="date" value="{{form.endDate}}" data-field="endDate" bindchange="date" disabled="{{saving || loading || !ready}}"><view class="picker paper-control">{{form.endDate || '选择结束日期'}}</view></picker></view>
-      <view class="date-actions"><button wx:if="{{form.startDate}}" class="ui-pressable link" data-field="startDate" bindtap="clearDate" disabled="{{saving || loading || !ready}}" hover-class="ui-pressed">清空开始日期</button><button wx:if="{{form.endDate}}" class="ui-pressable link" data-field="endDate" bindtap="clearDate" disabled="{{saving || loading || !ready}}" hover-class="ui-pressed">清空结束日期</button></view>
+      <view class="label">活动日期</view>
+      <view class="time-row">
+        <picker mode="date" value="{{form.startDate}}" data-field="startDate" bindchange="date" disabled="{{saving || loading || !ready}}">
+          <view class="picker">{{form.startDate || '选择开始日期'}}</view>
+        </picker>
+        <picker mode="date" value="{{form.endDate}}" data-field="endDate" bindchange="date" disabled="{{saving || loading || !ready}}">
+          <view class="picker">{{form.endDate || '选择结束日期'}}</view>
+        </picker>
+      </view>
+      <view class="date-actions">
+        <button wx:if="{{form.startDate}}" class="ui-pressable link" data-field="startDate" bindtap="clearDate" disabled="{{saving || loading || !ready}}" hover-class="ui-pressed">清空开始日期</button>
+        <button wx:if="{{form.endDate}}" class="ui-pressable link" data-field="endDate" bindtap="clearDate" disabled="{{saving || loading || !ready}}" hover-class="ui-pressed">清空结束日期</button>
+      </view>
     </view>
-    <view class="form-card paper-card">
+    <view class="form-card">
       <view class="form-head"><view class="form-heading">猫粮与领取安排</view></view>
       <participation-field field="rewardName" label="奖励名称" value="{{form.rewardName}}" maxlength="60" disabled="{{saving || loading || !ready}}" bind:change="field" />
       <participation-field field="rewardSpec" label="品牌与规格" value="{{form.rewardSpec}}" maxlength="200" placeholder="{{form.phase === 'open' ? '必填：填写品牌和每份规格' : '尚未确定可留空'}}" optional="{{form.phase !== 'open'}}" disabled="{{saving || loading || !ready}}" bind:change="field" />
@@ -24,20 +41,25 @@
       <participation-field field="pickup" label="领取时间与地点" value="{{form.pickup}}" maxlength="500" multiline optional="{{form.phase !== 'open'}}" placeholder="{{form.phase === 'open' ? '必填：填写具体时间、地点与现场核对安排' : '填写具体时间、地点与现场核对安排'}}" disabled="{{saving || loading || !ready}}" bind:change="field" />
       <view class="notice">当前领取由志愿者现场核对，尚未启用自动兑换码、库存扣减或核销。修改计划份数不会改变任何人的奖励资格。</view>
     </view>
-    <view class="form-card paper-card">
+    <view class="form-card">
       <view class="form-head"><view class="form-heading">活动规则</view><text class="version-note">{{form.rules.length}} / 8 条</text></view>
       <view wx:for="{{form.rules}}" wx:key="id" class="rule-edit-row">
         <participation-field field="title" label="规则标题" value="{{item.title}}" maxlength="40" data-id="{{item.id}}" disabled="{{saving || loading || !ready}}" bind:change="ruleField" />
         <participation-field field="body" label="规则正文" value="{{item.body}}" maxlength="700" multiline data-id="{{item.id}}" disabled="{{saving || loading || !ready}}" bind:change="ruleField" />
         <button wx:if="{{form.rules.length > 1}}" class="ui-pressable link remove-rule" data-id="{{item.id}}" bindtap="removeRule" disabled="{{saving || loading || !ready}}" hover-class="ui-pressed">移除这条规则</button>
       </view>
-      <button wx:if="{{form.rules.length < 8}}" class="ui-pressable secondary paper-control" bindtap="addRule" disabled="{{saving || loading || !ready}}" hover-class="ui-pressed">添加一条规则</button>
+      <button wx:if="{{form.rules.length < 8}}" class="ui-pressable secondary" bindtap="addRule" disabled="{{saving || loading || !ready}}" hover-class="ui-pressed">添加一条规则</button>
     </view>
     <view wx:if="{{saveError}}" class="error">{{saveError}}</view>
-    <checkbox-group bindchange="confirm"><label class="save-confirm"><checkbox value="confirmed" checked="{{confirmed}}" disabled="{{saving || loading || !ready}}" color="#407659" /><text>我已核对内容准确，适合向校园用户公开。</text></label></checkbox-group>
-    <button class="ui-pressable save paper-control" bindtap="save" loading="{{saving}}" disabled="{{saving || loading || !ready || !changed || !confirmed || versionConflict}}" hover-class="ui-pressed">{{saving ? '正在保存…' : '保存并更新活动页'}}</button>
+    <checkbox-group bindchange="confirm">
+      <label class="save-confirm">
+        <checkbox value="confirmed" checked="{{confirmed}}" disabled="{{saving || loading || !ready}}" color="#125847" />
+        <text>我已核对内容准确，适合向校园用户公开。</text>
+      </label>
+    </checkbox-group>
+    <button class="ui-pressable save" bindtap="save" loading="{{saving}}" disabled="{{saving || loading || !ready || !changed || !confirmed || versionConflict}}" hover-class="ui-pressed">{{saving ? '正在保存…' : '保存并更新活动页'}}</button>
     <view class="muted save-note">{{changed ? '尚有未保存的修改，离开前会提醒。' : '当前内容已与云端保持一致。'}}</view>
-    <button class="ui-pressable secondary paper-control" bindtap="refresh" disabled="{{saving || loading}}" hover-class="ui-pressed">刷新最新内容</button>
-    <button class="ui-pressable link" bindtap="openActivity" disabled="{{saving}}" hover-class="ui-pressed">查看已保存的活动页 ›</button>
+    <button class="ui-pressable secondary" bindtap="refresh" disabled="{{saving || loading}}" hover-class="ui-pressed">刷新最新内容</button>
+    <button class="ui-pressable link" bindtap="openActivity" disabled="{{saving}}" hover-class="ui-pressed">查看已保存的活动页<image src="/assets/icons/next.svg" class="ui-next" aria-hidden="true"/></button>
   </block>
 </view>

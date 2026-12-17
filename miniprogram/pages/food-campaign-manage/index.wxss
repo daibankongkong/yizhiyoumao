@@ -1,17 +1,12 @@
 @import "../../styles/maintenance.wxss";
-@import "../../styles/handdrawn-pages.wxss";
-@import "../../styles/handdrawn-surfaces.wxss";
-.campaign-manage-page .form-card.paper-card { background:var(--color-surface); padding:28rpx; margin-top:28rpx; }
-.campaign-manage-page .form-head { padding-bottom:16rpx; border-bottom:1px solid var(--color-text); }
-.entry-row { display:flex; align-items:center; justify-content:space-between; gap:24rpx; margin:24rpx 0; }
-.entry-row .label { margin:0; }
-.entry-row .muted { margin:8rpx 0 0; }
-.entry-row switch { flex:none; }
-.version-note { flex:none; color:var(--color-caption); font-size:24rpx; font-weight:400; }
-.date-actions { display:flex; flex-wrap:wrap; gap:16rpx; }
-.campaign-manage-page .date-actions .link { margin:4rpx 0; }
-.rule-edit-row + .rule-edit-row { border-top:1px dashed #9BA98E; padding-top:16rpx; margin-top:24rpx; }
-.campaign-manage-page .remove-rule { color:var(--color-danger); margin-right:0; }
-.save-confirm { display:flex; align-items:flex-start; gap:12rpx; margin:32rpx 0 8rpx; font-size:26rpx; line-height:1.8; }
-.save-confirm checkbox { flex:none; }
-.save-note { text-align:center; }
+.campaign-manage-page .form-card + .form-card { padding-top: 32rpx; border-top: 1rpx solid var(--color-line); }
+.entry-row { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; margin: 24rpx 0; }
+.entry-row .label { margin: 0; }
+.entry-row .muted { margin: 8rpx 0 0; }
+.entry-row switch { flex: none; }
+.version-note { flex: none; color: var(--color-caption); font-size: var(--font-caption); font-weight: 400; }
+.date-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16rpx; }
+.date-actions .link { margin: 4rpx 0; }
+.rule-edit-row + .rule-edit-row { border-top: 1rpx solid var(--color-line); padding-top: 16rpx; margin-top: 24rpx; }
+.campaign-manage-page .remove-rule { color: var(--color-danger); margin-right: 0; }
+.save-note { text-align: center; }

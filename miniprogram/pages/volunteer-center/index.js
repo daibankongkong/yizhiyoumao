@@ -22,11 +22,7 @@ const SETTINGS = {
 function settingData(key, values) {
   return Object.fromEntries(Object.entries(values).map(([name, value]) => [key + name, value]));
 }
-const QUEUE_ICONS = {
-  photos: 'me/upload.png', newCats: 'menu/reviews-v1.png', observations: 'menu/feedback-v1.png',
-  feedback: 'me/feedback.png', applications: 'me/volunteer.png', volunteers: 'me/volunteer-heart.png'
-};
-const QUEUE_TITLES = { photos: '照片审核', newCats: '新猫线索', observations: '便利贴', feedback: '意见反馈', applications: '志愿者申请', volunteers: '志愿者名单' };
+const QUEUE_TITLES = { photos: '照片审核', newCats: '新猫线索', contributions: '计榜复核', observations: '便利贴', feedback: '意见反馈', applications: '志愿者申请', volunteers: '志愿者名单' };
 const TOOLS = [
   { key: 'foodCampaign', title: '活动管理', note: '投稿领猫粮 · 内容与展示', url: routes.food_campaign_manage, flag: 'canEditFoodCampaign', group: '公告与支持' },
   { key: 'cats', title: '档案维护', note: '资料与封面', url: routes.cat_maintain, flag: 'canEditCat', group: '资料与记录' },
@@ -42,7 +38,7 @@ function access(capability) {
   return { canManageSupport: superVolunteer, canEditFoodCampaign: ['volunteer', 'super_volunteer'].includes(capability.role), canEditCat: p.includes('cat.edit'), canEditLocation: p.includes('location.edit'), canEditTimeline: p.includes('timeline.edit'), canMaintainContent: p.includes('photo.review') || p.includes('observation.review'), canPublishAnnouncement: superVolunteer && p.includes('announcement.publish'), canMaintainStorage: superVolunteer };
 }
 Page({
-  data: { allowed: false, role: '', loading: true, section: 'review', workspaceTabs: [], tabs: [], type: '', queueTitle: '', records: [], nextCursor: '', loadingQueue: false, loadingMore: false, openingId: '', queueError: '', error: '', success: '', toolGroups: [], restoreNotice: '', canManageSupport: false, supportEnabled: false, supportReady: false, supportLoading: false, supportSaving: false, supportError: '', submissionEnabled: false, submissionReady: false, submissionLoading: false, submissionSaving: false, submissionError: '' },
+  data: { remindersOpen: false, allowed: false, role: '', loading: true, section: 'review', workspaceTabs: [], tabs: [], type: '', queueTitle: '', records: [], nextCursor: '', loadingQueue: false, loadingMore: false, openingId: '', queueError: '', error: '', success: '', toolGroups: [], restoreNotice: '', canManageSupport: false, supportEnabled: false, supportReady: false, supportLoading: false, supportSaving: false, supportError: '', submissionEnabled: false, submissionReady: false, submissionLoading: false, submissionSaving: false, submissionError: '' },
   onLoad(options = {}) { this._alive = true; this._visible = true; this._capGeneration = 0; this._queueGeneration = 0; this._shown = false; this._loadedPages = 0; this._restoreDepth = 1; this._positions = {review: 0, tools: 0}; this._requestedType = options.type || ''; this._settingVersions = {}; this._settingRequests = {}; },
   onShow() { this._visible = true; const resume = this._shown; this._shown = true; const result = reviewReturn.take(); if (result) this.setData({ success: result.message }); return this.loadCapabilities({resume}); },
   onHide() { this._visible = false; this._capGeneration++; this._queueGeneration++; this._restoreDepth = Math.max(1, this._loadedPages || this._restoreDepth); this._queueLoaded = false; this.setData({ tabs: this.data.tabs.map(tab => Object.assign({}, tab, { countLabel: tab.value === 'volunteers' ? '' : '待更新' })), records: [], nextCursor: '', openingId: '', loadingQueue: false, loadingMore: false }); },
@@ -57,7 +53,7 @@ Page({
       const capability = await review.capabilities();
       if (!this._alive || !this._visible || generation !== this._capGeneration) return;
       if (!['volunteer', 'super_volunteer'].includes(capability.role)) throw Object.assign(new Error('需要志愿者权限'), {code:'FORBIDDEN'});
-      const tabs = review.allowedQueues(capability).map(tab => Object.assign({}, tab, { icon: '/assets/ip/' + QUEUE_ICONS[tab.value], countLabel: tab.value === 'volunteers' ? '' : '待更新' })), flags = access(capability);
+      const tabs = review.allowedQueues(capability).map(tab => Object.assign({}, tab, { countLabel: tab.value === 'volunteers' ? '' : '待更新' })), flags = access(capability);
       const toolGroups = ['资料与记录', '公告与支持'].map(title => ({title, items: TOOLS.filter(tool => tool.group === title && flags[tool.flag])})).filter(group => group.items.length);
       const workspaceTabs = []; if (tabs.length) workspaceTabs.push({value:'review',label:'审核待办'}); if (toolGroups.length) workspaceTabs.push({value:'tools',label:'维护工具'});
       const preferred = this.data.type || this._requestedType, type = tabs.some(tab => tab.value === preferred) ? preferred : tabs.length ? tabs[0].value : '';
@@ -201,6 +197,9 @@ Page({
     finally { if (this._alive) this.setData({openingId:''}); }
   },
   openTool(event) { const tool = TOOLS.find(item => item.key === event.currentTarget.dataset.key); if (this.data.allowed && tool && this.data[tool.flag]) return navigate(tool.url); },
+  toggleReminders() {
+    if (this.data.allowed && this.data.tabs.length) this.setData({ remindersOpen: !this.data.remindersOpen });
+  },
   openGuide() { return navigate(routes.volunteer_guide); },
   backToMe() { return navigate(routes.me); }
 });

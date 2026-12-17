@@ -8,6 +8,7 @@ function homeHarness(records, source = require.resolve('../../miniprogram/pages/
   const timers = new Map(), changes = [];
   const clock = { now: () => time, schedule(fn, delay) { const id = ++timerId; timers.set(id, { fn, at: time + delay }); return id; }, cancel(id) { timers.delete(id); } };
   const deps = {
+    ...require('./catalog-modules'),
     '../../utils/submission-availability': { watchSubmissionAvailability: page => page },
     '../../config/env': { mode: 'cloud' }, '../../config/routes': {}, '../../utils/navigation': {},
     '../../services/catalog': { async listCats() { reads++; return structuredClone(records); }, async getCat(id) { detailReads++; return structuredClone(records.find(cat => cat._id === id) || null); } },

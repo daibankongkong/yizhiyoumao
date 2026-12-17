@@ -1,9 +1,7 @@
-.notice-paper { background: var(--color-surface); padding: var(--space-4) var(--space-3); border-radius: var(--radius-card); }
-.notice-title { font-size: var(--font-title); font-weight: 600; line-height: 1.5; margin: var(--space-2) 0; overflow-wrap: anywhere; }
-.notice-body { display: block; white-space: pre-wrap; font-size: var(--font-body); line-height: 1.9; margin-top: var(--space-4); overflow-wrap: anywhere; }
-.notice-image { width: 100%; border-radius: var(--radius-control); margin-top: var(--space-3); }
-.notice-footer { border-top: 1rpx solid var(--color-line); padding-top: var(--space-3); margin-top: var(--space-4); color: var(--color-caption); font-size: var(--font-caption); line-height: 1.7; }
-
-@import "../../styles/handdrawn-pages.wxss";
-
-@import "../../styles/handdrawn-surfaces.wxss";
+.notice-paper { padding: 10rpx 6rpx; }
+.notice-title { font-size: 46rpx; font-weight: 700; line-height: 1.48; margin: 14rpx 0 16rpx; overflow-wrap: anywhere; }
+.notice-meta .chip { background: var(--color-success-soft); color: var(--color-primary-ink); }
+.notice-meta .chip + .chip { background: var(--color-primary); color: var(--color-text); }
+.notice-body { display: block; white-space: pre-wrap; font-size: 31rpx; line-height: 1.93; overflow-wrap: anywhere; margin: 34rpx 0; }
+.notice-image { display: block; width: 100%; border-radius: var(--radius-card); margin: 20rpx 0; }
+.notice-footer { margin-top: 56rpx; padding: 28rpx 0; border-top: 1px solid var(--color-line); font-size: var(--font-caption); color: var(--color-caption); }

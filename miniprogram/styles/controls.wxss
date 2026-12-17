@@ -1,33 +1,36 @@
-/* 只含类选择器，可供隔离组件安全导入。 */
+/* 此文件可由样式隔离的组件导入。 */
 .ui-primary {
+  display: flex;
   box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
   min-height: max(var(--control-height), var(--touch-target));
   min-width: var(--touch-target);
   padding: 20rpx 24rpx;
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+  border: none;
   border-radius: var(--radius-control);
   font-size: var(--font-body);
   font-weight: 600;
-  line-height: 1.8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  line-height: 1.65;
   text-align: center;
 }
-.ui-primary { background: var(--color-primary); color: var(--color-on-primary); }
 .ui-primary::after { border: 0; }
-/* 短按立即反馈；无循环动画，不增加 JS 定时器或云请求。 */
+.ui-disabled { background: var(--color-disabled); color: var(--color-secondary); }
+.ui-placeholder { color: var(--color-caption); }
 .ui-pressable { transition: transform var(--motion-press) ease-out, opacity var(--motion-press) ease-out, background-color var(--motion-state) ease-out; }
-.ui-pressed { opacity: .86; transform: scale(.985); }
+.ui-pressed { opacity: .78; transform: scale(.985); }
 .ui-fade-enter { animation: ui-fade-arrive var(--motion-state) ease-out; }
 .ui-panel-enter { animation: ui-panel-arrive var(--motion-panel) var(--ease-arrive); }
 @keyframes ui-fade-arrive { from { opacity: .65; } to { opacity: 1; } }
-@keyframes ui-panel-arrive { from { transform: scale(.97); opacity: .7; } to { transform: scale(1); opacity: 1; } }
+@keyframes ui-panel-arrive { from { transform: translateY(20rpx); opacity: .75; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .ui-pressable { transition: background-color var(--motion-press) ease-out, opacity var(--motion-press) ease-out; }
+  .ui-pressable { transition: none; }
   .ui-pressed { transform: none; }
-   .ui-panel-enter, .ui-fade-enter { animation: none; }
+  .ui-panel-enter, .ui-fade-enter { animation: none; }
 }
-.ui-disabled { background: var(--color-disabled); color: var(--color-caption); }
-.ui-placeholder { color: var(--color-caption); }
 
-.ui-primary{border:var(--border-ink)}.ui-primary{color:var(--color-text);background:var(--color-primary)}.ui-disabled{border-color:#8A927C;background:var(--color-disabled);color:var(--color-caption)}
+.ui-next, .ui-close { display: inline-block; flex: none; vertical-align: middle; }
+.ui-next { width: 28rpx; height: 28rpx; }
+.ui-close { width: 38rpx; height: 38rpx; }

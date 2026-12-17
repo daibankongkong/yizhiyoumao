@@ -1,21 +1,21 @@
 <view wx:if="{{visible}}" class="overlay" catchtouchmove="hold">
   <view class="mask" bindtap="close"></view>
-  <view class="editor paper-panel" role="dialog" aria-label="编辑个人资料">
+  <view class="editor ui-panel-enter" role="dialog" aria-label="编辑个人资料">
     <view class="handle"></view>
-    <view class="heading"><view class="title">编辑个人资料</view><button class="close" aria-label="关闭编辑窗口" disabled="{{busy}}" bindtap="close">×</button></view>
-    <view class="subtitle">设置一次，以后自动沿用。微信资料变更后可在这里更新。</view>
+    <view class="heading"><view class="title">编辑个人资料</view><button class="close" aria-label="关闭编辑窗口" disabled="{{busy}}" bindtap="close"><image src="/assets/icons/close.svg" class="ui-close" aria-hidden="true"/></button></view>
+    <view class="subtitle">头像和昵称保存在小程序里，可以随时修改。</view>
     <form bindsubmit="submit">
       <view class="avatar-area">
-        <button class="avatar-button paper-control" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" binderror="avatarError" disabled="{{busy || preparing || !ready}}" aria-label="选择新头像"><image class="avatar" src="{{avatar || '/assets/ip/companion.jpeg'}}" mode="aspectFill" /><view class="avatar-badge">＋</view></button>
+        <button class="avatar-button" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" binderror="avatarError" disabled="{{busy || preparing || !ready}}" aria-label="选择新头像"><image class="avatar" src="{{avatar || '/assets/ip/companion.jpeg'}}" mode="aspectFill" /><view class="avatar-badge">＋</view></button>
         <view class="avatar-tip">点击选择头像</view>
         <button class="reset" disabled="{{busy || preparing || !ready}}" bindtap="reset">使用默认头像</button>
       </view>
       <view class="label">昵称<text class="label-limit">1–30 字</text></view>
-      <input class="nickname paper-control" type="nickname" name="nickname" value="{{nickname}}" maxlength="30" placeholder="点此使用微信昵称，或自行填写" placeholder-class="ui-placeholder" aria-label="昵称，1至30字" disabled="{{busy || preparing || !ready}}" bindinput="input" bindblur="input" cursor-spacing="24" />
+      <input class="nickname" type="nickname" name="nickname" value="{{nickname}}" maxlength="30" placeholder="点此使用微信昵称，或自行填写" placeholder-class="ui-placeholder" aria-label="昵称，1至30字" disabled="{{busy || preparing || !ready}}" bindinput="input" bindblur="input" cursor-spacing="24" />
       <view class="note">在校园贡献榜开启并保存「公开个人头像」后，其他人可在你上榜时看到头像。{{rankingConsent ? '你已开启榜单昵称展示，昵称修改后会同步到榜单。' : '公开榜单昵称仍由校园贡献榜中的展示设置控制。'}}</view>
       <view wx:if="{{preparing}}" class="loading">正在读取个人资料…</view>
       <view wx:if="{{error}}" class="error">{{error}}</view>
-      <button class="save ui-primary {{busy || preparing || !ready ? 'ui-disabled' : ''}} paper-control" form-type="submit" loading="{{busy}}" disabled="{{busy || preparing || !ready}}">{{busy ? '正在保存…' : '保存资料'}}</button>
+      <button class="save ui-primary {{busy || preparing || !ready ? 'ui-disabled' : ''}}" form-type="submit" loading="{{busy}}" disabled="{{busy || preparing || !ready}}">{{busy ? '正在保存…' : '保存资料'}}</button>
     </form>
   </view>
 </view>

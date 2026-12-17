@@ -20,7 +20,7 @@ function setData(patch) {
     else this.data[key]=value;
   }
 }
-function cardHarness(loader, initialPhoto = null) {
+function cardHarness(loader, initialPhoto = null, latestFirst = false) {
   let definition, observe;const c=clock(),reads=[],previews=[],events=[],checks=[];
   const dep={
     '../../utils/public-photo':require('../miniprogram/utils/public-photo'),
@@ -32,12 +32,125 @@ function cardHarness(loader, initialPhoto = null) {
   vm.runInNewContext(fs.readFileSync(path.join(root,'miniprogram/components/cat-card/index.js'),'utf8'),{
     Component(d){definition=d;},require:n=>dep[n],Date:{now:c.now},setTimeout:c.schedule,clearTimeout:c.cancel,wx:{showToast(){}}
   });
-  const card={...definition.methods,data:{...definition.data,initialPhoto,cat:{_id:'cat-one',coverFileId:'https://img.test/cover?a=1'}},changes:[],setData,
+  const card={...definition.methods,data:{...definition.data,initialPhoto,latestFirst,expanded:!!initialPhoto,cat:{_id:'cat-one',coverFileId:'https://img.test/cover?a=1'}},changes:[],setData,
     triggerEvent(name,data){events.push([name,data]);},
     createIntersectionObserver(){return {relativeToViewport(){return this;},observe(selector,fn){observe=fn;},disconnect(){}};}};
   definition.lifetimes.attached.call(card);definition.lifetimes.ready.call(card);
   return {card,definition,c,reads,previews,events,checks,dep,intersect(value){observe({intersectionRatio:value?1:0});}};
 }
+const newest = { _id: 'new-post', imageUrl: 'https://img.test/latest?a=1', approvedAt: '2026-12-16', discoveredAt: '2026-11-01' };
+const oldCover = { _id: 'original', imageUrl: 'https://img.test/cover?a=2', approvedAt: '2026-12-10', discoveredAt: '2026-12-09' };
+const slideIds = h => Array.from(h.card.data.slides, row => row.id);
+const currentPhoto = h => h.card.data.slides[h.card.data.current];
+function setLatest(h, value) {
+  const previous = h.card.data.latestFirst;
+  h.card.data.latestFirst = value;
+  h.definition.properties.latestFirst.observer.call(h.card, value, previous);
+}
+test('最近更新的列表和放大卡片都使用相册顺序，切回图鉴恢复封面且不重新请求', async () => {
+  const page = fs.readFileSync(path.join(root,'miniprogram/pages/home/index.wxml'),'utf8');
+  const cards = page.match(/<cat-card\s[^>]+>/g);
+  assert.equal(cards.length, 2);
+  for (const tag of cards) assert.match(tag, /latest-first="{{recentOnly}}"/);
+  const h = cardHarness(async () => ({ items: [newest, oldCover, {...newest, _id:'copy', imageUrl:'https://img.test/latest?a=2'}] }));
+  h.intersect(true); await tick();
+  assert.deepEqual(slideIds(h), ['cover', 'new-post']);
+  const slots = () => Array.from(h.card.data.slides, slide => slide.slot);
+  assert.deepEqual(slots(), [0, 1]);
+  setLatest(h, true);
+  assert.deepEqual(slideIds(h), ['new-post', 'original']);
+  assert.deepEqual(slots(), [0, 1]);
+  assert.equal(currentPhoto(h).id, newest._id);
+  h.card.change({detail:{current:1,source:'touch'}});
+  h.c.advance(251); h.card.open();
+  const initial = h.events.at(-1)[1].photo;
+  assert.equal(initial.id, oldCover._id);
+  const expanded = cardHarness(async () => ({items:[newest, oldCover]}), initial, true);
+  expanded.intersect(true); await tick();
+  assert.equal(currentPhoto(expanded).id, initial.id);
+  setLatest(h, false);
+  assert.equal(currentPhoto(h).id, 'cover');
+  setLatest(h, true);
+  assert.equal(currentPhoto(h).id, newest._id);
+  assert.equal(h.reads.length, 1);
+});
+test('同时更新资料和栏目时，资料先到也不能将轮播短暂定位到第二张', async () => {
+  const h = cardHarness(async () => ({ items: [newest, oldCover] }), null, true);
+  h.intersect(true); await tick();
+  assert.equal(currentPhoto(h).id, newest._id);
+  h.card.changes.length = 0;
+  h.card.data.latestFirst = false;
+  h.definition.properties.cat.observer.call(h.card, h.card.data.cat);
+  h.definition.properties.latestFirst.observer.call(h.card, false, true);
+  assert.equal(currentPhoto(h).id, 'cover');
+  assert.ok(!h.card.changes.some(change => change.current > 0));
+  assert.equal(h.reads.length, 1);
+});
+test('相册慢于栏目切换时不锁定旧封面，新审核的封面本身也只出现一次', async () => {
+  const wait = deferred();
+  const h = cardHarness(() => wait.promise);
+  h.intersect(true);
+  setLatest(h, true);
+  assert.deepEqual(slideIds(h), []);
+  wait.resolve({items:[{_id:'missing',imageUrl:''}, newest, oldCover]}); await tick();
+  assert.equal(currentPhoto(h).id, newest._id);
+  const onlyCover = cardHarness(async () => ({items:[oldCover]}), null, true);
+  onlyCover.intersect(true); await tick();
+  assert.deepEqual(slideIds(onlyCover), ['original']);
+  assert.equal(currentPhoto(onlyCover).kind, 'album');
+});
+test('最近更新首图随刷新变化，已滑动的卡片继续停留在用户正在看的照片', async () => {
+  let items = [newest,oldCover];
+  const h = cardHarness(async () => ({items}), null, true);
+  h.intersect(true); await tick();
+  items = [{_id:'next',imageUrl:'https://img.test/next'},...items];
+  await h.card.refresh();
+  assert.equal(currentPhoto(h).id, 'next');
+  h.card.change({detail:{current:1,source:'touch'}});
+  items = [{_id:'last',imageUrl:'https://img.test/last'},...items];
+  await h.card.refresh();
+  assert.equal(currentPhoto(h).id, newest._id);
+  assert.equal(h.card.data.current, 2);
+});
+test('最近更新点开后续页的照片，放大时从公开相册重新核对并停在原图', async () => {
+  const load = async (_, cursor) => cursor
+    ? { items: [oldCover], nextCursor: 'offset_40' }
+    : { items: [newest], nextCursor: 'offset_20' };
+  const h = cardHarness(load, null, true);
+  h.intersect(true); await tick(); await h.card.loadAlbum(true);
+  h.card.data.current = 1;
+  h.card.open();
+  const photo = h.events.at(-1)[1].photo;
+  const expanded = cardHarness(load, photo, true);
+  expanded.intersect(true); await tick();
+  assert.equal(currentPhoto(expanded).id, oldCover._id);
+  assert.equal(expanded.reads.length, 2);
+  assert.equal(expanded.card.data.nextCursor, 'offset_40');
+  h.card.data.current = 0;
+  h.card.open();
+  const front = cardHarness(load, h.events.at(-1)[1].photo, true);
+  front.intersect(true); await tick();
+  assert.equal(currentPhoto(front).id, newest._id);
+  assert.equal(front.reads.length, 1);
+});
+test('最近更新不会拿旧封面填充空相册、读取失败或已撤回的照片', async () => {
+  let result = new Error('offline');
+  const h = cardHarness(async () => { if(result instanceof Error) throw result; return result; }, null, true);
+  h.intersect(true); await tick();
+  assert.match(h.card.data.albumError,/重试/);
+  assert.deepEqual(slideIds(h), []);
+  result = {items:[]}; h.card.retry(); await tick();
+  assert.deepEqual(slideIds(h), []);
+  result = {items:[oldCover]}; await h.card.refresh();
+  assert.equal(currentPhoto(h).id, oldCover._id);
+  h.card.imageError({currentTarget:{dataset:{id:oldCover._id,url:oldCover.imageUrl}}});
+  h.dep['../../services/catalog'].recordPreview = async () => ({available:false});
+  await h.card.retryImage({currentTarget:{dataset:{id:oldCover._id,kind:'album'}}});
+  assert.deepEqual(slideIds(h), []);
+  result = {catAvailable:false,items:[newest]}; await h.card.refresh();
+  assert.equal(h.card.data.unavailable,true);
+  assert.deepEqual(slideIds(h), []);
+});
 test('放大卡片读取相册后保持点开时的照片，手动滑动后不强制跳回',async()=>{
   const h=cardHarness(async()=>({items:[{_id:'one',imageUrl:'https://img.test/one'},{_id:'two',imageUrl:'https://img.test/two'}]}),{id:'two',kind:'album',url:'https://img.test/two'});
   h.intersect(true);await tick();
@@ -142,7 +255,8 @@ test('已翻到第二页后刷新保留照片，慢分页跨过旧有效期也�
 function homeHarness(loader, orderRandom = Math.random) {
   let page;const c=clock();const routes=require('../miniprogram/config/routes');
   const order = require('../miniprogram/utils/cat-order');
-  const deps={'../../utils/submission-availability': { watchSubmissionAvailability: page => page }, '../../config/env':{mode:'cloud'},'../../config/routes':routes,'../../utils/cat-order':{orderCats:(cats,ids,refresh)=>order.orderCats(cats,ids,refresh,orderRandom)},'../../services/catalog':{listCats:loader},'../../utils/navigation':{navigate(){}},'../../utils/public-view':{ createManualView: require('../miniprogram/utils/public-view').createManualView,createPublicView:fn=>createPublicView(fn,c),REFRESH_AFTER:25000}};
+  const deps={
+    ...require('./helpers/catalog-modules'),'../../utils/submission-availability': { watchSubmissionAvailability: page => page }, '../../config/env':{mode:'cloud'},'../../config/routes':routes,'../../utils/cat-order':{orderCats:(cats,ids,refresh)=>order.orderCats(cats,ids,refresh,orderRandom)},'../../services/catalog':{listCats:loader},'../../utils/navigation':{navigate(){}},'../../utils/public-view':{ createManualView: require('../miniprogram/utils/public-view').createManualView,createPublicView:fn=>createPublicView(fn,c),REFRESH_AFTER:25000}};
   vm.runInNewContext(fs.readFileSync(path.join(root,'miniprogram/pages/home/index.js'),'utf8'),{Page(v){page=v;},require:n=>deps[n],Date:{now:c.now},setInterval(){return 1;},clearInterval(){},setTimeout:c.schedule,clearTimeout:c.cancel,wx:{stopPullDownRefresh(){},setNavigationBarTitle(){}}});
   page.changes=[];page.setData=setData;return {page,c};
 }
@@ -160,21 +274,22 @@ test('首页丢弃迟到响应，返回时保留用户已看到的列表',async(
  pending.resolve([{_id:'late',name:'迟到'}]);await job;h.c.advance(600000);await h.page.onShow();
  assert.equal(h.page.data.cats[0]._id,'one');h.page.onUnload();
 });
-test('首页下拉刷新重新洗牌，静默更新不跳动，搜索和筛选沿用洗牌顺序',async()=>{
+test('首页下拉刷新、静默更新、搜索和筛选保留首次浏览顺序',async()=>{
   let random=0;
   const cats=['a','b','c','d'].map(_id=>({_id,name:'猫'+_id,coatColor:_id==='d'?'黑色':'橘色',frequentLocationName:'图书馆'}));
   const h=homeHarness(async()=>cats,()=>random);await h.page.onLoad();
   const first=Array.from(h.page.data.cats,c=>c._id);
   random=.99;await h.page.loadCats();assert.deepEqual(Array.from(h.page.data.cats,c=>c._id),first);
-  await h.page.onPullDownRefresh();assert.deepEqual(Array.from(h.page.data.cats,c=>c._id),['a','b','c','d']);
+  await h.page.onPullDownRefresh();assert.deepEqual(Array.from(h.page.data.cats,c=>c._id),first);
   h.page.colorChange({detail:{value:h.page.data.colors.indexOf('橘色')}});
-  assert.deepEqual(Array.from(h.page.data.visibleCats,c=>c._id),['a','b','c']);
+  assert.deepEqual(Array.from(h.page.data.visibleCats,c=>c._id),first.filter(id=>id!=='d'));
   h.page.search({detail:{value:'猫b'}});assert.deepEqual(Array.from(h.page.data.visibleCats,c=>c._id),['b']);
   assert.deepEqual(cats.map(c=>c._id),['a','b','c','d']);h.page.onUnload();
 });
 function publicPageHarness(name,catalog) {
   let page;const c=clock();
   const deps={
+    ...require('./helpers/catalog-modules'),
     '../../utils/submission-availability': { watchSubmissionAvailability: page => page }, '../../config/env':{mode:'cloud'},'../../config/campus-map':{draftEnabled:false},'../../config/routes':{},
     '../../utils/public-photo':require('../miniprogram/utils/public-photo'),
     '../../services/images':{previewPublicImage(){}},'../../config/enums':{ANNOUNCEMENT_CATEGORIES:['重要通知']},'../../utils/dates':{dateLabel:()=>''},
@@ -221,19 +336,19 @@ test('档案切页保留分类，手动请求的迟到响应不能覆盖旧资�
  assert.equal(page.data.cat._id,'cat');page.onUnload();
 });
 
-test('点击首页本地换序不增加请求，筛选保持，详情返回与静默核验不再换序',async()=>{
+test('点击首页保持顺序不增加请求，筛选保持，详情返回与静默核验不再换序',async()=>{
  let reads=0;const cats=['a','b','c','d'].map(_id=>({_id,name:_id,coatColor:'橘色',frequentLocationName:'食堂'}));
  const h=homeHarness(async()=>{reads++;return cats;},()=>.999);await h.page.onLoad();h.page.onShow();
  h.page.search({detail:{value:'a'}});const first=Array.from(h.page.data.cats,c=>c._id);
- h.page.onTabItemTap();const shuffled=Array.from(h.page.data.cats,c=>c._id);
- assert.notDeepEqual(shuffled,first);assert.equal(reads,1);assert.equal(h.page.data.keyword,'a');assert.equal(h.page.data.visibleCats[0]._id,'a');
+ h.page.onTabItemTap?.();const shuffled=Array.from(h.page.data.cats,c=>c._id);
+ assert.deepEqual(shuffled,first);assert.equal(reads,1);assert.equal(h.page.data.keyword,'a');assert.equal(h.page.data.visibleCats[0]._id,'a');
  h.page.onHide();h.page.onShow();assert.deepEqual(Array.from(h.page.data.cats,c=>c._id),shuffled);
  await h.page.loadCats();assert.deepEqual(Array.from(h.page.data.cats,c=>c._id),shuffled);h.page.onUnload();
 });
-test('再次点击首页使用当前数据本地换序，不触发网络读取',async()=>{
+test('再次点击首页保持当前顺序，不触发网络读取',async()=>{
  let reads=0;const cats=['a','b'].map(_id=>({_id,name:_id}));const h=homeHarness(async()=>{reads++;return cats;},()=>.999);
- await h.page.onLoad();h.page.onShow();h.page.onHide();h.c.advance(600000);await h.page.onShow();h.page.onTabItemTap();
- assert.equal(reads,1);assert.deepEqual(Array.from(h.page.data.cats,c=>c._id),['b','a']);h.page.onUnload();
+ await h.page.onLoad();h.page.onShow();h.page.onHide();h.c.advance(600000);await h.page.onShow();h.page.onTabItemTap?.();
+ assert.equal(reads,1);assert.deepEqual(Array.from(h.page.data.cats,c=>c._id),['a','b']);h.page.onUnload();
 });
 
 
@@ -258,18 +373,20 @@ test('面板进入其他页面再返回保留已挂载照片，长时间不会�
   h.definition.lifetimes.detached.call(h.card); assert.equal(h.c.tasks, 0);
 });
 
-test('猫友综合评分显示对应星星，暂无或无效评分为空星并提供无障碍说明',()=>{
+test('点猫名直接打开档案，既有评分不在图鉴或放大页展示',()=>{
   const h=cardHarness(async()=>({items:[]}));
-  assert.deepEqual(Array.from(h.card.data.ratingStars),[false,false,false,false,false]);
-  assert.equal(h.card.data.ratingLabel,'猫友尚未评分');
   h.card.data.cat={_id:'cat-one',community:{overall:3.7,ratingCount:2}};
   h.definition.properties.cat.observer.call(h.card,h.card.data.cat);
-  assert.deepEqual(Array.from(h.card.data.ratingStars),[true,true,true,true,false]);
-  assert.equal(h.card.data.ratingLabel,'猫友评分 3.7 星');
-  h.card.data.cat={_id:'cat-one',community:{overall:null,ratingCount:0}};
-  h.definition.properties.cat.observer.call(h.card,h.card.data.cat);
-  assert.deepEqual(Array.from(h.card.data.ratingStars),[false,false,false,false,false]);
-  assert.equal(h.card.data.ratingLabel,'猫友尚未评分');
+  assert.equal(h.card.data.cat.community.overall,3.7);
+  assert.equal(h.card.data.ratingStars,undefined);
+  const template=fs.readFileSync(path.join(root,'miniprogram/components/cat-card/index.wxml'),'utf8');
+  assert.doesNotMatch(template,/ratingStars|card-stars|ratingLabel/);
+  assert.match(template,/class="ui-pressable identity" catchtap="openArchive"/);
+  h.card.openArchive();
+  assert.equal(h.events[0][0],'archive');
+  assert.equal(h.events[0][1].catId,'cat-one');
+  h.card.setData({unavailable:true});h.card.openArchive();
+  assert.equal(h.events.length,1);
   h.definition.lifetimes.detached.call(h.card);
 });
 test('快捷操作仅在卡片展开且猫咪可用时触发，携带对应猫咪与操作',()=>{
@@ -279,9 +396,9 @@ test('快捷操作仅在卡片展开且猫咪可用时触发，携带对应猫�
   h.card.setData({expanded:true});
   tap('upload');tap('notes');tap('album');
   assert.deepEqual(h.events.map(e=>[e[0],e[1].catId,e[1].action]),[
-    ['quickaction','cat-one','upload'],['quickaction','cat-one','notes'],['quickaction','cat-one','album']
+    ['quickaction','cat-one','upload'],['quickaction','cat-one','album']
   ]);
   tap('unexpected');h.card.setData({unavailable:true});tap('upload');
-  assert.equal(h.events.length,3);
+  assert.equal(h.events.length,2);
   h.definition.lifetimes.detached.call(h.card);
 });

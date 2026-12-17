@@ -7,7 +7,13 @@ const { normalize, downloadBounded } = require('../../cloudfunctions/yzym_volunt
 const { imagePreview } = require('../../cloudfunctions/yzym_volunteerGateway/lib/image-preview');
 const campus = require('../../miniprogram/config/campus-map');
 const pointValid = p => !!p && [p.xRatio,p.yRatio].every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1);
-function metadata(map) { return map ? {id:map._id,campusId:map.campusId,name:typeof map.name==='string'?map.name:'校园地图',version:map.version,widthPx:map.widthPx,heightPx:map.heightPx} : null; }
+function metadata(map) { return map ? {id:map._id || map.id,campusId:map.campusId,name:typeof map.name==='string'?map.name:'校园地图',version:map.version,widthPx:map.widthPx,heightPx:map.heightPx} : null; }
+// 新图与 16 个地点都只适用于这套坐标。其他版本使用其自身登记的原图。
+const { matchesAtlas } = campus;
+function sameMap(a,b) {
+  return a?._id===b?._id && a?.version===b?.version && a?.fileId===b?.fileId &&
+    a?.widthPx===b?.widthPx && a?.heightPx===b?.heightPx;
+}
 function createMapService(runtime, auth, mode) {
   const locations=createLocations(runtime);
   async function reader() { const a=await auth();runtime.requirePermission(a.user,'location.edit');return a; }
@@ -27,10 +33,9 @@ function createMapService(runtime, auth, mode) {
       return {id:cat._id,name:cat.name||'待补名字',coatColor:cat.coatColor||'',aliases:Array.isArray(cat.aliases)?cat.aliases.filter(x=>typeof x==='string'):[],status:cat.status,areaName:cat.frequentLocationName||'',profileVersion:cat.profileVersion||0,locationVersion:cat.locationVersion||0,point,pointState};
     });
     const latest=await maps.currentMap(runtime);await reader();
-    if((latest?._id||null)!==(map?._id||null)||latest?.version!==map?.version||latest?.fileId!==map?.fileId)throw runtime.fault('MAP_CHANGED','底图已更新，请重新读取地图');
-    const fallback=!map&&campus.draftEnabled?{...campus.draft}:null;
-    const dto=map?metadata(map):fallback?{id:fallback.id,campusId:fallback.campusId,name:fallback.name,version:fallback.version,widthPx:fallback.widthPx,heightPx:fallback.heightPx}:null;
-    return {map:dto,referenceOnly:!map,mode,items,places:dto?.id===campus.draft.id?campus.places:[]};
+    if(!sameMap(latest,map))throw runtime.fault('MAP_CHANGED','底图已更新，请重新读取地图');
+    const dto=metadata(map || (campus.draftEnabled ? campus.draft : null));
+    return {map:dto,referenceOnly:!map,mode,items,places:matchesAtlas(dto)?campus.places:[]};
   }
   async function get(id) {
     await reader();const cat=(await runtime.collection('cats').where({_id:v.identifier(id),visibility:'published',deletedAt:null}).limit(1).get()).data[0];
@@ -39,7 +44,7 @@ function createMapService(runtime, auth, mode) {
     if(found.length>1 || (location&&(location.deletedAt!==null||cat.currentLocationId!==location._id)) || (!location&&cat.currentLocationId))throw runtime.fault('INVALID_STATE','当前区域记录与档案指针需要核对');
     const version=require('../../cloudfunctions/yzym_volunteerGateway/lib/field-access').createAccess(runtime).version;
     const point=location&&map&&location.mapId===map._id&&location.campusId===maps.CAMPUS_ID&&location.visibility==='published'&&pointValid(location)?{xRatio:location.xRatio,yRatio:location.yRatio}:null;
-    const latest=await maps.currentMap(runtime);await reader();if(latest?._id!==map?._id||latest?.version!==map?.version)throw runtime.fault('MAP_CHANGED','底图已更新，请重新读取');
+    const latest=await maps.currentMap(runtime);await reader();if(!sameMap(latest,map))throw runtime.fault('MAP_CHANGED','底图已更新，请重新读取');
     return {id:cat._id,name:cat.name,locationVersion:version(cat.locationVersion),profileVersion:version(cat.profileVersion),areaName:cat.frequentLocationName||'',map:metadata(map),point,updatedAt:runtime.asIso(location?.updatedAt||location?.createdAt)};
   }
   async function image(id,reference) {
@@ -55,11 +60,18 @@ function createMapService(runtime, auth, mode) {
     }
     const clean=normalize(bytes,{maxSizeBytes:8*1024*1024,maxPixels:32000000,maxDimension:8192});
     if(clean.width!==dimensions.width||clean.height!==dimensions.height)throw runtime.fault('MAP_CONFIGURATION_INVALID','底图尺寸与登记记录不一致，请核对后再选点');
+    const dto=metadata(map || campus.draft);
+    const result={...imagePreview(clean),map:dto,referenceOnly:!map};
+    // 矢量底图来自随安装包提供的固定文件，仍走同一授权接口，校验失败不显示任何图层。
+    if(matchesAtlas(dto)){
+      const atlas=await fs.readFile(path.join(__dirname,'../public/campus-atlas.svg'),'base64').catch(()=>null);
+      if(atlas)result.atlasBase64=atlas;
+    }
     const latest=await maps.currentMap(runtime);await reader();
-    if((latest?._id||null)!==(map?._id||null)||latest?.fileId!==map?.fileId||latest?.version!==map?.version)throw runtime.fault('MAP_CHANGED','底图已更新，请刷新地图');
-    return imagePreview(clean);
+    if(!sameMap(latest,map))throw runtime.fault('MAP_CHANGED','底图已更新，请刷新地图');
+    return result;
   }
   async function save(payload){return locations.handle({...payload,action:'editLocation'},await reader());}
   return {list,get,image,save};
 }
-module.exports={createMapService,pointValid};
+module.exports={createMapService,pointValid,matchesAtlas};

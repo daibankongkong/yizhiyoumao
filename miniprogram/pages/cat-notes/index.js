@@ -123,7 +123,7 @@ Page(watchSubmissionAvailability(protectPage({
       const result = await catalog.recordPreview(this._catId, 'observations', id);
       if (!this._alive || !this._visible || generation !== this._generation) return;
       if (!result.available || !result.imageUrls.length) throw new Error('附图已更新，请刷新便利贴墙');
-      wx.previewImage({ current: result.imageUrls[0], urls: result.imageUrls });
+      wx.previewImage({ current: result.imageUrls[Number(event.currentTarget.dataset.index)] || result.imageUrls[0], urls: result.imageUrls });
     } catch (error) { if (this._alive) wx.showToast({ title: errorText(error), icon: 'none' }); }
     finally { this._previewing = false; }
   },

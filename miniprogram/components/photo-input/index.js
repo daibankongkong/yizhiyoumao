@@ -1,6 +1,6 @@
 const stages = { selecting: '正在打开相册…', checking: '正在检查上传条件…', preparing: '正在准备照片…', creating: '正在连接上传服务…', uploading: '正在上传照片', processing: '照片已传完，正在处理…', complete: '照片已上传，尚未公开' };
 Component({
-  properties: { journal: Boolean, path: String, busy: Boolean, uploaded: Boolean, optional: Boolean, error: String, stage: String, progress: Number },
+  properties: { path: String, busy: Boolean, uploaded: Boolean, optional: Boolean, error: String, stage: String, progress: Number },
   data: { statusText: '照片尚未上传', uploadStep: 0 },
   observers: {
     'busy, uploaded, stage, progress, error'(busy, uploaded, stage, progress, error) {

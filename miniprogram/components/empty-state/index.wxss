@@ -1,13 +1,4 @@
-.empty { text-align: center; padding: var(--space-6) var(--space-3); }
-.ip { display: block; width: 96rpx; height: 96rpx; border-radius: 50%; margin: 0 auto var(--space-3); }
-.heading { font-size: var(--font-section); color: var(--color-text); font-weight: 600; line-height: 1.6; }
-.description { color: var(--color-caption); font-size: var(--font-field); line-height: 1.8; margin-top: var(--space-2); }
-
-/* 漫画手绘公共部件 */
-.heading{font-size:34rpx;font-weight:750;color:var(--color-text)}.description{color:var(--color-secondary);font-size:26rpx;line-height:1.8}.ip{border:1.5px solid var(--color-text);border-radius:24rpx}
-
-@import "../../styles/handdrawn-surfaces.wxss";
-
-/* 2026-10-27：统一手绘纸卡 */
-
-.empty .ip { width:180rpx;height:180rpx;border:0;border-radius:0;background:transparent;margin-bottom:20rpx; }
+.empty { text-align: center; padding: 48rpx 24rpx; }
+.ip { display: block; width: 184rpx; height: 184rpx; margin: auto; }
+.heading { font-size: var(--font-section); font-weight: 650; margin-top: 18rpx; line-height: 1.4; color: var(--color-text); }
+.description { color: var(--color-caption); font-size: var(--font-field); line-height: 1.7; margin-top: 12rpx; overflow-wrap: anywhere; }

@@ -8,7 +8,7 @@ const roleLabels = { user: '普通用户', volunteer: '志愿者', super_volunte
 const mascotMotionKey = 'yzym-mascot-motion';
 Page(watchSubmissionAvailability(enhancePage('me', {
   data: { catalogTotals: null, totalsError: false, clientVersion: config.clientVersion, demo: config.mode === 'demo', user: null, accountCode: '', roleLabel: '校园观察者', isVolunteer: false, loggingIn: false, authError: '', avatarFailed: false,
-    mascotMotionEnabled: true, mascotPlaying: false, mascotGreeting: false, pendingReviewCount: 0,
+    mascotMotionEnabled: true, photoMotionEnabled: true, mascotPlaying: false, mascotGreeting: false, pendingReviewCount: 0,
     avatarPath: '', profileOpen: false, profilePreparing: false, profileReady: false, profileNickname: '', profileAvatarPath: '', profileRemoveAvatar: false,
     profileRankingConsent: false, profileVersion: 0, profileError: '', savingProfile: false, participation: [
     { title: '投稿领猫粮', icon: '/assets/ip/me/cat-food.png', url: routes.food_campaign },
@@ -24,6 +24,7 @@ Page(watchSubmissionAvailability(enhancePage('me', {
     this._avatarGeneration = 0;
     this._reviewCountGeneration = 0;
     try {
+      if (wx.getStorageSync('yzym-album-motion') === false) this.setData({ photoMotionEnabled: false });
       if (wx.getStorageSync(mascotMotionKey) === false) this.setData({ mascotMotionEnabled: false });
     } catch (_) { /* 本机设置读取失败时使用默认值。 */ }
   },
@@ -96,6 +97,13 @@ Page(watchSubmissionAvailability(enhancePage('me', {
     this._mascotTimer = null;
     if (this.data.mascotGreeting) this.setData({ mascotGreeting: false });
   },
+  togglePhotoMotion() {
+    const photoMotionEnabled = !this.data.photoMotionEnabled;
+    try {
+      wx.setStorageSync('yzym-album-motion', photoMotionEnabled);
+      this.setData({ photoMotionEnabled });
+    } catch (_) { wx.showToast({ title: '设置未保存，请重试', icon: 'none' }); }
+  },
   toggleMascotMotion() {
     const mascotMotionEnabled = !this.data.mascotMotionEnabled;
     this.setData({ mascotMotionEnabled });
@@ -167,7 +175,7 @@ Page(watchSubmissionAvailability(enhancePage('me', {
       const user = await require('../../services/profile').getProfile();
       if (this._alive === false || generation !== this._profileGeneration || !this.data.profileOpen) return;
       getApp().globalData.user = user; this.applyUser(user);
-      this.setData({ profileNickname: user.nickname, profileVersion: user.profileVersion, profileRankingConsent: user.rankingConsent, profileReady: true });
+      this.setData({ profileNickname: user.nickname, profileVersion: user.profileVersion, profileRankingConsent: user.rankingConsent === true, profileReady: true });
     } catch (error) { if (this._alive !== false && generation === this._profileGeneration) this.setData({ profileError: error.message || '个人资料暂时无法读取，请稍后重试' }); }
     finally { if (this._alive !== false && generation === this._profileGeneration) this.setData({ profilePreparing: false }); }
   },

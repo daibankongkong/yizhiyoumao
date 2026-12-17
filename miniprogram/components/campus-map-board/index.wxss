@@ -1,34 +1,51 @@
 @import "../../styles/map-tokens.wxss";
-:host{display:block}.map-frame{position:relative}.viewport{width:100%;overflow:hidden;background:var(--map-ground);border-radius:20rpx;border:1rpx solid #E8DEC9}.board{width:100%;position:relative}.background{width:100%;height:100%;display:block}.reset-control{position:absolute;right:14rpx;bottom:14rpx;padding:9rpx 17rpx;font-size:var(--font-caption);line-height:1.4;border-radius:14rpx;background:rgba(255,251,239,.94);color:var(--map-muted);border:1rpx solid #D8C9AE;box-shadow:0 3rpx 12rpx rgba(83,73,44,.1);margin:0;z-index:4}.reset-control::after{border:0}.marker{position:absolute;transform:translate(-50%,-50%);z-index:2;text-align:center}.pin{width:62rpx;height:62rpx;padding:4rpx;background: var(--color-primary-soft);border:3rpx solid #BA7750;border-radius:50%;box-shadow:0 5rpx 13rpx rgba(94,74,41,.16);overflow:hidden;margin:0 auto 7rpx}.pin-photo{display:block;width:100%;height:100%;border-radius:50%}.pin-placeholder{width:100%;height:100%;border-radius:50%;background: var(--color-primary-soft);color: var(--color-danger);font-size:24rpx;line-height:46rpx}.marker-label{display:inline-block;background:var(--map-paper);color:var(--map-orange);border:1rpx solid #D6BD9B;border-radius:9rpx;padding:4rpx 11rpx;font-size:var(--font-caption);white-space:nowrap;box-shadow:0 3rpx 9rpx rgba(103,83,45,.07)}.point-halo{width:56rpx;height:56rpx;border:2rpx solid #BA7750;background:rgba(255,223,171,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8rpx}.point-dot{width:16rpx;height:16rpx;border-radius:50%;background: var(--color-primary-soft);border:3rpx solid #FFF7E7}
-
-:host{height:100%}.fullscreen .viewport{border:0;border-radius:0;background:var(--map-ground)}.place-label{position:absolute;transform:translate(-50%,-50%);z-index:1;padding:5rpx 11rpx;background:var(--map-paper);color:var(--map-ink);border:1rpx solid var(--map-line);border-radius:10rpx;font-size:var(--font-caption);line-height:1.4;white-space:nowrap;box-shadow:0 2rpx 7rpx rgba(73,67,47,.09)}.place-label.area{color:var(--map-green);background: var(--color-primary-soft)}.place-label.entrance{color:var(--map-orange);background: var(--color-primary-soft)}.place-label.focused{background:var(--map-orange);color:var(--map-paper);border-color:var(--map-paper);z-index:3;box-shadow:var(--map-shadow)}
-
-.marker { min-width: var(--touch-target); min-height: var(--touch-target); padding: 10rpx; box-sizing: border-box; }
-.marker-selected { z-index: 3; }
-.marker-selected .pin { border-color: var(--map-orange); border-width: 5rpx; background: var(--map-soft); }
-.marker-selected .marker-label { color: var(--color-on-primary); background: var(--map-orange); border-color: var(--map-orange); }
-.reset-control { min-width: var(--touch-target); min-height: var(--touch-target); }
-
-/* 选点以圆点中心对齐坐标；文字单独向下排，不参与垂直居中。 */
-.selected-point{transform:translate(-50%,0);padding:0 10rpx 10rpx}.selected-point .point-halo{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);margin:0}.selected-point .marker-label{margin-top:40rpx}
-
-/* 漫画手绘公共部件 */
-.viewport{border:var(--border-ink);border-radius:24rpx;box-sizing:border-box}.marker{border-color:var(--color-text)}
-
-/* 地图文字始终用深墨色，不复用黄色按钮填充。 */
-.pin,.point-halo{border-color:var(--color-text)}.marker-label{border-color:var(--color-text);color:var(--map-ink)}.marker-selected .marker-label{color:var(--color-on-selected);background:var(--color-selected);border-color:var(--color-text)}.point-dot{background:var(--color-primary);border-color:var(--color-text)}.point-halo{background:rgba(244,206,84,.3)}.place-label.focused{color:var(--color-on-selected);background:var(--color-selected);border-color:var(--color-text)}
-
-.pin { transition: transform var(--motion-state) var(--ease-arrive), border-color var(--motion-state) ease-out; }
-.marker-selected .pin { transform: scale(1.1); border-color: var(--color-selected); }
-.place-label { transition: background-color var(--motion-state) ease-out, color var(--motion-state) ease-out; }
-@media (prefers-reduced-motion: reduce) { .pin { transition: border-color var(--motion-press) ease-out; } .marker-selected .pin { transform: none; } }
-
-@import "../../styles/handdrawn-surfaces.wxss";
-
-/* 清晰标记在不缩放的兄弟图层绘制，手势穿透到原生地图。 */
-.map-overlay { position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:1; }
+:host { display: block; height: 100%; }
+.map-frame { position: relative; }
+.viewport { width: 100%; overflow: hidden; background: var(--map-ground); border-radius: var(--radius-card); box-sizing: border-box; }
+.fullscreen .viewport { border-radius: 0; }
+.board { position: relative; width: 100%; }
+.background { display: block; width: 100%; height: 100%; }
+.map-tile { position: absolute; display: block; pointer-events: none; }
+/* 地名、猫咪和聚合点独立于缩放层，手势仍交给原生地图。 */
+.map-overlay { position: absolute; inset: 0; overflow: hidden; pointer-events:none; z-index: 1; }
 .map-overlay .overlay-hit { pointer-events:none; }
-
-/* 切片与底图共用坐标；重叠一个源像素，避免缩放时出现白缝。 */
-.map-tile { position:absolute; display:block; pointer-events:none; }
-.pin-cluster { position:absolute; transform:translate(-50%,-50%); display:flex; justify-content:center; align-items:center; width:44px; height:44px; border:2px solid var(--color-primary-ink); border-radius:50%; background:var(--color-primary); color:var(--color-primary-ink); font-size:28rpx; font-weight:800; text-align:center; z-index:3; box-shadow:0 2px 4px #40381d33; }
+.place-label, .pin-cluster, .marker { position: absolute; transform: translate(-50%,-50%); }
+.place-label, .marker-label {
+  display: inline-block; background: var(--map-paper); color: var(--map-ink); font-size: var(--font-caption);
+  font-weight: 550; line-height: 1.4; white-space: nowrap; padding: 5rpx 13rpx; border-radius: 12rpx;
+  box-shadow: 0 3rpx 10rpx rgba(11,37,21,.18);
+}
+.place-label { z-index: 1; background: var(--map-ground); color: var(--color-primary-ink); }
+.place-label.entrance { background: var(--color-selected); color: var(--color-on-selected); }
+.map-overlay .place-label {
+  padding: 0 4px; font-size: 12px; font-weight: 650; line-height: 20px; border-radius: 6px;
+  background: transparent; box-shadow: none;
+  text-shadow: 1px 1px 1px var(--map-paper), -1px -1px 1px var(--map-paper), 1px -1px 1px var(--map-paper), -1px 1px 1px var(--map-paper);
+}
+.map-overlay .entrance, .map-overlay .focused {
+  padding: 0 7px; line-height: 24px; background: var(--color-selected); color: var(--color-on-selected);
+  text-shadow: none; box-shadow: 0 0 0 1px var(--map-paper), 0 2px 4px rgba(11,37,21,.12);
+}
+.map-overlay .focused { box-shadow: 0 0 0 2px var(--color-primary), 0 2px 5px rgba(11,37,21,.16); }
+.place-label.focused, .marker-selected .marker-label { color: white; background: var(--color-selected); }
+.marker { z-index: 2; min-width: var(--touch-target); min-height: var(--touch-target); text-align: center; padding: 8rpx; box-sizing: border-box; }
+.pin { width: 62rpx; height: 62rpx; margin: 0 auto 4rpx; border: 5rpx solid white; border-radius: 50%; background: var(--color-cover); overflow: hidden; box-shadow: 0 4rpx 16rpx rgba(11,28,15,.24); transition: transform var(--motion-state) var(--ease-arrive); }
+.pin-photo { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.pin-placeholder { color: var(--map-ink); line-height: 62rpx; font-size: 26rpx; }
+.marker-label { background: var(--color-primary); font-weight: 650; max-width: 150rpx; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+.marker-selected { z-index: 4; }
+/* 36px 头像的圆心落在点位上，名称向下排列。 */
+.map-overlay .marker { display: flex; flex-direction: column; align-items: center; width: 54px; height: 58px; padding: 0; transform: translate(-50%,-18px); }
+.map-overlay .pin { box-sizing: border-box; width: 36px; height: 36px; margin-bottom: 2px; border: 3px solid var(--color-primary); box-shadow: 0 0 0 1.5px var(--map-paper), 0 2px 6px rgba(11,37,21,.18); }
+.marker-selected .pin { transform: scale(1.1); border-color: var(--color-selected); }
+.map-overlay .pin-placeholder { font-size: 13px; line-height: 30px; }
+.map-overlay .marker-label { box-sizing: border-box; max-width: 54px; padding: 0 5px; font-size: 12px; line-height: 20px; border-radius: 6px; }
+.pin-cluster { display: flex; justify-content: center; align-items: center; width: 44px; height: 44px; box-sizing: border-box; background: var(--color-primary); border-radius: 50%; border: 3px solid white; z-index: 3; font-size: 15px; font-weight: 700; color: var(--color-on-primary); box-shadow: var(--map-shadow); }
+.reset-control { position: absolute; bottom: 14rpx; right: 14rpx; z-index: 4; min-width: 44px; min-height: 44px; padding: 0 20rpx; font-size: var(--font-caption); text-align: center; line-height: 44px; border-radius: var(--radius-control); background: white; color: var(--color-primary-ink); box-shadow: var(--map-shadow); }
+.reset-control::after { border: 0; }
+/* 选点标记只有圆点中心参与坐标对齐，标签排在正下方。 */
+.selected-point { transform: translate(-50%,0); padding: 0 10rpx 10rpx; }
+.selected-point .point-halo { position: absolute; top: 0; left: 50%; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; width: 56rpx; height: 56rpx; border: 2rpx solid var(--color-selected); background: rgba(18,88,71,.19); border-radius: 50%; }
+.point-dot { width: 19rpx; height: 19rpx; border: 4rpx solid white; background: var(--color-selected); border-radius: 50%; }
+.selected-point .marker-label { margin-top: 40rpx; max-width: none; }
+@media (prefers-reduced-motion: reduce) { .pin { transition: none; } .marker-selected .pin { transform: none; } }

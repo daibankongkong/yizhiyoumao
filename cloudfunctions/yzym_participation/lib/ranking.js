@@ -17,7 +17,21 @@ function createRanking(runtime) {
       .match({eligible:true,deletedAt:null,revokedAt:null,approvedAt:_.gte(window.start).and(_.lt(window.end))})
       .lookup({from:tableName('cat_photos'),localField:'photoId',foreignField:'_id',as:'photo'})
       .unwind('$photo')
-      .match({'photo.status':'approved','photo.isValidContribution':true,'photo.deletedAt':null,$expr:$.eq(['$ownerUserId','$photo.ownerUserId'])})
+      .match({'photo.status':'approved','photo.isValidContribution':true,'photo.deletedAt':null,$expr:$.and([
+        $.eq(['$ownerUserId','$photo.ownerUserId']),
+        // 只对带有新复核标记的自审照片加验。历史凭据和非自审照片沿用原规则。
+        $.or([
+          $.and([$.eq([$.ifNull(['$contributionReviewStatus','']),'']), $.eq([$.ifNull(['$photo.contributionReviewStatus','']),''])]),
+          $.and([
+            $.eq(['$contributionReviewStatus','approved']), $.eq(['$photo.contributionReviewStatus','approved']),
+            $.eq(['$ownerUserId','$photo.reviewerUserId']), $.eq(['$fileHash','$photo.fileHash']),
+            $.eq([$.ifNull(['$photo.duplicateOfPhotoId','']),'']),
+            $.neq([$.ifNull(['$contributionReviewerUserId','']),'']), $.neq(['$contributionReviewerUserId','$ownerUserId']),
+            $.eq(['$contributionReviewerUserId','$photo.contributionReviewerUserId']),
+            $.neq([$.ifNull(['$contributionReviewLogId','']),'']), $.eq(['$contributionReviewLogId','$photo.contributionReviewLogId'])
+          ])
+        ])
+      ])})
       .group({_id:'$photoId',ownerUserId:$.first('$ownerUserId'),approvedAt:$.min('$approvedAt')})
       .group({_id:'$ownerUserId',validPhotoCount:$.sum(1),firstApprovedAt:$.min('$approvedAt')})
       .lookup({from:tableName('users'),localField:'_id',foreignField:'_id',as:'profile'})
